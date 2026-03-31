@@ -4,8 +4,23 @@
   <%= render "devise/shared/error_messages", resource: resource %>
 
   <div class="field">
+    <p><%= f.label :first_name, "First name" %></p>
+    <p><%= f.text_field :first_name, autofocus: true %></p>
+  </div>
+
+  <div class="field">
+    <p><%= f.label :last_name, "Last name" %></p>
+    <p><%= f.text_field :last_name %></p>
+  </div>
+
+  <div class="field">
+    <p><%= f.label :college_id, "College" %></p>
+    <p><%= f.collection_select :college_id, College.all, :id, :name, prompt: "Select a College" %></p>
+  </div>
+
+  <div class="field">
     <p><%= f.label :email %></p>
-    <p><%= f.email_field :email, autofocus: true, autocomplete: "email" %></p>
+    <p><%= f.email_field :email, autocomplete: "email" %></p>
   </div>
 
   <div class="field">

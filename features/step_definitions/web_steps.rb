@@ -9,3 +9,23 @@ end
 Then('I should see a navigation link to {string}') do |link_text|
   expect(page).to have_link(link_text)
 end
+
+Given('the following college exists: {string}') do |college_name|
+  College.create!(name: college_name)
+end
+
+When('I follow {string}') do |link|
+  click_link(link)
+end
+
+When('I fill in {string} with {string}') do |field, value|
+  fill_in(field, with: value)
+end
+
+When('I select {string} from {string}') do |value, field|
+  select(value, from: field)
+end
+
+When('I press {string}') do |button|
+  click_button(button)
+end
