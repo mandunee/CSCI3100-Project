@@ -33,3 +33,11 @@
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+requirements
+
+# Ignore vendor directories
+/vendor/bundle
+/vendor/cache
+
+# Ignore SimpleCov coverage reports
+/coverage
