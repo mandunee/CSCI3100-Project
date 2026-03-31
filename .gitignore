@@ -38,3 +38,6 @@ requirements
 # Ignore vendor directories
 /vendor/bundle
 /vendor/cache
+
+# Ignore SimpleCov coverage reports
+/coverage

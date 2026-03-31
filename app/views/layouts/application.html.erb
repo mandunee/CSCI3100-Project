@@ -23,6 +23,18 @@
   </head>
 
   <body>
-    <%= yield %>
+    <header>
+      <nav>
+        <ul>
+          <li><%= link_to "CUHK Second-hand Marketplace", root_path %></li>
+          <li><%= link_to "Marketplace", root_path %></li>
+          <li><%= link_to "Messages", "#" %></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main>
+      <%= yield %>
+    </main>
   </body>
 </html>
