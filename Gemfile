@@ -20,3 +20,5 @@ group :development, :test do
   gem "database_cleaner"
   gem "simplecov", require: false
 end
+
+gem "devise", "~> 5.0"
