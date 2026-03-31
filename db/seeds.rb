@@ -1,9 +1,11 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
-#
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+colleges = [
+  "Chung Chi College", "New Asia College", "United College", "Shaw College",
+  "Morningside College", "S. H. Ho College", "CW Chu College", 
+  "Wu Yee Sun College", "Lee Woo Sing College"
+]
+
+colleges.each do |college_name|
+  College.find_or_create_by!(name: college_name)
+end
+
+puts "Seeded #{College.count} colleges!"
