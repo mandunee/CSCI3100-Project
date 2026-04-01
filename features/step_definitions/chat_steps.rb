@@ -27,3 +27,11 @@ end
 Then('I should see {string} in the chat window') do |message_content|
   expect(page).to have_css('#messages', text: message_content)
 end
+
+When('the item {string} is suddenly deleted') do |item_title|
+  Item.find_by!(title: item_title).destroy
+end
+
+Then('I should be redirected to the inbox') do
+  expect(page).to have_current_path(chat_rooms_path)
+end

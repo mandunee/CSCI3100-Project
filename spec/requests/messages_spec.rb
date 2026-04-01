@@ -21,5 +21,15 @@ RSpec.describe "Messages", type: :request do
       expect(Message.last.content).to eq("Hello there!")
       expect(Message.last.user).to eq(buyer)
     end
+
+    it "redirects safely and alerts if the room was deleted" do
+      chat_room.destroy
+      expect {
+        post chat_room_messages_path(chat_room), params: { message: { content: "Uh oh..." } }
+      }.not_to change(Message, :count)
+
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:alert]).to eq("This chat room no longer exists.")
+    end
   end
 end
