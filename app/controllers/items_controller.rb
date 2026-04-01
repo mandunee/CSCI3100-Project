@@ -11,6 +11,7 @@ class ItemsController < ApplicationController
     else 
       @local_items = Item.none
       @other_items = Item.all.order(created_at: :desc)
+    end
   end
 
   def show
