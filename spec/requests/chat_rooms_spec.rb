@@ -89,6 +89,17 @@ RSpec.describe "ChatRooms", type: :request do
 
       expect(response).to redirect_to(new_user_session_path)
     end
+
+    it "redirects with alert when chat room creation fails validation" do
+      allow(ChatRoom).to receive(:find_by).and_return(nil)
+      invalid_chat_room = ChatRoom.new
+      allow(ChatRoom).to receive(:create).and_return(invalid_chat_room)
+
+      post chat_rooms_path, params: { item_id: item.id }
+
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:alert]).to eq("Unable to create chat room.")
+    end
   end
 
   describe "DELETE /chat_rooms/:id" do
