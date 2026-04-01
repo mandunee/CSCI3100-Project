@@ -17,6 +17,17 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it "redirects unauthorized users away from the chat room" do
+      outsider = User.create!(email: "outsider@example.com", password: "password", first_name: "Out", last_name: "Sider", college: college)
+      sign_out buyer
+      sign_in outsider
+
+      get chat_room_path(chat_room)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You are not authorized to view this chat.")
+    end
+
     it "redirects safely if the chat room has been deleted" do
       chat_room.destroy
       get chat_room_path(chat_room)
@@ -29,6 +40,14 @@ RSpec.describe "ChatRooms", type: :request do
     it "returns http success" do
       get chat_rooms_path
       expect(response).to have_http_status(:success)
+    end
+
+    it "redirects unauthenticated users to sign in" do
+      sign_out buyer
+
+      get chat_rooms_path
+
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 
@@ -49,6 +68,26 @@ RSpec.describe "ChatRooms", type: :request do
       }.not_to change(ChatRoom, :count)
 
       expect(response).to redirect_to(chat_room_path(existing_room))
+    end
+
+    it "prevents users from messaging themselves" do
+      sign_out buyer
+      sign_in seller
+
+      expect {
+        post chat_rooms_path, params: { item_id: item.id }
+      }.not_to change(ChatRoom, :count)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You cannot message yourself.")
+    end
+
+    it "redirects unauthenticated users to sign in" do
+      sign_out buyer
+
+      post chat_rooms_path, params: { item_id: item.id }
+
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 
