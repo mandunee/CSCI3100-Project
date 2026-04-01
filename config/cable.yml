@@ -6,8 +6,7 @@ development:
   channel_prefix: csci3100_proj_development
 
 test:
-  adapter: redis
-  url: redis://localhost:6379/2
+  adapter: test
 
 production:
   adapter: redis
