@@ -1,2 +1,40 @@
-<h1>Items#index</h1>
-<p>Find me in app/views/items/index.html.erb</p>
+<h1>CUHK Marketplace</h1>
+<% if user_signed_in? && current_user.college_id.present? %>
+  <h2>Items in <%= current_user.college.name %></h2>
+  
+  <% if @local_items.any? %>
+    <div class="items-container" style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+      <% @local_items.each do |item| %>
+        <div style="border: 2px solid #4CAF50; padding: 15px; border-radius: 8px; width: 250px;">
+          <h3><%= item.title %></h3>
+          <p><strong>Price:</strong> $<%= item.price %></p>
+          <p><%= item.description %></p>
+          <p><small><%= item.created_at.strftime("%Y-%m-%d") %></small></p>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p>No items in your college yet.</p>
+  <% end %>
+
+  <h2>Items in Other Colleges</h2>
+
+<% else %>
+  <h2>All Items</h2>
+<% end %>
+
+<% if @other_items.any? %>
+  <div class="items-container" style="display: flex; gap: 15px; flex-wrap: wrap;">
+    <% @other_items.each do |item| %>
+      <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; width: 250px;">
+        <h3><%= item.title %></h3>
+        <p><strong>Price:</strong> $<%= item.price %></p>
+        <p><%= item.description %></p>
+        <p><strong>College:</strong> <%= item.college&.name %></p>
+        <p><small><%= item.created_at.strftime("%Y-%m-%d") %></small></p>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p>No items available.</p>
+<% end %>
