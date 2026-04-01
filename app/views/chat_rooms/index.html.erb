@@ -1,0 +1,23 @@
+<h1>Your Messages</h1>
+
+<% if @chat_rooms.any? %>
+  <ul class="chat-rooms-list">
+    <% @chat_rooms.each do |chat_room| %>
+      <li>
+        <%= link_to chat_room_path(chat_room) do %>
+          <strong><%= chat_room.item.title rescue "Unknown Item" %></strong>
+          <span>
+            with 
+            <% if chat_room.buyer == current_user %>
+              <%= chat_room.seller.first_name %> (Seller)
+            <% else %>
+              <%= chat_room.buyer.first_name %> (Buyer)
+            <% end %>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>You don't have any messages yet.</p>
+<% end %>

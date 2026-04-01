@@ -6,6 +6,24 @@ class ChatRoomsController < ApplicationController
     @chat_rooms = current_user.buyer_chat_rooms.or(current_user.seller_chat_rooms).includes(:item)
   end
 
+  def create
+    @item = Item.find(params[:item_id])
+
+    # Prevent users from messaging themselves
+    if @item.user_id == current_user.id
+      return redirect_to root_path, alert: "You cannot message yourself."
+    end
+    
+    # Check if a chat room already exists for this item and this buyer
+    @chat_room = ChatRoom.find_by(item: @item, buyer: current_user, seller: @item.user)
+    
+    unless @chat_room
+      @chat_room = ChatRoom.create(item: @item, buyer: current_user, seller: @item.user)
+    end
+    
+    redirect_to @chat_room
+  end
+
   def show
     @chat_room = ChatRoom.includes(:messages).find(params[:id])
     

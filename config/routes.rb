@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   devise_for :users
   
-  resources :chat_rooms, only: [:show, :index] do
+  resources :chat_rooms, only: [:show, :index, :create] do
     resources :messages, only: [:create]
   end
 
