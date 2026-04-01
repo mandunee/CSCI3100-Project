@@ -7,7 +7,7 @@
     <div class="item" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
       <h2><%= item.title %></h2>
       <p><%= item.description %></p>
-      <p><strong>Price:</strong> $<%= item.price %></p>
+      <p><strong>Price:</strong> <%= item_price(item.price) %></p>
       
       <%= link_to 'Show', item %> |
       <%= link_to 'Edit', edit_item_path(item) %> |

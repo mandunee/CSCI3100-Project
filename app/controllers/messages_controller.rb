@@ -21,6 +21,9 @@ class MessagesController < ApplicationController
 
   def set_chat_room
     @chat_room = ChatRoom.find(params[:chat_room_id])
+    unless [ @chat_room.buyer_id, @chat_room.seller_id ].include?(current_user.id)
+      redirect_to chat_rooms_path, alert: "You are not authorized to view this chat room."
+    end
   rescue ActiveRecord::RecordNotFound
     redirect_to chat_rooms_path, alert: "This chat room no longer exists."
   end

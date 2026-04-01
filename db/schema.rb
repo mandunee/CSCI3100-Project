@@ -64,6 +64,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_01_162835) do
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
     t.string "last_name"
+    t.boolean "online", default: false, null: false
     t.datetime "remember_created_at"
     t.datetime "reset_password_sent_at"
     t.string "reset_password_token"
