@@ -18,6 +18,7 @@ Given('I am logged in as {string}') do |first_name|
   fill_in "Email", with: user.email
   fill_in "Password", with: "password"
   click_button "Log in"
+  expect(page).to have_content("Signed in successfully.")
 end
 
 Given('I am on the chat room page') do
@@ -38,4 +39,26 @@ end
 
 When('I visit the inbox page') do
   visit chat_rooms_path
+end
+
+When('{string} comes online') do |first_name|
+  Capybara.using_session(first_name) do
+    user = User.find_by!(first_name: first_name)
+    visit new_user_session_path
+    fill_in "Email", with: user.email
+    fill_in "Password", with: "password"
+    click_button "Log in"
+    expect(page).to have_content("Signed in successfully.")
+    visit chat_room_path(@chat_room)
+    sleep 2.0 # give ActionCable time to connect
+  end
+end
+
+When('{string} goes offline') do |first_name|
+  Capybara.using_session(first_name) do
+    # Devise logout via script or navigating to a sign out page
+    page.execute_script("document.querySelector('form.button_to').submit()")
+    expect(page).to have_content("Signed out successfully")
+    sleep 2.0 # give ActionCable time to disconnect
+  end
 end
