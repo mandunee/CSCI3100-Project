@@ -34,4 +34,16 @@ class ChatRoomsController < ApplicationController
     
     @message = Message.new
   end
+
+  def destroy
+    @chat_room = ChatRoom.find(params[:id])
+    
+    # Security: Only allow participants to delete the chat room
+    if [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+      @chat_room.destroy
+      redirect_to chat_rooms_path, notice: "Chat room got successfully deleted."
+    else
+      redirect_to root_path, alert: "You are not authorized to delete this chat."
+    end
+  end
 end

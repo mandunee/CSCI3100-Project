@@ -44,4 +44,29 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to redirect_to(chat_room_path(existing_room))
     end
   end
+
+  describe "DELETE /chat_rooms/:id" do
+    it "deletes the chat room and redirects to index if user is a participant" do
+      room_to_delete = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+      
+      expect {
+        delete chat_room_path(room_to_delete)
+      }.to change(ChatRoom, :count).by(-1)
+
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:notice]).to eq("Chat room got successfully deleted.")
+    end
+
+    it "does not delete and redirects if user is not a participant" do
+      other_user = User.create!(email: "other@example.com", password: "password", first_name: "Bob", last_name: "Builder", college: college)
+      room_to_delete = ChatRoom.create!(item: item, buyer: seller, seller: other_user) # buyer is not part of this chat
+      
+      expect {
+        delete chat_room_path(room_to_delete)
+      }.not_to change(ChatRoom, :count)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You are not authorized to delete this chat.")
+    end
+  end
 end

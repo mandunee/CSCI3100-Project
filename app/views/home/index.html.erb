@@ -1,1 +1,20 @@
-<h1>Hello World!</h1>
+<h1>CUHK Marketplace Items</h1>
+
+<div class="items">
+  <% @items.each do |item| %>
+    <div class="item" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+      <h2><%= item.title %></h2>
+      <p><%= item.description %></p>
+      <p><strong>Price:</strong> $<%= item.price %></p>
+      <p><strong>Seller:</strong> <%= item.user.first_name %></p>
+      
+      <% if user_signed_in? && item.user_id != current_user.id %>
+        <%= button_to "Message Seller", chat_rooms_path(item_id: item.id), method: :post %>
+      <% elsif user_signed_in? && item.user_id == current_user.id %>
+        <p><em>This is your item</em></p>
+      <% else %>
+        <p><%= link_to "Sign in to message seller", new_user_session_path %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>
