@@ -1,10 +1,10 @@
 class ItemsController < ApplicationController
   # Users can only see items (i.e. can't interact) before logging in
-  before_action :authenticate_user!, except: [:index, :show]
+  before_action :authenticate_user!, except: [:show]
   before_action :set_item, only: [:edit, :update, :destroy]
 
   def index
-    @items = Item.order(created_at: :desc)
+    @items = current_user.items.order(created_at: :desc)
   end
 
   def show
