@@ -1,2 +1,14 @@
-<h1>Items#show</h1>
-<p>Find me in app/views/items/show.html.erb</p>
+<h1><%= @item.title %></h1>
+
+<p><strong>Description:</strong> <%= @item.description %></p>
+<p><strong>Price:</strong> $<%= @item.price %></p>
+<p><strong>Seller:</strong> <%= @item.user.first_name %></p>
+
+<% if user_signed_in? && @item.user_id != current_user.id %>
+  <%= button_to "Message Seller", chat_rooms_path(item_id: @item.id), method: :post %>
+<% elsif user_signed_in? && @item.user_id == current_user.id %>
+  <%= link_to 'Edit Item', edit_item_path(@item) %>
+<% end %>
+
+<br>
+<%= link_to 'Back to Marketplace', root_path %>

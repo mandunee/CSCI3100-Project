@@ -1,0 +1,16 @@
+<h1>Chat for <%= @chat_room.item.title rescue "Item" %></h1>
+
+<div id="messages" data-chat-room-id="<%= @chat_room.id %>" data-current-user-id="<%= current_user.id %>">
+  <% @chat_room.messages.each do |message| %>
+    <%= render 'messages/message', message: message %>
+  <% end %>
+</div>
+
+<%= form_with(model: [@chat_room, @message], id: "new_message", local: false) do |f| %>
+  <div class="field">
+    <%= f.text_area :content, id: "message_content", rows: 3, placeholder: "Type your message..." %>
+  </div>
+  <div class="actions">
+    <%= f.submit "Send" %>
+  </div>
+<% end %>

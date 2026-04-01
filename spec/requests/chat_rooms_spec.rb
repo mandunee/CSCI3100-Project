@@ -1,0 +1,79 @@
+require 'rails_helper'
+
+RSpec.describe "ChatRooms", type: :request do
+  let(:college) { College.create!(name: "Test College") }
+  let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
+  let(:buyer) { User.create!(email: "buyer@example.com", password: "password", first_name: "Jane", last_name: "Smith", college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
+
+  before do
+    sign_in buyer
+  end
+
+  describe "GET /chat_rooms/:id" do
+    it "returns http success for authorized users" do
+      get chat_room_path(chat_room)
+      expect(response).to have_http_status(:success)
+    end
+
+    it "redirects safely if the chat room has been deleted" do
+      chat_room.destroy
+      get chat_room_path(chat_room)
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:alert]).to eq("This chat room no longer exists.")
+    end
+  end
+
+  describe "GET /chat_rooms" do
+    it "returns http success" do
+      get chat_rooms_path
+      expect(response).to have_http_status(:success)
+    end
+  end
+
+  describe "POST /chat_rooms" do
+    it "creates a new chat room and redirects to it" do
+      expect {
+        post chat_rooms_path, params: { item_id: item.id }
+      }.to change(ChatRoom, :count).by(1)
+
+      expect(response).to redirect_to(chat_room_path(ChatRoom.last))
+    end
+
+    it "redirects to existing chat room if one exists" do
+      existing_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+
+      expect {
+        post chat_rooms_path, params: { item_id: item.id }
+      }.not_to change(ChatRoom, :count)
+
+      expect(response).to redirect_to(chat_room_path(existing_room))
+    end
+  end
+
+  describe "DELETE /chat_rooms/:id" do
+    it "deletes the chat room and redirects to index if user is a participant" do
+      room_to_delete = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+      
+      expect {
+        delete chat_room_path(room_to_delete)
+      }.to change(ChatRoom, :count).by(-1)
+
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:notice]).to eq("Chat room got successfully deleted.")
+    end
+
+    it "does not delete and redirects if user is not a participant" do
+      other_user = User.create!(email: "other@example.com", password: "password", first_name: "Bob", last_name: "Builder", college: college)
+      room_to_delete = ChatRoom.create!(item: item, buyer: seller, seller: other_user) # buyer is not part of this chat
+      
+      expect {
+        delete chat_room_path(room_to_delete)
+      }.not_to change(ChatRoom, :count)
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:alert]).to eq("You are not authorized to delete this chat.")
+    end
+  end
+end

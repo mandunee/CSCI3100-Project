@@ -1,40 +1,17 @@
-<h1>CUHK Marketplace</h1>
-<% if user_signed_in? && current_user.college_id.present? %>
-  <h2>Items in <%= current_user.college.name %></h2>
-  
-  <% if @local_items.any? %>
-    <div class="items-container" style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
-      <% @local_items.each do |item| %>
-        <div style="border: 2px solid #4CAF50; padding: 15px; border-radius: 8px; width: 250px;">
-          <h3><%= item.title %></h3>
-          <p><strong>Price:</strong> $<%= item.price %></p>
-          <p><%= item.description %></p>
-          <p><small><%= item.created_at.strftime("%Y-%m-%d") %></small></p>
-        </div>
-      <% end %>
+<h1>My Items</h1>
+
+<%= link_to 'New Item', new_item_path %>
+
+<div class="items">
+  <% @items.each do |item| %>
+    <div class="item" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+      <h2><%= item.title %></h2>
+      <p><%= item.description %></p>
+      <p><strong>Price:</strong> $<%= item.price %></p>
+      
+      <%= link_to 'Show', item %> |
+      <%= link_to 'Edit', edit_item_path(item) %> |
+      <%= button_to 'Destroy', item, method: :delete, data: { confirm: 'Are you sure?' } %>
     </div>
-  <% else %>
-    <p>No items in your college yet.</p>
   <% end %>
-
-  <h2>Items in Other Colleges</h2>
-
-<% else %>
-  <h2>All Items</h2>
-<% end %>
-
-<% if @other_items.any? %>
-  <div class="items-container" style="display: flex; gap: 15px; flex-wrap: wrap;">
-    <% @other_items.each do |item| %>
-      <div style="border: 1px solid #ddd; padding: 15px; border-radius: 8px; width: 250px;">
-        <h3><%= item.title %></h3>
-        <p><strong>Price:</strong> $<%= item.price %></p>
-        <p><%= item.description %></p>
-        <p><strong>College:</strong> <%= item.college&.name %></p>
-        <p><small><%= item.created_at.strftime("%Y-%m-%d") %></small></p>
-      </div>
-    <% end %>
-  </div>
-<% else %>
-  <p>No items available.</p>
-<% end %>
+</div>
