@@ -11,7 +11,7 @@ class MessagesController < ApplicationController
         message: render_message(@message),
         user_id: @message.user_id
       })
-      head :ok
+      redirect_to @chat_room
     else
       render 'chat_rooms/show', status: :unprocessable_entity
     end
