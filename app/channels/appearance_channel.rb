@@ -1,26 +1,28 @@
 class AppearanceChannel < ApplicationCable::Channel
   def subscribed
-    redis = Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"))
-    key = "user_#{current_user.id}_online"
-    
-    count = redis.incr(key)
-    if count == 1
-      current_user.update!(online: true)
-    end
+    count = redis_connection.incr(online_key)
+    current_user.update!(online: true) if count == 1
   rescue Redis::CannotConnectError
     current_user.update!(online: true)
   end
 
   def unsubscribed
-    redis = Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"))
-    key = "user_#{current_user.id}_online"
-    
-    count = redis.decr(key)
+    count = redis_connection.decr(online_key)
     if count <= 0
-      redis.del(key)
+      redis_connection.del(online_key)
       current_user.update!(online: false)
     end
   rescue Redis::CannotConnectError
     current_user.update!(online: false)
+  end
+
+  private
+
+  def redis_connection
+    @redis_connection ||= Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"))
+  end
+
+  def online_key
+    "user_#{current_user.id}_online"
   end
 end
