@@ -31,5 +31,29 @@ RSpec.describe "Messages", type: :request do
       expect(response).to redirect_to(chat_rooms_path)
       expect(flash[:alert]).to eq("This chat room no longer exists.")
     end
+
+    context "security and edge cases" do
+      let(:hacker) { User.create!(email: "hacker@example.com", password: "password", first_name: "Evil", last_name: "Hacker", college: college) }
+
+      it "prevents unauthorized users from posting to the chat room" do
+        sign_out buyer
+        sign_in hacker
+
+        expect {
+          post chat_room_messages_path(chat_room), params: { message: { content: "I am spoofing!" } }
+        }.not_to change(Message, :count)
+
+        expect(response).to redirect_to(chat_rooms_path)
+        expect(flash[:alert]).to eq("You are not authorized to view this chat room.")
+      end
+
+      it "does not create empty messages" do
+        expect {
+          post chat_room_messages_path(chat_room), params: { message: { content: "" } }
+        }.not_to change(Message, :count)
+
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+    end
   end
 end
