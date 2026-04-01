@@ -1,0 +1,29 @@
+Given('a buyer {string} {string} and a seller {string} {string} exist') do |first_name1, last_name1, first_name2, last_name2|
+  college = College.find_or_create_by!(name: "Shaw College")
+  @buyer = User.create!(first_name: last_name1, last_name: first_name1, email: "#{last_name1.downcase}@example.com", password: "password", college: college)
+  @seller = User.create!(first_name: last_name2, last_name: first_name2, email: "#{last_name2.downcase}@example.com", password: "password", college: college)
+end
+
+Given('an item {string} exists sold by {string}') do |item_title, seller_name|
+  @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, user: @seller, college: @seller.college)
+end
+
+Given('a chat room exists between {string} and {string} for {string}') do |buyer_name, seller_name, item_title|
+  @chat_room = ChatRoom.create!(item: @item, buyer: @buyer, seller: @seller)
+end
+
+Given('I am logged in as {string}') do |first_name|
+  user = User.find_by!(first_name: first_name)
+  visit new_user_session_path
+  fill_in "Email", with: user.email
+  fill_in "Password", with: "password"
+  click_button "Log in"
+end
+
+Given('I am on the chat room page') do
+  visit chat_room_path(@chat_room)
+end
+
+Then('I should see {string} in the chat window') do |message_content|
+  expect(page).to have_css('#messages', text: message_content)
+end
