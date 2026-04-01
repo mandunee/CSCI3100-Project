@@ -22,4 +22,23 @@ RSpec.describe AppearanceChannel, type: :channel do
     unsubscribe
     expect(user.reload.online).to be_falsey
   end
+
+  it "still marks user online when Redis is unavailable during subscribe" do
+    allow_any_instance_of(AppearanceChannel).to receive(:redis_connection).and_raise(Redis::CannotConnectError)
+
+    subscribe
+
+    expect(subscription).to be_confirmed
+    expect(user.reload.online).to be_truthy
+  end
+
+  it "still marks user offline when Redis is unavailable during unsubscribe" do
+    subscribe
+    expect(user.reload.online).to be_truthy
+
+    allow_any_instance_of(AppearanceChannel).to receive(:redis_connection).and_raise(Redis::CannotConnectError)
+    unsubscribe
+
+    expect(user.reload.online).to be_falsey
+  end
 end
