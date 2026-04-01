@@ -3,12 +3,6 @@ class ItemsController < ApplicationController
   before_action :authenticate_user!, except: [:show]
   before_action :set_item, only: [:edit, :update, :destroy]
 
-  include PgSearch::Model
-  pg_search_scope :search_by_keyword, against: [:title, :description], using: {
-    tsearch: {prefix: true},
-    trigram: {threshold: 0.1}
-  }
-
   def index
     @items = current_user.items.order(created_at: :desc)
   end
