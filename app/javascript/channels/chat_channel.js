@@ -4,6 +4,9 @@ const initChat = () => {
   const messagesContainer = document.getElementById("messages")
   if (!messagesContainer) return;
 
+  // Scroll to bottom immediately on load
+  messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
   const chatRoomId = messagesContainer.dataset.chatRoomId
   const currentUserId = messagesContainer.dataset.currentUserId
 
