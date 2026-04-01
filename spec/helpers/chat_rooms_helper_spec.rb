@@ -1,15 +1,19 @@
 require 'rails_helper'
 
-# Specs in this file have access to a helper object that includes
-# the ChatRoomsHelper. For example:
-#
-# describe ChatRoomsHelper do
-#   describe "string concat" do
-#     it "concats two strings with spaces" do
-#       expect(helper.concat_strings("this","that")).to eq("this that")
-#     end
-#   end
-# end
 RSpec.describe ChatRoomsHelper, type: :helper do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:college) { College.create!(name: 'Test College') }
+  let(:seller) { User.create!(email: 'seller-helper@test.com', password: 'password', first_name: 'Sam', last_name: 'Seller', college: college) }
+  let(:buyer) { User.create!(email: 'buyer-helper@test.com', password: 'password', first_name: 'Bob', last_name: 'Buyer', college: college) }
+  let(:item) { Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, user: seller, college: college) }
+  let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
+
+  describe '#chat_partner_label' do
+    it 'shows seller label when current user is buyer' do
+      expect(helper.chat_partner_label(chat_room, buyer)).to eq('Sam (Seller)')
+    end
+
+    it 'shows buyer label when current user is seller' do
+      expect(helper.chat_partner_label(chat_room, seller)).to eq('Bob (Buyer)')
+    end
+  end
 end

@@ -13,6 +13,11 @@ RSpec.describe "Messages", type: :request do
 
   describe "POST /chat_rooms/:chat_room_id/messages" do
     it "creates a new message and broadcasts it" do
+      expect(ActionCable.server).to receive(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(:message, user_id: buyer.id)
+      )
+
       expect {
         post chat_room_messages_path(chat_room), params: { message: { content: "Hello there!" } }
       }.to change(Message, :count).by(1)

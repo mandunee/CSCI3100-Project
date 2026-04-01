@@ -7,12 +7,7 @@
         <%= link_to chat_room_path(chat_room), style: "text-decoration: none; color: inherit;" do %>
           <strong><%= chat_room.item.title rescue "Unknown Item" %></strong>
           <span>
-            with 
-            <% if chat_room.buyer == current_user %>
-              <%= chat_room.seller.first_name %> (Seller)
-            <% else %>
-              <%= chat_room.buyer.first_name %> (Buyer)
-            <% end %>
+            with <%= chat_partner_label(chat_room, current_user) %>
           </span>
         <% end %>
         

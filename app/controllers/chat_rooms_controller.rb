@@ -20,6 +20,9 @@ class ChatRoomsController < ApplicationController
     
     unless @chat_room
       @chat_room = ChatRoom.create(item: @item, buyer: current_user, seller: @item.user)
+      unless @chat_room.persisted?
+        return redirect_to chat_rooms_path, alert: "Unable to create chat room."
+      end
     end
     
     redirect_to @chat_room

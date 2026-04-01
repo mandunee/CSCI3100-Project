@@ -1,5 +1,27 @@
 require 'rails_helper'
 
 RSpec.describe "chat_rooms/show.html.erb", type: :view do
-  pending "add some examples to (or delete) #{__FILE__}"
+  let(:college) { College.create!(name: "Test College") }
+  let(:seller) { User.create!(email: "seller-view@test.com", password: "password", first_name: "Sam", last_name: "Seller", college: college) }
+  let(:buyer) { User.create!(email: "buyer-view@test.com", password: "password", first_name: "Bob", last_name: "Buyer", college: college) }
+  let(:item) { Item.create!(title: "Desk Lamp", description: "Bright lamp", price: 120, user: seller, college: college) }
+  let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
+
+  before do
+    Message.create!(chat_room: chat_room, user: buyer, content: "Hi, is this available?")
+    assign(:chat_room, chat_room)
+    assign(:message, Message.new)
+    allow(view).to receive(:current_user).and_return(buyer)
+  end
+
+  it "renders chat room details, existing messages, and message form" do
+    render
+
+    expect(rendered).to include("Chat for Desk Lamp")
+    expect(rendered).to include("Hi, is this available?")
+    expect(rendered).to include("id=\"new_message\"")
+    expect(rendered).to include("id=\"message_content\"")
+    expect(rendered).to include("data-chat-room-id=\"#{chat_room.id}\"")
+    expect(rendered).to include("data-current-user-id=\"#{buyer.id}\"")
+  end
 end
