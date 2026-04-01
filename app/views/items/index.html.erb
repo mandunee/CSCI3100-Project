@@ -1,0 +1,17 @@
+<h1>My Items</h1>
+
+<%= link_to 'New Item', new_item_path %>
+
+<div class="items">
+  <% @items.each do |item| %>
+    <div class="item" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">
+      <h2><%= item.title %></h2>
+      <p><%= item.description %></p>
+      <p><strong>Price:</strong> $<%= item.price %></p>
+      
+      <%= link_to 'Show', item %> |
+      <%= link_to 'Edit', edit_item_path(item) %> |
+      <%= button_to 'Destroy', item, method: :delete, data: { confirm: 'Are you sure?' } %>
+    </div>
+  <% end %>
+</div>

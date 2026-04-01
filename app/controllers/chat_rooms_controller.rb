@@ -1,5 +1,6 @@
 class ChatRoomsController < ApplicationController
   before_action :authenticate_user!
+  before_action :set_chat_room, only: [:show, :destroy]
 
   def index
     # We load both where the user is a buyer AND a seller
@@ -25,8 +26,6 @@ class ChatRoomsController < ApplicationController
   end
 
   def show
-    @chat_room = ChatRoom.includes(:messages).find(params[:id])
-    
     # Security: Ensure only the buyer or seller can view the room
     unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
       redirect_to root_path, alert: "You are not authorized to view this chat."
@@ -36,8 +35,6 @@ class ChatRoomsController < ApplicationController
   end
 
   def destroy
-    @chat_room = ChatRoom.find(params[:id])
-    
     # Security: Only allow participants to delete the chat room
     if [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
       @chat_room.destroy
@@ -45,5 +42,13 @@ class ChatRoomsController < ApplicationController
     else
       redirect_to root_path, alert: "You are not authorized to delete this chat."
     end
+  end
+
+  private
+
+  def set_chat_room
+    @chat_room = ChatRoom.includes(:messages).find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    redirect_to chat_rooms_path, alert: "This chat room no longer exists."
   end
 end

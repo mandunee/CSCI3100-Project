@@ -16,6 +16,13 @@ RSpec.describe "ChatRooms", type: :request do
       get chat_room_path(chat_room)
       expect(response).to have_http_status(:success)
     end
+
+    it "redirects safely if the chat room has been deleted" do
+      chat_room.destroy
+      get chat_room_path(chat_room)
+      expect(response).to redirect_to(chat_rooms_path)
+      expect(flash[:alert]).to eq("This chat room no longer exists.")
+    end
   end
 
   describe "GET /chat_rooms" do
