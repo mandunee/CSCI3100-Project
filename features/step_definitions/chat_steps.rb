@@ -62,3 +62,11 @@ When('{string} goes offline') do |first_name|
     sleep 2.0 # give ActionCable time to disconnect
   end
 end
+Given('I execute javascript to set a test variable') do
+  page.execute_script("window.realTimeTestVar = 'No Refresh Occurred!';")
+end
+
+Then('the test variable should still be set') do
+  result = page.evaluate_script("window.realTimeTestVar")
+  expect(result).to eq('No Refresh Occurred!')
+end
