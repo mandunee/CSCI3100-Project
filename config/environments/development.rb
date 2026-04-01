@@ -58,4 +58,6 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  config.hosts << "csci3100-cuhk-marketplace-f299b3e99644.herokuapp.com"
 end
