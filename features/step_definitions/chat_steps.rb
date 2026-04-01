@@ -35,3 +35,7 @@ end
 Then('I should be redirected to the inbox') do
   expect(page).to have_current_path(chat_rooms_path)
 end
+
+When('I visit the inbox page') do
+  visit chat_rooms_path
+end
