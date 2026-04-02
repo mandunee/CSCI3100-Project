@@ -37,11 +37,16 @@ RSpec.describe "ChatRooms", type: :request do
 
     it "marks the current user's unread count as read" do
       chat_room.update!(unread_count_buyer: 2, unread_count_seller: 4)
+      allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
 
       get chat_room_path(chat_room)
 
       expect(chat_room.reload.unread_count_buyer).to eq(0)
       expect(chat_room.unread_count_seller).to eq(4)
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{buyer.id}_inbox_counts",
+        hash_including(target: "chat_room_#{chat_room.id}_unread_for_#{buyer.id}", partial: "chat_rooms/unread_badge")
+      )
     end
   end
 

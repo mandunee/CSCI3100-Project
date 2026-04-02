@@ -18,8 +18,17 @@ class ChatRoom < ApplicationRecord
   end
 
   def increment_unread_for!(user)
-    return increment!(:unread_count_buyer) if user.id == buyer_id
-    return increment!(:unread_count_seller) if user.id == seller_id
+    if user.id == buyer_id
+      increment!(:unread_count_buyer)
+      broadcast_unread_counts_for!(user)
+      return true
+    end
+
+    if user.id == seller_id
+      increment!(:unread_count_seller)
+      broadcast_unread_counts_for!(user)
+      return true
+    end
 
     false
   end
@@ -27,12 +36,42 @@ class ChatRoom < ApplicationRecord
   def mark_read_for!(user)
     if user.id == buyer_id
       update!(unread_count_buyer: 0)
+      broadcast_unread_counts_for!(user)
     elsif user.id == seller_id
       update!(unread_count_seller: 0)
+      broadcast_unread_counts_for!(user)
     end
   end
 
+  def unread_total_target_for(user)
+    "user_#{user.id}_unread_total"
+  end
+
+  def unread_badge_target_for(user)
+    "chat_room_#{id}_unread_for_#{user.id}"
+  end
+
   private
+
+  def unread_stream_name_for(user)
+    "user_#{user.id}_inbox_counts"
+  end
+
+  def broadcast_unread_counts_for!(user)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      unread_stream_name_for(user),
+      target: unread_total_target_for(user),
+      partial: "chat_rooms/unread_total",
+      locals: { user: user }
+    )
+
+    Turbo::StreamsChannel.broadcast_replace_to(
+      unread_stream_name_for(user),
+      target: unread_badge_target_for(user),
+      partial: "chat_rooms/unread_badge",
+      locals: { chat_room: self, user: user }
+    )
+  end
 
   def buyer_and_seller_must_be_different
     return if buyer_id.blank? || seller_id.blank?
