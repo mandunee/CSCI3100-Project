@@ -1,10 +1,48 @@
 class ChatChannel < ApplicationCable::Channel
   def subscribed
+    @chat_room_id = params[:chat_room_id].to_s
+
     # Stream from a specific room based on the params passed from Javascript
-    stream_from "chat_room_#{params[:chat_room_id]}"
+    stream_from "chat_room_#{@chat_room_id}"
+    if respond_to?(:current_user) && current_user
+      self.class.mark_viewing!(@chat_room_id, current_user.id)
+    end
   end
 
   def unsubscribed
-    # Any cleanup needed when channel is unsubscribed
+    return unless @chat_room_id.present?
+    return unless respond_to?(:current_user) && current_user
+
+    self.class.unmark_viewing!(@chat_room_id, current_user.id)
+  end
+
+  def self.user_viewing_room?(chat_room_id, user_id)
+    redis.get(viewer_key(chat_room_id, user_id)).to_i.positive?
+  rescue Redis::CannotConnectError
+    false
+  end
+
+  def self.mark_viewing!(chat_room_id, user_id)
+    key = viewer_key(chat_room_id, user_id)
+    redis.incr(key)
+    redis.expire(key, 120)
+  rescue Redis::CannotConnectError
+    nil
+  end
+
+  def self.unmark_viewing!(chat_room_id, user_id)
+    key = viewer_key(chat_room_id, user_id)
+    count = redis.decr(key)
+    redis.del(key) if count <= 0
+  rescue Redis::CannotConnectError
+    nil
+  end
+
+  def self.redis
+    @redis ||= Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"))
+  end
+
+  def self.viewer_key(chat_room_id, user_id)
+    "chat_room_#{chat_room_id}_viewer_#{user_id}"
   end
 end

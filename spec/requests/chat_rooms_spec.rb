@@ -48,6 +48,15 @@ RSpec.describe "ChatRooms", type: :request do
         hash_including(target: "chat_room_#{chat_room.id}_unread_for_#{buyer.id}", partial: "chat_rooms/unread_badge")
       )
     end
+
+    it "does not mark unread as read on prefetch requests" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 4)
+
+      get chat_room_path(chat_room), headers: { "Purpose" => "prefetch" }
+
+      expect(chat_room.reload.unread_count_buyer).to eq(2)
+      expect(chat_room.unread_count_seller).to eq(4)
+    end
   end
 
   describe "GET /chat_rooms" do
@@ -71,6 +80,13 @@ RSpec.describe "ChatRooms", type: :request do
 
       expect(response.body).to include("Unread Total:")
       expect(response.body).to include("2 unread")
+    end
+
+    it "disables turbo prefetch for chat room links" do
+      chat_room
+      get chat_rooms_path
+
+      expect(response.body).to include('data-turbo-prefetch="false"')
     end
   end
 

@@ -35,7 +35,7 @@ class ChatRoomsController < ApplicationController
       return
     end
 
-    @chat_room.mark_read_for!(current_user)
+    @chat_room.mark_read_for!(current_user) unless prefetch_request?
     
     @message = Message.new
   end
@@ -56,5 +56,11 @@ class ChatRoomsController < ApplicationController
     @chat_room = ChatRoom.includes(:messages).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to chat_rooms_path, alert: "This chat room no longer exists."
+  end
+
+  def prefetch_request?
+    [ request.headers["Purpose"], request.headers["Sec-Purpose"], request.headers["X-Moz"] ].compact.any? do |value|
+      value.to_s.include?("prefetch")
+    end
   end
 end

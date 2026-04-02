@@ -9,7 +9,7 @@
   <ul class="chat-rooms-list" style="list-style: none; padding: 0;">
     <% @chat_rooms.each do |chat_room| %>
       <li style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-        <%= link_to chat_room_path(chat_room), style: "text-decoration: none; color: inherit;" do %>
+        <%= link_to chat_room_path(chat_room), style: "text-decoration: none; color: inherit;", data: { turbo_prefetch: false } do %>
           <strong><%= chat_room.item.title rescue "Unknown Item" %></strong>
           <span>
             with <%= chat_partner_label(chat_room, current_user) %>
