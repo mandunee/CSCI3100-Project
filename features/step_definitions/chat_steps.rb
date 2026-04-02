@@ -29,6 +29,10 @@ Then('I should see {string} in the chat window') do |message_content|
   expect(page).to have_css('#messages', text: message_content)
 end
 
+Then('I should see {string} exactly {int} time in the chat window') do |message_content, count|
+  expect(page).to have_css('#messages .message p', text: message_content, count: count)
+end
+
 When('the item {string} is suddenly deleted') do |item_title|
   Item.find_by!(title: item_title).destroy
 end
@@ -69,4 +73,56 @@ end
 Then('the test variable should still be set') do
   result = page.evaluate_script("window.realTimeTestVar")
   expect(result).to eq('No Refresh Occurred!')
+end
+
+Given('both {string} and {string} are in the same chat room page') do |first_user, second_user|
+  [first_user, second_user].each do |name|
+    Capybara.using_session(name) do
+      user = User.find_by!(first_name: name)
+      visit new_user_session_path
+      fill_in "Email", with: user.email
+      fill_in "Password", with: "password"
+      click_button "Log in"
+      expect(page).to have_content("Signed in successfully.")
+      visit chat_room_path(@chat_room)
+      expect(page).to have_css('#messages')
+      sleep 1.0
+    end
+  end
+end
+
+When('{string} sends {string} in the chat room') do |first_name, message|
+  Capybara.using_session(first_name) do
+    visit chat_room_path(@chat_room)
+    expect(page).to have_css('#messages', wait: 5)
+    fill_in "message_content", with: message
+    click_button "Send"
+  end
+end
+
+Then('{string} should see {string} exactly {int} time in the chat window') do |first_name, message, count|
+  Capybara.using_session(first_name) do
+    expect(page).to have_css('#messages .message p', text: message, count: count, wait: 5)
+  end
+end
+
+When('{string} starts typing in the chat room') do |first_name|
+  Capybara.using_session(first_name) do
+    user = User.find_by!(first_name: first_name)
+    visit new_user_session_path
+    fill_in "Email", with: user.email
+    fill_in "Password", with: "password"
+    click_button "Log in"
+    expect(page).to have_content("Signed in successfully.")
+    visit chat_room_path(@chat_room)
+    fill_in "message_content", with: "H"
+    sleep 1.0
+  end
+end
+
+When('{string} stops typing in the chat room') do |first_name|
+  Capybara.using_session(first_name) do
+    fill_in "message_content", with: ""
+    sleep 2.0
+  end
 end

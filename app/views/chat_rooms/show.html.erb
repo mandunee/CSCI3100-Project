@@ -2,9 +2,12 @@
 <%= turbo_stream_from "user_#{other_user.id}_status" %>
 
 <h1>Chat for <%= @chat_room.item.title rescue "Item" %></h1>
-<p><%= render partial: "users/status", locals: { user: other_user } %></p>
+<p>
+  <%= render partial: "users/status", locals: { user: other_user } %>
+  <span id="typing-indicator" aria-live="polite"></span>
+</p>
 
-<div id="messages" data-chat-room-id="<%= @chat_room.id %>" data-current-user-id="<%= current_user.id %>">
+<div id="messages" data-chat-room-id="<%= @chat_room.id %>" data-current-user-id="<%= current_user.id %>" data-other-user-id="<%= other_user.id %>">
   <% @chat_room.messages.each do |message| %>
     <%= render 'messages/message', message: message %>
   <% end %>
