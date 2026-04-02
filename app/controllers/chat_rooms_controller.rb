@@ -32,7 +32,10 @@ class ChatRoomsController < ApplicationController
     # Security: Ensure only the buyer or seller can view the room
     unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
       redirect_to root_path, alert: "You are not authorized to view this chat."
+      return
     end
+
+    @chat_room.mark_read_for!(current_user)
     
     @message = Message.new
   end

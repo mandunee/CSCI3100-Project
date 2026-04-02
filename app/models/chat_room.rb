@@ -10,6 +10,28 @@ class ChatRoom < ApplicationRecord
   }
   validate :buyer_and_seller_must_be_different
 
+  def unread_count_for(user)
+    return unread_count_buyer if user.id == buyer_id
+    return unread_count_seller if user.id == seller_id
+
+    0
+  end
+
+  def increment_unread_for!(user)
+    return increment!(:unread_count_buyer) if user.id == buyer_id
+    return increment!(:unread_count_seller) if user.id == seller_id
+
+    false
+  end
+
+  def mark_read_for!(user)
+    if user.id == buyer_id
+      update!(unread_count_buyer: 0)
+    elsif user.id == seller_id
+      update!(unread_count_seller: 0)
+    end
+  end
+
   private
 
   def buyer_and_seller_must_be_different

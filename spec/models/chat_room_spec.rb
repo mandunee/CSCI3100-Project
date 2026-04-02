@@ -28,4 +28,30 @@ RSpec.describe ChatRoom, type: :model do
     expect(duplicate).not_to be_valid
     expect(duplicate.errors[:item_id]).to include("chat room already exists for this item and participants")
   end
+
+  it "returns per-user unread count" do
+    chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller, unread_count_buyer: 2, unread_count_seller: 1)
+
+    expect(chat_room.unread_count_for(buyer)).to eq(2)
+    expect(chat_room.unread_count_for(seller)).to eq(1)
+  end
+
+  it "increments unread count for the requested participant" do
+    chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+
+    chat_room.increment_unread_for!(buyer)
+    chat_room.increment_unread_for!(seller)
+
+    expect(chat_room.reload.unread_count_buyer).to eq(1)
+    expect(chat_room.unread_count_seller).to eq(1)
+  end
+
+  it "marks unread count as read for a participant" do
+    chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller, unread_count_buyer: 3, unread_count_seller: 4)
+
+    chat_room.mark_read_for!(buyer)
+
+    expect(chat_room.reload.unread_count_buyer).to eq(0)
+    expect(chat_room.unread_count_seller).to eq(4)
+  end
 end

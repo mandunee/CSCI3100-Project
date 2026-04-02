@@ -1,4 +1,5 @@
 <h1>Your Messages</h1>
+<p><strong>Unread Total:</strong> <%= current_user.total_unread_count %></p>
 
 <% if @chat_rooms.any? %>
   <ul class="chat-rooms-list" style="list-style: none; padding: 0;">
@@ -9,6 +10,10 @@
           <span>
             with <%= chat_partner_label(chat_room, current_user) %>
           </span>
+          <% unread_count = chat_room.unread_count_for(current_user) %>
+          <% if unread_count.positive? %>
+            <span style="margin-left: 8px; color: #b11;"><%= unread_count %> unread</span>
+          <% end %>
         <% end %>
         
         <%= button_to "Delete Chat", chat_room_path(chat_room), method: :delete, data: { confirm: "Are you sure you want to delete this chat?" }, style: "background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" %>

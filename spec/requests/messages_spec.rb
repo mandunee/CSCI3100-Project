@@ -37,6 +37,27 @@ RSpec.describe "Messages", type: :request do
       expect(flash[:alert]).to eq("This chat room no longer exists.")
     end
 
+    it "increments seller unread count when buyer sends a message" do
+      expect {
+        post chat_room_messages_path(chat_room), params: { message: { content: "Buyer message" } }
+      }.to change(Message, :count).by(1)
+
+      expect(chat_room.reload.unread_count_seller).to eq(1)
+      expect(chat_room.unread_count_buyer).to eq(0)
+    end
+
+    it "increments buyer unread count when seller sends a message" do
+      sign_out buyer
+      sign_in seller
+
+      expect {
+        post chat_room_messages_path(chat_room), params: { message: { content: "Seller message" } }
+      }.to change(Message, :count).by(1)
+
+      expect(chat_room.reload.unread_count_buyer).to eq(1)
+      expect(chat_room.unread_count_seller).to eq(0)
+    end
+
     context "security and edge cases" do
       let(:hacker) { User.create!(email: "hacker@example.com", password: "password", first_name: "Evil", last_name: "Hacker", college: college) }
 

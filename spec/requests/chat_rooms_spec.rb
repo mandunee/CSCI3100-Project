@@ -34,6 +34,15 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to redirect_to(chat_rooms_path)
       expect(flash[:alert]).to eq("This chat room no longer exists.")
     end
+
+    it "marks the current user's unread count as read" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 4)
+
+      get chat_room_path(chat_room)
+
+      expect(chat_room.reload.unread_count_buyer).to eq(0)
+      expect(chat_room.unread_count_seller).to eq(4)
+    end
   end
 
   describe "GET /chat_rooms" do
@@ -48,6 +57,15 @@ RSpec.describe "ChatRooms", type: :request do
       get chat_rooms_path
 
       expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "shows per-chat unread count and aggregate unread total" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 0)
+
+      get chat_rooms_path
+
+      expect(response.body).to include("Unread Total:")
+      expect(response.body).to include("2 unread")
     end
   end
 
