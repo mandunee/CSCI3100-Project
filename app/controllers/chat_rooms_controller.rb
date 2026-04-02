@@ -1,6 +1,6 @@
 class ChatRoomsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_chat_room, only: [:show, :destroy]
+  before_action :set_chat_room, only: [:show, :destroy, :mark_read]
 
   def index
     # We load both where the user is a buyer AND a seller
@@ -48,6 +48,16 @@ class ChatRoomsController < ApplicationController
     else
       redirect_to root_path, alert: "You are not authorized to delete this chat."
     end
+  end
+
+  def mark_read
+    unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+      head :forbidden
+      return
+    end
+
+    @chat_room.mark_read_for!(current_user)
+    head :ok
   end
 
   private

@@ -10,6 +10,14 @@ class ChatChannel < ApplicationCable::Channel
   end
 
   def unsubscribed
+    clear_viewing_state!
+  end
+
+  def leave_room
+    clear_viewing_state!
+  end
+
+  def clear_viewing_state!
     return unless @chat_room_id.present?
     return unless respond_to?(:current_user) && current_user
 

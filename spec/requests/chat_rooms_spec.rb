@@ -165,4 +165,25 @@ RSpec.describe "ChatRooms", type: :request do
       expect(flash[:alert]).to eq("You are not authorized to delete this chat.")
     end
   end
+
+  describe "PATCH /chat_rooms/:id/mark_read" do
+    it "marks unread count as read for participant" do
+      chat_room.update!(unread_count_buyer: 3, unread_count_seller: 1)
+
+      patch mark_read_chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:ok)
+      expect(chat_room.reload.unread_count_buyer).to eq(0)
+    end
+
+    it "returns forbidden for non-participants" do
+      outsider = User.create!(email: "outsider_mark_read@example.com", password: "password", first_name: "Out", last_name: "Sider", college: college)
+      sign_out buyer
+      sign_in outsider
+
+      patch mark_read_chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+  end
 end

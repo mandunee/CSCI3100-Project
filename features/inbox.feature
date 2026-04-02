@@ -28,3 +28,13 @@ Feature: Inbox / Chat Rooms Index
     And I am logged in as "Alice"
     When I visit the inbox page
     Then I should see "You don't have any messages yet."
+
+  @javascript
+  Scenario: Leaving active chat should allow unread notifications
+    Given "Bob" is active in the chat room
+    And "Sam" is active in the chat room
+    When "Sam" leaves the chat room to the inbox
+    And "Bob" sends "new-offer" in the chat room
+    Then the latest chat message should be sent by "Bob"
+    Then "Sam" should have 1 unread in this chat room
+    Then "Sam" should see "1 unread" in the inbox
