@@ -1,5 +1,11 @@
 <h1>CUHK Marketplace Items</h1>
 
+<%= form_with url: root_path, method: :get, local: true do %>
+  <%= label_tag :query, "Search items" %>
+  <%= text_field_tag :query, params[:query] %>
+  <%= submit_tag "Search" %>
+<% end %>
+
 <div class="items">
   <% @items.each do |item| %>
     <div class="item" style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;">

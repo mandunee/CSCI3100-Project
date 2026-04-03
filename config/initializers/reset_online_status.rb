@@ -1,6 +1,7 @@
 Rails.application.config.after_initialize do
   begin
-    if ActiveRecord::Base.connection.table_exists?('users')
+    if ActiveRecord::Base.connection.table_exists?('users') &&
+       ActiveRecord::Base.connection.column_exists?(:users, :online)
       User.update_all(online: false)
       
       # Clear local Redis counters to prevent lingering tab-counts blocking reconnects
