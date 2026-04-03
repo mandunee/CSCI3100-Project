@@ -1,5 +1,5 @@
 <% is_mine = message.user == current_user %>
-<div class="flex <%= is_mine ? 'justify-end' : 'justify-start' %> items-end gap-2 message-wrapper">
+<div class="message flex <%= is_mine ? 'justify-end' : 'justify-start' %> items-end gap-2 message-wrapper">
   <% unless is_mine %>
     <div class="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs shrink-0 mb-1">
       <%= message.user.first_name[0].upcase %>
