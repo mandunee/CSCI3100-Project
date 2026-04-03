@@ -30,7 +30,7 @@
       </span>
     <% end %>
     <h1 class="text-2xl font-bold text-gray-900 leading-tight"><%= @item.title %></h1>
-    <p class="text-3xl font-extrabold text-gray-900 mt-1">HK$<%= number_with_precision(@item.price, precision: 0) %></p>
+    <p class="text-3xl font-extrabold text-gray-900 mt-1">HK$<%= number_with_precision(@item.price, precision: 2) %></p>
   </div>
 
   <!-- Description -->
