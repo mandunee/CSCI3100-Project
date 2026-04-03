@@ -13,6 +13,7 @@ Feature: Real Time Chat
     When I fill in "message_content" with "Is this still available?"
     And I press "Send"
     Then I should see "Is this still available?" in the chat window
+    And I should see "Is this still available?" exactly 1 time in the chat window
 
   Scenario: Graceful handling when an item is deleted during an active chat
     Given the following college exists: "Shaw College"

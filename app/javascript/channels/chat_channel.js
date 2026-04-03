@@ -25,7 +25,6 @@ const teardownChat = () => {
     } catch (error) {
       console.warn("Unable to notify leave_room", error)
     }
-
     chatSubscription.unsubscribe()
     chatSubscription = null
   }
