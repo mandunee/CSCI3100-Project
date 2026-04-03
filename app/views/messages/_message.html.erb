@@ -1,13 +1,16 @@
 <% is_mine = message.user == current_user %>
-<div class="flex <%= is_mine ? 'justify-end' : 'justify-start' %> message-wrapper">
-  <div class="max-w-xs sm:max-w-sm lg:max-w-md">
-    <% unless is_mine %>
-      <p class="text-xs text-gray-400 mb-1 ml-1"><%= message.user.first_name %></p>
-    <% end %>
-    <div class="<%= is_mine ? 'bg-primary-700 text-white rounded-2xl rounded-tr-sm' : 'bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm' %> px-4 py-2.5">
-      <p class="text-sm leading-relaxed"><%= message.content %></p>
+<div class="flex <%= is_mine ? 'justify-end' : 'justify-start' %> items-end gap-2 message-wrapper">
+  <% unless is_mine %>
+    <div class="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs shrink-0 mb-1">
+      <%= message.user.first_name[0].upcase %>
     </div>
-    <p class="text-xs text-gray-400 mt-1 <%= is_mine ? 'text-right mr-1' : 'ml-1' %>">
+  <% end %>
+
+  <div class="max-w-[72%] sm:max-w-sm">
+    <div class="<%= is_mine ? 'bg-primary-600 text-white rounded-2xl rounded-br-sm' : 'bg-white text-gray-900 rounded-2xl rounded-bl-sm shadow-sm border border-gray-100' %> px-3.5 py-2.5">
+      <p class="text-sm leading-relaxed break-words"><%= message.content %></p>
+    </div>
+    <p class="text-xs text-gray-400 mt-1 <%= is_mine ? 'text-right' : 'text-left' %> px-1">
       <%= chat_timestamp(message.created_at) %>
     </p>
   </div>

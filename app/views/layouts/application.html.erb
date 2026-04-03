@@ -23,21 +23,16 @@
           extend: {
             colors: {
               primary: {
-                50:  '#f5f3ff',
-                100: '#ede9fe',
-                200: '#ddd6fe',
-                300: '#c4b5fd',
-                400: '#a78bfa',
-                500: '#8b5cf6',
-                600: '#7c3aed',
-                700: '#6d28d9',
-                800: '#5b21b6',
-                900: '#4c1d95',
-              },
-              gold: {
-                400: '#fbbf24',
-                500: '#f59e0b',
-                600: '#d97706',
+                50:  '#fdf4ff',
+                100: '#fae8ff',
+                200: '#f5d0fe',
+                300: '#f0abfc',
+                400: '#e879f9',
+                500: '#d946ef',
+                600: '#c026d3',
+                700: '#a21caf',
+                800: '#86198f',
+                900: '#701a75',
               }
             }
           }
@@ -45,72 +40,110 @@
       }
     </script>
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="h-full flex flex-col">
-    <header class="bg-primary-800 shadow-lg sticky top-0 z-50">
-      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-16">
-          <!-- Logo / Brand -->
-          <div class="flex items-center gap-3">
-            <%= link_to root_path, class: "flex items-center gap-2 group" do %>
-              <div class="w-8 h-8 bg-gold-500 rounded-lg flex items-center justify-center text-primary-900 font-bold text-sm">C</div>
-              <span class="text-white font-bold text-lg hidden sm:block group-hover:text-gold-400 transition-colors">CUHK Marketplace</span>
-              <span class="text-white font-bold text-base sm:hidden group-hover:text-gold-400 transition-colors">CUHK</span>
-            <% end %>
-          </div>
+  <body class="h-full flex flex-col bg-gray-50">
 
-          <!-- Nav Links -->
-          <div class="flex items-center gap-1 sm:gap-2">
-            <%= link_to "Browse", root_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
+    <!-- Top Navbar -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <nav class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
 
-            <% if user_signed_in? %>
-              <%= link_to "My Listings", items_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
-              <%= link_to "Messages", chat_rooms_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
-              <div class="flex items-center gap-2 ml-2 pl-2 border-l border-primary-600">
-                <span class="text-primary-300 text-sm hidden sm:block"><%= current_user.first_name %></span>
-                <%= button_to "Log Out", destroy_user_session_path, method: :delete,
-                    class: "bg-primary-600 hover:bg-primary-500 text-white text-sm px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer" %>
-              </div>
-            <% else %>
-              <div class="flex items-center gap-2 ml-2">
-                <%= link_to "Sign In", new_user_session_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
-                <%= link_to "Sign Up", new_user_registration_path, class: "bg-gold-500 hover:bg-gold-400 text-primary-900 px-4 py-2 rounded-md text-sm font-bold transition-colors" %>
-              </div>
-            <% end %>
+        <!-- Brand -->
+        <%= link_to root_path, class: "flex items-center gap-2 shrink-0" do %>
+          <div class="w-7 h-7 bg-primary-600 rounded-lg flex items-center justify-center">
+            <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3z"/><path d="M16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
           </div>
+          <span class="font-bold text-gray-900 text-base hidden sm:block">CUHK Market</span>
+        <% end %>
+
+        <!-- Search bar (cosmetic, placeholder for future search feature) -->
+        <div class="flex-1 max-w-xs hidden sm:block">
+          <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+            <input type="text" placeholder="Search listings..." class="w-full bg-gray-100 rounded-full pl-9 pr-4 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition">
+          </div>
+        </div>
+
+        <!-- Right Nav -->
+        <div class="flex items-center gap-1">
+          <% if user_signed_in? %>
+            <%= link_to chat_rooms_path, class: "relative p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <% end %>
+            <%= link_to items_path, class: "p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            <% end %>
+            <div class="flex items-center gap-2 ml-1 pl-2 border-l border-gray-200">
+              <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs hidden sm:flex">
+                <%= current_user.first_name[0].upcase %>
+              </div>
+              <%= button_to "Log Out", destroy_user_session_path, method: :delete,
+                  class: "text-sm text-gray-500 hover:text-red-600 font-medium transition cursor-pointer px-2 py-1" %>
+            </div>
+          <% else %>
+            <%= link_to "Sign In", new_user_session_path, class: "text-sm text-gray-600 hover:text-primary-700 font-medium px-3 py-1.5 transition" %>
+            <%= link_to "Sign Up", new_user_registration_path, class: "text-sm bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-1.5 rounded-full transition shadow-sm" %>
+          <% end %>
         </div>
       </nav>
     </header>
 
     <!-- Flash Messages -->
     <% if notice %>
-      <div class="bg-green-50 border-l-4 border-green-500 px-4 py-3 flex items-center justify-between max-w-7xl mx-auto w-full mt-4 rounded-r-md shadow-sm" role="alert">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-          <p class="text-green-700 text-sm font-medium"><%= notice %></p>
-        </div>
+      <div class="bg-green-50 border-b border-green-200 px-4 py-2.5 text-center text-sm text-green-700 font-medium">
+        <%= notice %>
       </div>
     <% end %>
     <% if alert %>
-      <div class="bg-red-50 border-l-4 border-red-500 px-4 py-3 flex items-center justify-between max-w-7xl mx-auto w-full mt-4 rounded-r-md shadow-sm" role="alert">
-        <div class="flex items-center gap-2">
-          <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
-          <p class="text-red-700 text-sm font-medium"><%= alert %></p>
-        </div>
+      <div class="bg-red-50 border-b border-red-200 px-4 py-2.5 text-center text-sm text-red-700 font-medium">
+        <%= alert %>
       </div>
     <% end %>
 
-    <main class="flex-1">
+    <!-- Main Content (with bottom padding for mobile nav) -->
+    <main class="flex-1 pb-20 sm:pb-0">
       <%= yield %>
     </main>
 
-    <footer class="bg-primary-900 text-primary-300 mt-auto">
-      <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm">
-        <p>&copy; <%= Date.current.year %> CUHK Second-hand Marketplace &mdash; CSCI3100 Project</p>
+    <!-- Floating "+" Button (desktop only, signed in) -->
+    <% if user_signed_in? %>
+      <%= link_to new_item_path, class: "hidden sm:flex fixed bottom-8 right-8 w-14 h-14 bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-lg hover:shadow-xl items-center justify-center transition-all z-40 group" do %>
+        <svg class="w-7 h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+      <% end %>
+    <% end %>
+
+    <!-- Mobile Bottom Navigation -->
+    <% if user_signed_in? %>
+      <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 flex items-center">
+        <%= link_to root_path, class: "flex-1 flex flex-col items-center py-2.5 text-gray-500 hover:text-primary-600 transition gap-0.5" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="text-xs font-medium">Browse</span>
+        <% end %>
+
+        <%= link_to new_item_path, class: "flex-1 flex flex-col items-center py-2 transition" do %>
+          <div class="w-12 h-12 -mt-4 bg-primary-600 hover:bg-primary-700 rounded-full flex items-center justify-center shadow-lg transition">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+          </div>
+          <span class="text-xs font-medium text-gray-500 mt-1">Sell</span>
+        <% end %>
+
+        <%= link_to chat_rooms_path, class: "flex-1 flex flex-col items-center py-2.5 text-gray-500 hover:text-primary-600 transition gap-0.5" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          <span class="text-xs font-medium">Chats</span>
+        <% end %>
+
+        <%= link_to items_path, class: "flex-1 flex flex-col items-center py-2.5 text-gray-500 hover:text-primary-600 transition gap-0.5" do %>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="text-xs font-medium">Me</span>
+        <% end %>
+      </nav>
+    <% end %>
+
+    <footer class="hidden sm:block bg-white border-t border-gray-200 mt-auto">
+      <div class="max-w-6xl mx-auto px-4 py-4 text-center text-xs text-gray-400">
+        &copy; <%= Date.current.year %> CUHK Second-hand Marketplace &mdash; CSCI3100 Project
       </div>
     </footer>
   </body>
