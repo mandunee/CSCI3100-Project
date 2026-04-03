@@ -13,12 +13,7 @@ Given('a chat room exists between {string} and {string} for {string}') do |buyer
 end
 
 Given('I am logged in as {string}') do |first_name|
-  user = User.find_by!(first_name: first_name)
-  visit new_user_session_path
-  fill_in "Email", with: user.email
-  fill_in "Password", with: "password"
-  click_button "Log in"
-  expect(page).to have_content("Signed in successfully.")
+  log_in_as(first_name)
 end
 
 Given('I am on the chat room page') do
@@ -47,13 +42,7 @@ end
 
 When('{string} comes online') do |first_name|
   Capybara.using_session(first_name) do
-    user = User.find_by!(first_name: first_name)
-    visit new_user_session_path
-    fill_in "Email", with: user.email
-    fill_in "Password", with: "password"
-    click_button "Log in"
-    expect(page).to have_content("Signed in successfully.")
-    visit chat_room_path(@chat_room)
+    open_chat_room_as(first_name)
     sleep 2.0 # give ActionCable time to connect
   end
 end
@@ -78,13 +67,7 @@ end
 
 Given('{string} is active in the chat room') do |first_name|
   Capybara.using_session(first_name) do
-    user = User.find_by!(first_name: first_name)
-    visit new_user_session_path
-    fill_in "Email", with: user.email
-    fill_in "Password", with: "password"
-    click_button "Log in"
-    expect(page).to have_content("Signed in successfully.")
-    visit chat_room_path(@chat_room)
+    open_chat_room_as(first_name)
     expect(page).to have_css('#messages')
     sleep 1.0
   end
@@ -93,13 +76,7 @@ end
 Given('both {string} and {string} are in the same chat room page') do |first_user, second_user|
   [first_user, second_user].each do |name|
     Capybara.using_session(name) do
-      user = User.find_by!(first_name: name)
-      visit new_user_session_path
-      fill_in "Email", with: user.email
-      fill_in "Password", with: "password"
-      click_button "Log in"
-      expect(page).to have_content("Signed in successfully.")
-      visit chat_room_path(@chat_room)
+      open_chat_room_as(name)
       expect(page).to have_css('#messages')
       sleep 1.0
     end
@@ -153,13 +130,7 @@ end
 
 When('{string} starts typing in the chat room') do |first_name|
   Capybara.using_session(first_name) do
-    user = User.find_by!(first_name: first_name)
-    visit new_user_session_path
-    fill_in "Email", with: user.email
-    fill_in "Password", with: "password"
-    click_button "Log in"
-    expect(page).to have_content("Signed in successfully.")
-    visit chat_room_path(@chat_room)
+    open_chat_room_as(first_name)
     fill_in "message_content", with: "H"
     sleep 1.0
   end
