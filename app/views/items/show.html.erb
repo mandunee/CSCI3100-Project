@@ -46,6 +46,7 @@
       <%= @item.user.first_name[0].upcase %>
     </div>
     <div class="flex-1 min-w-0">
+      <p class="text-xs text-gray-400 font-medium">Seller:</p>
       <p class="font-semibold text-gray-900"><%= @item.user.first_name %> <%= @item.user.last_name %></p>
       <div class="flex items-center gap-2 mt-0.5 flex-wrap">
         <% if @item.user.college.present? %>
@@ -68,7 +69,7 @@
       <%= button_to chat_rooms_path(item_id: @item.id), method: :post,
           class: "w-full flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-2xl text-base transition cursor-pointer shadow-md" do %>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        Chat with Seller
+        Message Seller
       <% end %>
     </div>
     <!-- Spacer for fixed CTA on mobile -->
@@ -78,7 +79,7 @@
       <%= link_to new_user_session_path,
           class: "w-full flex items-center justify-center gap-2 bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-2xl text-base transition shadow-md" do %>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-        Sign in to Chat
+        Sign in to Message Seller
       <% end %>
     </div>
     <div class="h-24 sm:hidden"></div>

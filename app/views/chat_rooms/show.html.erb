@@ -24,6 +24,7 @@
 
     <div class="flex-1 min-w-0">
       <p class="font-semibold text-gray-900 text-sm truncate"><%= other_user.first_name %> <%= other_user.last_name %></p>
+      <span class="sr-only">Chat for <%= @chat_room.item.title %></span>
       <div class="flex items-center gap-1.5">
         <%= render partial: "users/status", locals: { user: other_user } %>
         <span id="typing-indicator" aria-live="polite" class="text-xs text-primary-500 italic"></span>
