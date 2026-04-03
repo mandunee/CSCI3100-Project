@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html class="h-full bg-gray-50">
   <head>
-    <title><%= content_for(:title) || "Csci3100 Proj" %></title>
+    <title><%= content_for(:title) || "CUHK Marketplace" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Csci3100 Proj">
+    <meta name="application-name" content="CUHK Marketplace">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -12,41 +12,106 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              primary: {
+                50:  '#f5f3ff',
+                100: '#ede9fe',
+                200: '#ddd6fe',
+                300: '#c4b5fd',
+                400: '#a78bfa',
+                500: '#8b5cf6',
+                600: '#7c3aed',
+                700: '#6d28d9',
+                800: '#5b21b6',
+                900: '#4c1d95',
+              },
+              gold: {
+                400: '#fbbf24',
+                500: '#f59e0b',
+                600: '#d97706',
+              }
+            }
+          }
+        }
+      }
+    </script>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <header>
-      <nav>
-        <ul>
-          <li><%= link_to "CUHK Second-hand Marketplace", root_path %></li>
-          <li><%= link_to "Marketplace", root_path %></li>
-          <% if user_signed_in? %>
-            <li><%= link_to "My Items", items_path %></li>
-            <li><%= link_to "Messages", chat_rooms_path %></li>
-            <li><%= button_to "Log Out", destroy_user_session_path, method: :delete %></li>
-          <% else %>
-            <li><%= link_to "Sign In", new_user_session_path %></li>
-            <li><%= link_to "Sign Up", new_user_registration_path %></li>
-          <% end %>
-        </ul>
+  <body class="h-full flex flex-col">
+    <header class="bg-primary-800 shadow-lg sticky top-0 z-50">
+      <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <!-- Logo / Brand -->
+          <div class="flex items-center gap-3">
+            <%= link_to root_path, class: "flex items-center gap-2 group" do %>
+              <div class="w-8 h-8 bg-gold-500 rounded-lg flex items-center justify-center text-primary-900 font-bold text-sm">C</div>
+              <span class="text-white font-bold text-lg hidden sm:block group-hover:text-gold-400 transition-colors">CUHK Marketplace</span>
+              <span class="text-white font-bold text-base sm:hidden group-hover:text-gold-400 transition-colors">CUHK</span>
+            <% end %>
+          </div>
+
+          <!-- Nav Links -->
+          <div class="flex items-center gap-1 sm:gap-2">
+            <%= link_to "Browse", root_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
+
+            <% if user_signed_in? %>
+              <%= link_to "My Listings", items_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
+              <%= link_to "Messages", chat_rooms_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
+              <div class="flex items-center gap-2 ml-2 pl-2 border-l border-primary-600">
+                <span class="text-primary-300 text-sm hidden sm:block"><%= current_user.first_name %></span>
+                <%= button_to "Log Out", destroy_user_session_path, method: :delete,
+                    class: "bg-primary-600 hover:bg-primary-500 text-white text-sm px-3 py-1.5 rounded-md font-medium transition-colors cursor-pointer" %>
+              </div>
+            <% else %>
+              <div class="flex items-center gap-2 ml-2">
+                <%= link_to "Sign In", new_user_session_path, class: "text-primary-200 hover:text-white hover:bg-primary-700 px-3 py-2 rounded-md text-sm font-medium transition-colors" %>
+                <%= link_to "Sign Up", new_user_registration_path, class: "bg-gold-500 hover:bg-gold-400 text-primary-900 px-4 py-2 rounded-md text-sm font-bold transition-colors" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
       </nav>
-      
-      <p class="notice"><%= notice %></p>
-      <p class="alert"><%= alert %></p>
     </header>
 
-    <main>
+    <!-- Flash Messages -->
+    <% if notice %>
+      <div class="bg-green-50 border-l-4 border-green-500 px-4 py-3 flex items-center justify-between max-w-7xl mx-auto w-full mt-4 rounded-r-md shadow-sm" role="alert">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          <p class="text-green-700 text-sm font-medium"><%= notice %></p>
+        </div>
+      </div>
+    <% end %>
+    <% if alert %>
+      <div class="bg-red-50 border-l-4 border-red-500 px-4 py-3 flex items-center justify-between max-w-7xl mx-auto w-full mt-4 rounded-r-md shadow-sm" role="alert">
+        <div class="flex items-center gap-2">
+          <svg class="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          <p class="text-red-700 text-sm font-medium"><%= alert %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <main class="flex-1">
       <%= yield %>
     </main>
+
+    <footer class="bg-primary-900 text-primary-300 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 py-6 text-center text-sm">
+        <p>&copy; <%= Date.current.year %> CUHK Second-hand Marketplace &mdash; CSCI3100 Project</p>
+      </div>
+    </footer>
   </body>
 </html>

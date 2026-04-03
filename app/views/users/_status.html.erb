@@ -1,7 +1,13 @@
 <%= turbo_frame_tag "user_#{user.id}_status" do %>
   <% if user.online? %>
-    <strong style="color: green;">&#9679; <%= user.first_name %> is Online</strong>
+    <span class="inline-flex items-center gap-1 text-xs font-medium text-green-600">
+      <span class="w-1.5 h-1.5 rounded-full bg-green-500 inline-block"></span>
+      Online
+    </span>
   <% else %>
-    <strong style="color: gray;">&#9675; <%= user.first_name %> is Offline</strong>
+    <span class="inline-flex items-center gap-1 text-xs font-medium text-gray-400">
+      <span class="w-1.5 h-1.5 rounded-full bg-gray-300 inline-block"></span>
+      Offline
+    </span>
   <% end %>
 <% end %>

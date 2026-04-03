@@ -1,5 +1,14 @@
-<div class="message <%= message.user == current_user ? 'sent' : 'received' %>">
-  <strong><%= message.user.first_name %>:</strong>
-  <p><%= message.content %></p>
-  <small><%= chat_timestamp(message.created_at) %></small>
+<% is_mine = message.user == current_user %>
+<div class="flex <%= is_mine ? 'justify-end' : 'justify-start' %> message-wrapper">
+  <div class="max-w-xs sm:max-w-sm lg:max-w-md">
+    <% unless is_mine %>
+      <p class="text-xs text-gray-400 mb-1 ml-1"><%= message.user.first_name %></p>
+    <% end %>
+    <div class="<%= is_mine ? 'bg-primary-700 text-white rounded-2xl rounded-tr-sm' : 'bg-gray-100 text-gray-900 rounded-2xl rounded-tl-sm' %> px-4 py-2.5">
+      <p class="text-sm leading-relaxed"><%= message.content %></p>
+    </div>
+    <p class="text-xs text-gray-400 mt-1 <%= is_mine ? 'text-right mr-1' : 'ml-1' %>">
+      <%= chat_timestamp(message.created_at) %>
+    </p>
+  </div>
 </div>
