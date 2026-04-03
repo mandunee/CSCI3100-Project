@@ -37,6 +37,26 @@ RSpec.describe "Messages", type: :request do
       expect(flash[:alert]).to eq("This chat room no longer exists.")
     end
 
+    it "allows the seller to create a new message and broadcasts it" do
+      sign_out buyer
+      sign_in seller
+
+      allow(ActionCable.server).to receive(:broadcast)
+
+      expect {
+        post chat_room_messages_path(chat_room), params: { message: { content: "Yes, still available." } }
+      }.to change(Message, :count).by(1)
+
+      expect(ActionCable.server).to have_received(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(:message, user_id: seller.id)
+      )
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(Message.last.content).to eq("Yes, still available.")
+      expect(Message.last.user).to eq(seller)
+    end
+
     context "security and edge cases" do
       let(:hacker) { User.create!(email: "hacker@example.com", password: "password", first_name: "Evil", last_name: "Hacker", college: college) }
 
