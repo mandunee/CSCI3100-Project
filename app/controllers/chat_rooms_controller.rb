@@ -1,10 +1,23 @@
 class ChatRoomsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_chat_room, only: [:show, :destroy]
+  before_action :set_chat_room, only: [:show, :destroy, :mark_read]
 
   def index
     # We load both where the user is a buyer AND a seller
     @chat_rooms = current_user.buyer_chat_rooms.or(current_user.seller_chat_rooms).includes(:item)
+  end
+
+  def unread_snapshot
+    chat_rooms = current_user.buyer_chat_rooms.or(current_user.seller_chat_rooms)
+    room_counts = chat_rooms.each_with_object({}) do |chat_room, counts|
+      counts[chat_room.id] = chat_room.unread_count_for(current_user)
+    end
+
+    render json: {
+      user_id: current_user.id,
+      unread_total: current_user.total_unread_count,
+      chat_rooms: room_counts
+    }
   end
 
   def create
@@ -30,21 +43,34 @@ class ChatRoomsController < ApplicationController
 
   def show
     # Security: Ensure only the buyer or seller can view the room
-    unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+    unless @chat_room.participant?(current_user)
       redirect_to root_path, alert: "You are not authorized to view this chat."
+      return
     end
+
+    @chat_room.mark_read_for!(current_user) unless prefetch_request?
     
     @message = Message.new
   end
 
   def destroy
     # Security: Only allow participants to delete the chat room
-    if [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+    if @chat_room.participant?(current_user)
       @chat_room.destroy
       redirect_to chat_rooms_path, notice: "Chat room got successfully deleted."
     else
       redirect_to root_path, alert: "You are not authorized to delete this chat."
     end
+  end
+
+  def mark_read
+    unless @chat_room.participant?(current_user)
+      head :forbidden
+      return
+    end
+
+    @chat_room.mark_read_for!(current_user)
+    head :ok
   end
 
   private
@@ -53,5 +79,11 @@ class ChatRoomsController < ApplicationController
     @chat_room = ChatRoom.includes(:messages).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to chat_rooms_path, alert: "This chat room no longer exists."
+  end
+
+  def prefetch_request?
+    [ request.headers["Purpose"], request.headers["Sec-Purpose"], request.headers["X-Moz"] ].compact.any? do |value|
+      value.to_s.include?("prefetch")
+    end
   end
 end

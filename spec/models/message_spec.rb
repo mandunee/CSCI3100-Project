@@ -14,4 +14,16 @@ RSpec.describe Message, type: :model do
     valid_message = Message.new(user: buyer, chat_room: chat_room, content: "Hello!")
     expect(valid_message).to be_valid
   end
+
+  it "increments unread count for recipient on create" do
+    college = College.create!(name: "Unread College")
+    seller = User.create!(email: "seller_unread@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
+    buyer = User.create!(email: "buyer_unread@test.com", password: "password", first_name: "Jane", last_name: "Doe", college: college)
+    item = Item.create!(title: "Chair", description: "Office chair", price: 20, user: seller, college: college)
+    chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+
+    expect(chat_room).to receive(:increment_unread_for!).with(seller)
+
+    Message.create!(user: buyer, chat_room: chat_room, content: "New message")
+  end
 end

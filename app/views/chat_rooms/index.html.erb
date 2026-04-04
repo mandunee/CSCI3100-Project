@@ -1,20 +1,33 @@
-<h1>Your Messages</h1>
+<div
+  data-controller="unread-sync"
+  data-unread-sync-url-value="<%= unread_snapshot_chat_rooms_path(format: :json) %>"
+  data-unread-sync-user-id-value="<%= current_user.id %>"
+  data-unread-sync-interval-value="2500"
+>
+  <h1>Your Messages</h1>
+  <%= turbo_stream_from "user_#{current_user.id}_inbox_counts" %>
+  <p>
+    <strong>Unread Total:</strong>
+    <%= render partial: "chat_rooms/unread_total", locals: { user: current_user } %>
+  </p>
 
-<% if @chat_rooms.any? %>
-  <ul class="chat-rooms-list" style="list-style: none; padding: 0;">
-    <% @chat_rooms.each do |chat_room| %>
-      <li style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
-        <%= link_to chat_room_path(chat_room), style: "text-decoration: none; color: inherit;" do %>
-          <strong><%= chat_room.item.title rescue "Unknown Item" %></strong>
-          <span>
-            with <%= chat_partner_label(chat_room, current_user) %>
-          </span>
-        <% end %>
-        
-        <%= button_to "Delete Chat", chat_room_path(chat_room), method: :delete, data: { confirm: "Are you sure you want to delete this chat?" }, style: "background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" %>
-      </li>
-    <% end %>
-  </ul>
-<% else %>
-  <p>You don't have any messages yet.</p>
-<% end %>
+  <% if @chat_rooms.any? %>
+    <ul class="chat-rooms-list" style="list-style: none; padding: 0;">
+      <% @chat_rooms.each do |chat_room| %>
+        <li style="border: 1px solid #ddd; padding: 10px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+          <%= link_to chat_room_path(chat_room), style: "text-decoration: none; color: inherit;", data: { turbo_prefetch: false } do %>
+            <strong><%= chat_room.item.title rescue "Unknown Item" %></strong>
+            <span>
+              with <%= chat_partner_label(chat_room, current_user) %>
+            </span>
+            <%= render partial: "chat_rooms/unread_badge", locals: { chat_room: chat_room, user: current_user } %>
+          <% end %>
+
+          <%= button_to "Delete Chat", chat_room_path(chat_room), method: :delete, data: { confirm: "Are you sure you want to delete this chat?" }, style: "background-color: #ff4d4d; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;" %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p>You don't have any messages yet.</p>
+  <% end %>
+</div>
