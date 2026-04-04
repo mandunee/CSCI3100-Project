@@ -1,18 +1,22 @@
 require 'rails_helper'
 
 RSpec.describe "Items", type: :request do
-  describe "GET /index" do
+  let!(:college) { College.create!(name: "Shaw College") }
+  let!(:user) { User.create!(email: "test@link.cuhk.edu.hk", password: "password", first_name: "test", last_name: "user", college: college) }
+  let!(:item) { Item.create!(title: "test", price: 100, description: "Good", college: college, user: user) }
+
+  describe "GET /items" do
     it "returns http success" do
-      get "/items/index"
+      sign_in user
+      get items_path
       expect(response).to have_http_status(:success)
     end
   end
 
-  describe "GET /show" do
+  describe "GET /items/:id" do
     it "returns http success" do
-      get "/items/show"
+      get item_path(item)
       expect(response).to have_http_status(:success)
     end
   end
-
 end
