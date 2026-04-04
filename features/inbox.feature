@@ -37,4 +37,4 @@ Feature: Inbox / Chat Rooms Index
     And "Bob" sends "new-offer" in the chat room
     Then the latest chat message should be sent by "Bob"
     Then "Sam" should have 1 unread in this chat room
-    Then "Sam" should see "1 unread" in the inbox
+    Then "Sam" should see "1 unread" in the current page
