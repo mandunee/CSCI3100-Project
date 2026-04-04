@@ -10,6 +10,10 @@ class ChatRoom < ApplicationRecord
   }
   validate :buyer_and_seller_must_be_different
 
+  def participant?(user)
+    user.present? && (buyer_id == user.id || seller_id == user.id)
+  end
+
   def unread_count_for(user)
     return unread_count_buyer if user.id == buyer_id
     return unread_count_seller if user.id == seller_id

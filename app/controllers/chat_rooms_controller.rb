@@ -30,7 +30,7 @@ class ChatRoomsController < ApplicationController
 
   def show
     # Security: Ensure only the buyer or seller can view the room
-    unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+    unless @chat_room.participant?(current_user)
       redirect_to root_path, alert: "You are not authorized to view this chat."
       return
     end
@@ -42,7 +42,7 @@ class ChatRoomsController < ApplicationController
 
   def destroy
     # Security: Only allow participants to delete the chat room
-    if [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+    if @chat_room.participant?(current_user)
       @chat_room.destroy
       redirect_to chat_rooms_path, notice: "Chat room got successfully deleted."
     else
@@ -51,7 +51,7 @@ class ChatRoomsController < ApplicationController
   end
 
   def mark_read
-    unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+    unless @chat_room.participant?(current_user)
       head :forbidden
       return
     end
