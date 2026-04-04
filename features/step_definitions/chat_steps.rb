@@ -91,6 +91,14 @@ When('{string} leaves the chat room to the inbox') do |first_name|
   end
 end
 
+When('{string} navigates to the inbox page') do |first_name|
+  Capybara.using_session(first_name) do
+    page.execute_script("Turbo.visit('#{chat_rooms_path}')")
+    expect(page).to have_current_path(chat_rooms_path)
+    sleep 1.0
+  end
+end
+
 When('{string} sends {string} in the chat room') do |first_name, message|
   user = User.find_by!(first_name: first_name)
   Message.create!(chat_room: @chat_room, user: user, content: message)
@@ -106,6 +114,24 @@ Then('{string} should see {string} in the inbox') do |first_name, text|
   Capybara.using_session(first_name) do
     visit chat_rooms_path
     expect(page).to have_content(text, wait: 5)
+  end
+end
+
+Then('{string} should see {string} in the current page') do |first_name, text|
+  Capybara.using_session(first_name) do
+    expect(page).to have_content(text, wait: 5)
+  end
+end
+
+Then('{string} should see {string}') do |first_name, text|
+  Capybara.using_session(first_name) do
+    expect(page).to have_content(text, wait: 5)
+  end
+end
+
+Then('{string} should not see {string}') do |first_name, text|
+  Capybara.using_session(first_name) do
+    expect(page).to have_no_content(text, wait: 5)
   end
 end
 
@@ -128,17 +154,62 @@ Then('the latest chat message should be sent by {string}') do |first_name|
   expect(Message.last.user.first_name).to eq(first_name)
 end
 
+When('typing from {string} is broadcast in the chat room') do |first_name|
+  user = User.find_by!(first_name: first_name)
+
+  ActionCable.server.broadcast("typing_room_#{@chat_room.id}", {
+    typing: true,
+    user_id: user.id,
+    user_name: user.first_name
+  })
+end
+
+When('{string} types but does not send in the chat room') do |first_name|
+  Capybara.using_session(first_name) do
+    unless page.has_css?('#messages', wait: 1) && page.has_field?('message_content', wait: 1)
+      open_chat_room_as(first_name)
+    end
+
+    field = find('#message_content')
+    field.send_keys('draft message')
+  end
+end
+
+When('{string} pauses for {int} seconds') do |_first_name, seconds|
+  sleep seconds
+end
+
+When('{string} types and immediately navigates to the inbox page') do |first_name|
+  Capybara.using_session(first_name) do
+    unless page.has_css?('#messages', wait: 1) && page.has_field?('message_content', wait: 1)
+      open_chat_room_as(first_name)
+    end
+
+    field = find('#message_content')
+    field.send_keys('q')
+    page.execute_script("Turbo.visit('#{chat_rooms_path}')")
+    expect(page).to have_current_path(chat_rooms_path)
+  end
+end
+
 When('{string} starts typing in the chat room') do |first_name|
   Capybara.using_session(first_name) do
-    open_chat_room_as(first_name)
-    fill_in "message_content", with: "H"
+    unless page.has_css?('#messages', wait: 1) && page.has_field?('message_content', wait: 1)
+      open_chat_room_as(first_name)
+    end
+    find('#message_content').send_keys('H')
     sleep 1.0
   end
 end
 
 When('{string} stops typing in the chat room') do |first_name|
   Capybara.using_session(first_name) do
-    fill_in "message_content", with: ""
+    unless page.has_css?('#messages', wait: 1) && page.has_field?('message_content', wait: 1)
+      open_chat_room_as(first_name)
+    end
+    field = find('#message_content')
+    field.native.clear
+    field.send_keys('')
     sleep 2.0
   end
 end

@@ -8,6 +8,18 @@ let submitHandler = null
 let idleTimer = null
 let isTyping = false
 
+const safePerformTypingAction = (action) => {
+  if (!typingSubscription || typeof typingSubscription.perform !== "function") return false
+
+  try {
+    typingSubscription.perform(action)
+    return true
+  } catch (error) {
+    console.warn(`Unable to perform ${action} on typing channel`, error)
+    return false
+  }
+}
+
 const teardownTypingChannel = () => {
   if (idleTimer) {
     clearTimeout(idleTimer)
@@ -23,8 +35,12 @@ const teardownTypingChannel = () => {
   }
 
   if (typingSubscription) {
-    if (isTyping) typingSubscription.perform("stop_typing")
+    if (isTyping) {
+      safePerformTypingAction("stop_typing")
+    }
+
     typingSubscription.unsubscribe()
+
     typingSubscription = null
   }
 
@@ -65,19 +81,20 @@ const initTypingChannel = () => {
 
   const stopTyping = () => {
     if (!isTyping) return
-    typingSubscription.perform("stop_typing")
+    safePerformTypingAction("stop_typing")
     isTyping = false
   }
 
   inputHandler = () => {
+    if (!typingInput) return
+
     if (typingInput.value.trim().length === 0) {
       if (idleTimer) clearTimeout(idleTimer)
       stopTyping()
       return
     }
 
-    if (!isTyping) {
-      typingSubscription.perform("start_typing")
+    if (!isTyping && safePerformTypingAction("start_typing")) {
       isTyping = true
     }
 
@@ -101,3 +118,6 @@ const initTypingChannel = () => {
 
 document.addEventListener("turbo:load", initTypingChannel)
 document.addEventListener("turbo:before-cache", teardownTypingChannel)
+document.addEventListener("turbo:before-visit", teardownTypingChannel)
+window.addEventListener("pagehide", teardownTypingChannel)
+window.addEventListener("beforeunload", teardownTypingChannel)

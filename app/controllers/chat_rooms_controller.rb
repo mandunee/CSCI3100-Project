@@ -7,6 +7,19 @@ class ChatRoomsController < ApplicationController
     @chat_rooms = current_user.buyer_chat_rooms.or(current_user.seller_chat_rooms).includes(:item)
   end
 
+  def unread_snapshot
+    chat_rooms = current_user.buyer_chat_rooms.or(current_user.seller_chat_rooms)
+    room_counts = chat_rooms.each_with_object({}) do |chat_room, counts|
+      counts[chat_room.id] = chat_room.unread_count_for(current_user)
+    end
+
+    render json: {
+      user_id: current_user.id,
+      unread_total: current_user.total_unread_count,
+      chat_rooms: room_counts
+    }
+  end
+
   def create
     @item = Item.find(params[:item_id])
 

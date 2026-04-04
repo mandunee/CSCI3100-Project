@@ -20,6 +20,7 @@ Feature: Online Status Indicators
     
     When "Sam" goes offline
     Then I should see "Sam is Offline"
+
   Scenario: Real-time status update without page refresh
     Given I am logged in as "Bob"
     And I am on the chat room page

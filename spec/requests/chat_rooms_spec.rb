@@ -90,6 +90,34 @@ RSpec.describe "ChatRooms", type: :request do
     end
   end
 
+  describe "GET /chat_rooms/unread_snapshot" do
+    it "returns unread counts for the current user" do
+      other_buyer = User.create!(email: "buyer2@example.com", password: "password", first_name: "Amy", last_name: "Lee", college: college)
+      other_room = ChatRoom.create!(item: item, buyer: other_buyer, seller: seller)
+
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 5)
+      other_room.update!(unread_count_buyer: 7, unread_count_seller: 0)
+
+      get unread_snapshot_chat_rooms_path, as: :json
+
+      expect(response).to have_http_status(:ok)
+      payload = JSON.parse(response.body)
+
+      expect(payload["user_id"]).to eq(buyer.id)
+      expect(payload["unread_total"]).to eq(2)
+      expect(payload.dig("chat_rooms", chat_room.id.to_s)).to eq(2)
+      expect(payload.dig("chat_rooms", other_room.id.to_s)).to be_nil
+    end
+
+    it "requires authentication" do
+      sign_out buyer
+
+      get unread_snapshot_chat_rooms_path, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+  end
+
   describe "POST /chat_rooms" do
     it "creates a new chat room and redirects to it" do
       expect {
