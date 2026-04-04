@@ -3,6 +3,10 @@ Rails.application.routes.draw do
   resources :items
 
   resources :chat_rooms, only: [:show, :index, :create, :destroy] do
+    member do
+      patch :mark_read
+    end
+
     resources :messages, only: [:create]
   end
 

@@ -1,6 +1,6 @@
 class ChatRoomsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_chat_room, only: [:show, :destroy]
+  before_action :set_chat_room, only: [:show, :destroy, :mark_read]
 
   def index
     # We load both where the user is a buyer AND a seller
@@ -32,7 +32,10 @@ class ChatRoomsController < ApplicationController
     # Security: Ensure only the buyer or seller can view the room
     unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
       redirect_to root_path, alert: "You are not authorized to view this chat."
+      return
     end
+
+    @chat_room.mark_read_for!(current_user) unless prefetch_request?
     
     @message = Message.new
   end
@@ -47,11 +50,27 @@ class ChatRoomsController < ApplicationController
     end
   end
 
+  def mark_read
+    unless [@chat_room.buyer_id, @chat_room.seller_id].include?(current_user.id)
+      head :forbidden
+      return
+    end
+
+    @chat_room.mark_read_for!(current_user)
+    head :ok
+  end
+
   private
 
   def set_chat_room
     @chat_room = ChatRoom.includes(:messages).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     redirect_to chat_rooms_path, alert: "This chat room no longer exists."
+  end
+
+  def prefetch_request?
+    [ request.headers["Purpose"], request.headers["Sec-Purpose"], request.headers["X-Moz"] ].compact.any? do |value|
+      value.to_s.include?("prefetch")
+    end
   end
 end

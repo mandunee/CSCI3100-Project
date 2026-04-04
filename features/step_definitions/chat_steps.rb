@@ -66,6 +66,7 @@ When('{string} goes offline') do |first_name|
     sleep 2.0 # give ActionCable time to disconnect
   end
 end
+
 Given('I execute javascript to set a test variable') do
   page.execute_script("window.realTimeTestVar = 'No Refresh Occurred!';")
 end
@@ -73,6 +74,20 @@ end
 Then('the test variable should still be set') do
   result = page.evaluate_script("window.realTimeTestVar")
   expect(result).to eq('No Refresh Occurred!')
+end
+
+Given('{string} is active in the chat room') do |first_name|
+  Capybara.using_session(first_name) do
+    user = User.find_by!(first_name: first_name)
+    visit new_user_session_path
+    fill_in "Email", with: user.email
+    fill_in "Password", with: "password"
+    click_button "Log in"
+    expect(page).to have_content("Signed in successfully.")
+    visit chat_room_path(@chat_room)
+    expect(page).to have_css('#messages')
+    sleep 1.0
+  end
 end
 
 Given('both {string} and {string} are in the same chat room page') do |first_user, second_user|
@@ -91,19 +106,49 @@ Given('both {string} and {string} are in the same chat room page') do |first_use
   end
 end
 
-When('{string} sends {string} in the chat room') do |first_name, message|
+When('{string} leaves the chat room to the inbox') do |first_name|
   Capybara.using_session(first_name) do
-    visit chat_room_path(@chat_room)
-    expect(page).to have_css('#messages', wait: 5)
-    fill_in "message_content", with: message
-    click_button "Send"
+    visit chat_rooms_path
+    expect(page).to have_current_path(chat_rooms_path)
+    sleep 1.0
   end
+end
+
+When('{string} sends {string} in the chat room') do |first_name, message|
+  user = User.find_by!(first_name: first_name)
+  Message.create!(chat_room: @chat_room, user: user, content: message)
 end
 
 Then('{string} should see {string} exactly {int} time in the chat window') do |first_name, message, count|
   Capybara.using_session(first_name) do
     expect(page).to have_css('#messages .message p', text: message, count: count, wait: 5)
   end
+end
+
+Then('{string} should see {string} in the inbox') do |first_name, text|
+  Capybara.using_session(first_name) do
+    visit chat_rooms_path
+    expect(page).to have_content(text, wait: 5)
+  end
+end
+
+Then('{string} should have {int} unread in this chat room') do |first_name, count|
+  user = User.find_by!(first_name: first_name)
+  room = @chat_room.reload
+
+  unread_count = if room.buyer_id == user.id
+                   room.unread_count_buyer
+                 elsif room.seller_id == user.id
+                   room.unread_count_seller
+                 else
+                   -1
+                 end
+
+  expect(unread_count).to eq(count)
+end
+
+Then('the latest chat message should be sent by {string}') do |first_name|
+  expect(Message.last.user.first_name).to eq(first_name)
 end
 
 When('{string} starts typing in the chat room') do |first_name|

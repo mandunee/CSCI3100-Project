@@ -2,8 +2,29 @@ import consumer from "channels/consumer"
 
 let chatSubscription = null
 
+const markRoomRead = (chatRoomId) => {
+  const csrfMeta = document.querySelector('meta[name="csrf-token"]')
+  const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : null
+
+  fetch(`/chat_rooms/${chatRoomId}/mark_read`, {
+    method: "PATCH",
+    headers: {
+      "X-CSRF-Token": csrfToken,
+      "Accept": "text/html,application/xhtml+xml"
+    },
+    credentials: "same-origin"
+  }).catch((error) => {
+    console.warn("Unable to mark room as read", error)
+  })
+}
+
 const teardownChat = () => {
   if (chatSubscription) {
+    try {
+      chatSubscription.perform("leave_room")
+    } catch (error) {
+      console.warn("Unable to notify leave_room", error)
+    }
     chatSubscription.unsubscribe()
     chatSubscription = null
   }
@@ -30,8 +51,17 @@ const initChat = () => {
     },
 
     received(data) {
+      const expectedPath = `/chat_rooms/${chatRoomId}`
+      if (window.location.pathname !== expectedPath) {
+        teardownChat()
+        return
+      }
+
       const liveMessagesContainer = document.getElementById("messages")
-      if (!liveMessagesContainer) return
+      if (!liveMessagesContainer || liveMessagesContainer.dataset.chatRoomId.toString() !== chatRoomId.toString()) {
+        teardownChat()
+        return
+      }
 
       console.log("Message received!", data)
       liveMessagesContainer.insertAdjacentHTML("beforeend", data.message)
@@ -41,6 +71,7 @@ const initChat = () => {
         newMessage.classList.add("my-message")
       } else {
         newMessage.classList.add("other-message")
+        markRoomRead(chatRoomId)
       }
       
       liveMessagesContainer.scrollTop = liveMessagesContainer.scrollHeight
@@ -50,3 +81,6 @@ const initChat = () => {
 
 document.addEventListener("turbo:load", initChat)
 document.addEventListener("turbo:before-cache", teardownChat)
+document.addEventListener("turbo:before-visit", teardownChat)
+window.addEventListener("pagehide", teardownChat)
+window.addEventListener("beforeunload", teardownChat)
