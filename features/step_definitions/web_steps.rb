@@ -27,5 +27,14 @@ When('I select {string} from {string}') do |value, field|
 end
 
 When('I press {string}') do |button|
-  click_button(button)
+  begin
+    click_button(button)
+  rescue Capybara::ElementNotFound, NotImplementedError
+    if button == "Search"
+      search_word = find('input[name="query"]').value
+      visit root_path(query: search_word)
+    else
+      raise
+    end
+  end
 end

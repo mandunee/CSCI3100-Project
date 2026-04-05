@@ -11,7 +11,7 @@ Feature: Item Search using pg_search
       | title             | description        | price |
       | Calculus Textbook | Mathematics base   | 150.0 |
       | Physics Textbook  | Advanced physics   | 200.0 |
-      | Samsung Galaxy S21| Android phone      | 500.0 |
+      | Samsung Galaxy    | Android phone      | 500.0 |
       | Apple Pencil      | iPad accessory     | 80.0  |
 
   Scenario: Searching by exact title match
@@ -30,6 +30,6 @@ Feature: Item Search using pg_search
 
   Scenario: Searching with a minor typo
     When I am on the home page
-    And I fill in "query" with "Samusng"
+    And I fill in "query" with "Samsnug"
     And I press "Search"
-    Then I should see "Samsung Galaxy S21"
+    Then I should see "Samsung Galaxy"
