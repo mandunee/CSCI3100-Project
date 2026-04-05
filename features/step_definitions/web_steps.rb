@@ -35,9 +35,3 @@ When('I press {string}') do |button|
     click_button(button)
   end
 end
-
-When('I press Enter in {string}') do |field|
-  # User navigates with the field value
-  field_value = find("input[name='#{field}']").value
-  visit root_path("#{field}": field_value)
-end
