@@ -13,6 +13,7 @@ Feature: Item Search using pg_search
       | Physics Textbook  | Advanced physics   | 200.0 |
       | Samsung Galaxy    | Android phone      | 500.0 |
       | Apple Pencil      | iPad accessory     | 80.0  |
+      | laptop            | New laptop         | 100.0 |
 
   Scenario: Searching by exact title match
     When I am on the home page
@@ -33,3 +34,10 @@ Feature: Item Search using pg_search
     And I fill in "query" with "Samsnug"
     And I press "Search"
     Then I should see "Samsung Galaxy"
+
+  Scenario: Showing a typo suggestion when a minor typo is made
+    When I am on the home page
+    And I fill in "query" with "latop"
+    And I press "Search"
+    Then I should see "Showing results for: laptop."
+    And I should see "laptop" 
