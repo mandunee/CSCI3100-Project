@@ -14,4 +14,35 @@ RSpec.describe Item, type: :model do
     valid_item = Item.new(title: "Pen", price: 2, user: seller, college: college)
     expect(valid_item).to be_valid
   end
+
+  describe '.search_by_keyword' do
+    let!(:college) { College.create!(name: "Search Test College") }
+    let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
+    
+    let!(:item1) { Item.create!(title: "Apple Macbook Pro", description: "M1 chip 2020", price: 1000, user: user, college: college) }
+    let!(:item2) { Item.create!(title: "Apple iPad Air", description: "Blue 64GB", price: 500, user: user, college: college) }
+    let!(:item3) { Item.create!(title: "Samsung Galaxy S21", description: "Android phone", price: 600, user: user, college: college) }
+
+    it "returns items matching the title prefix" do
+      results = Item.search_by_keyword("App")
+      expect(results).to include(item1, item2)
+      expect(results).not_to include(item3)
+    end
+
+    it "returns items matching words in the description" do
+      results = Item.search_by_keyword("M1")
+      expect(results).to include(item1)
+      expect(results).not_to include(item2, item3)
+    end
+
+    it "returns items using trigram similarity for typos" do
+      results = Item.search_by_keyword("Samusng")
+      expect(results).to include(item3)
+    end
+
+    it "returns empty array if no matches found" do
+      results = Item.search_by_keyword("Nonexistent")
+      expect(results).to be_empty
+    end
+  end
 end

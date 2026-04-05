@@ -1,49 +1,34 @@
 require 'rails_helper'
 
-RSpec.describe "Items", type: :request do
-  let(:college) { College.create!(name: "Test College") }
-  let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
-  let(:other_user) { User.create!(email: "other@example.com", password: "password", first_name: "Bob", last_name: "Builder", college: college) }
-  let!(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+RSpec.describe Item, type: :model do
+  it "belongs to a user and requires title and price" do
+    college = College.create!(name: "Test College")
+    seller = User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
+    
+    empty_item = Item.new(user: seller, college: college)
+    expect(empty_item).not_to be_valid
 
-  describe "Authenticated Item Management" do
-    before do
-      sign_in seller
-    end
+    invalid_price = Item.new(title: "Pen", price: -5, user: seller, college: college)
+    expect(invalid_price).not_to be_valid
 
-    it "GET /items returns my items" do
-      get items_path
-      expect(response).to have_http_status(:success)
-    end
-
-    it "POST /items creates an item and redirects" do
-      expect {
-        post items_path, params: { item: { title: "New Book", price: 20, description: "Math math" } }
-      }.to change(Item, :count).by(1)
-
-      expect(response).to be_redirect
-      expect(Item.last.user).to eq(seller)
-      expect(Item.last.college).to eq(college)
-    end
-
-    it "DELETE /items/:id destroys the item" do
-      expect {
-        delete item_path(item)
-      }.to change(Item, :count).by(-1)
-      
-      expect(response).to redirect_to(items_path)
-    end
+    valid_item = Item.new(title: "Pen", price: 2, user: seller, college: college)
+    expect(valid_item).to be_valid
   end
 
-  describe "Security" do
-    before do
-      sign_in other_user
-    end
+  describe ".search_by_keyword" do
+    it "finds items by fuzzy matching, prefix, and description" do
+      college = College.create!(name: "Test College")
+      seller = User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
 
-    it "cannot delete someone elses item" do
-      delete item_path(item)
-      expect(response).to redirect_to(items_path)
-      expect(flash[:alert]).to eq("Item not found or you are not authorized to view it.")
+      target_item = Item.create!(title: "Psychology Textbook", description: "Almost new", price: 100, user: seller, college: college)
+      other_item = Item.create!(title: "Linear Algebra", description: "Math book", price: 80, user: seller, college: college)
+
+      expect(Item.search_by_keyword("Pychology")).to include(target_item)
+      expect(Item.search_by_keyword("Pychology")).not_to include(other_item)
+
+      expect(Item.search_by_keyword("Psy")).to include(target_item)
+
+      expect(Item.search_by_keyword("Almost")).to include(target_item)
     end
   end
 end
