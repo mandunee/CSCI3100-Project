@@ -34,6 +34,29 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to redirect_to(chat_rooms_path)
       expect(flash[:alert]).to eq("This chat room no longer exists.")
     end
+
+    it "marks the current user's unread count as read" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 4)
+      allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
+
+      get chat_room_path(chat_room)
+
+      expect(chat_room.reload.unread_count_buyer).to eq(0)
+      expect(chat_room.unread_count_seller).to eq(4)
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{buyer.id}_inbox_counts",
+        hash_including(target: "chat_room_#{chat_room.id}_unread_for_#{buyer.id}", partial: "chat_rooms/unread_badge")
+      )
+    end
+
+    it "does not mark unread as read on prefetch requests" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 4)
+
+      get chat_room_path(chat_room), headers: { "Purpose" => "prefetch" }
+
+      expect(chat_room.reload.unread_count_buyer).to eq(2)
+      expect(chat_room.unread_count_seller).to eq(4)
+    end
   end
 
   describe "GET /chat_rooms" do
@@ -48,6 +71,50 @@ RSpec.describe "ChatRooms", type: :request do
       get chat_rooms_path
 
       expect(response).to redirect_to(new_user_session_path)
+    end
+
+    it "shows per-chat unread count and aggregate unread total" do
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 0)
+
+      get chat_rooms_path
+
+      expect(response.body).to include("Unread Total:")
+      expect(response.body).to include("2 unread")
+    end
+
+    it "disables turbo prefetch for chat room links" do
+      chat_room
+      get chat_rooms_path
+
+      expect(response.body).to include('data-turbo-prefetch="false"')
+    end
+  end
+
+  describe "GET /chat_rooms/unread_snapshot" do
+    it "returns unread counts for the current user" do
+      other_buyer = User.create!(email: "buyer2@example.com", password: "password", first_name: "Amy", last_name: "Lee", college: college)
+      other_room = ChatRoom.create!(item: item, buyer: other_buyer, seller: seller)
+
+      chat_room.update!(unread_count_buyer: 2, unread_count_seller: 5)
+      other_room.update!(unread_count_buyer: 7, unread_count_seller: 0)
+
+      get unread_snapshot_chat_rooms_path, as: :json
+
+      expect(response).to have_http_status(:ok)
+      payload = JSON.parse(response.body)
+
+      expect(payload["user_id"]).to eq(buyer.id)
+      expect(payload["unread_total"]).to eq(2)
+      expect(payload.dig("chat_rooms", chat_room.id.to_s)).to eq(2)
+      expect(payload.dig("chat_rooms", other_room.id.to_s)).to be_nil
+    end
+
+    it "requires authentication" do
+      sign_out buyer
+
+      get unread_snapshot_chat_rooms_path, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
     end
   end
 
@@ -124,6 +191,27 @@ RSpec.describe "ChatRooms", type: :request do
 
       expect(response).to redirect_to(root_path)
       expect(flash[:alert]).to eq("You are not authorized to delete this chat.")
+    end
+  end
+
+  describe "PATCH /chat_rooms/:id/mark_read" do
+    it "marks unread count as read for participant" do
+      chat_room.update!(unread_count_buyer: 3, unread_count_seller: 1)
+
+      patch mark_read_chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:ok)
+      expect(chat_room.reload.unread_count_buyer).to eq(0)
+    end
+
+    it "returns forbidden for non-participants" do
+      outsider = User.create!(email: "outsider_mark_read@example.com", password: "password", first_name: "Out", last_name: "Sider", college: college)
+      sign_out buyer
+      sign_in outsider
+
+      patch mark_read_chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:forbidden)
     end
   end
 end

@@ -1,7 +1,19 @@
-<div class="max-w-lg mx-auto">
+<div
+  data-controller="unread-sync"
+  data-unread-sync-url-value="<%= unread_snapshot_chat_rooms_path(format: :json) %>"
+  data-unread-sync-user-id-value="<%= current_user.id %>"
+  data-unread-sync-interval-value="2500"
+  class="max-w-lg mx-auto"
+>
+  <%= turbo_stream_from "user_#{current_user.id}_inbox_counts" %>
+
   <!-- Header -->
   <div class="px-4 pt-6 pb-3">
     <h1 class="text-2xl font-bold text-gray-900">Your Messages</h1>
+    <p class="text-xs text-gray-400 mt-0.5">
+      <strong>Unread Total:</strong>
+      <%= render partial: "chat_rooms/unread_total", locals: { user: current_user } %>
+    </p>
   </div>
 
   <% if @chat_rooms.any? %>
@@ -9,7 +21,7 @@
       <% @chat_rooms.each do |chat_room| %>
         <% partner = chat_partner_label(chat_room, current_user) %>
         <div class="flex items-center gap-3 px-4 py-3.5 hover:bg-gray-50 transition group">
-          <!-- Avatar with online dot -->
+          <!-- Avatar -->
           <div class="relative shrink-0">
             <div class="w-12 h-12 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-base">
               <%= partner.to_s[0]&.upcase || "?" %>
@@ -17,7 +29,7 @@
           </div>
 
           <!-- Chat info (clickable) -->
-          <%= link_to chat_room_path(chat_room), class: "flex-1 min-w-0" do %>
+          <%= link_to chat_room_path(chat_room), class: "flex-1 min-w-0", data: { turbo_prefetch: false } do %>
             <div class="flex items-baseline justify-between gap-2">
               <p class="font-semibold text-gray-900 text-sm truncate"><%= partner %></p>
               <span class="text-xs text-gray-400 shrink-0"><%= chat_room.updated_at.strftime("%-d %b") %></span>
@@ -25,6 +37,7 @@
             <p class="text-sm text-gray-400 truncate mt-0.5">
               <span class="text-gray-500 font-medium"><%= chat_room.item.title rescue "Item" %></span>
             </p>
+            <%= render partial: "chat_rooms/unread_badge", locals: { chat_room: chat_room, user: current_user } %>
           <% end %>
 
           <!-- Delete -->

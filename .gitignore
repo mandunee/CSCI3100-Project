@@ -44,3 +44,6 @@ requirements
 
 # Ignore Mac OS folder settings
 .DS_Store
+**/.DS_Store
+/tmp/restart.txt
+/tmp/local_secret.txt
