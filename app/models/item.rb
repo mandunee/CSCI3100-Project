@@ -3,7 +3,7 @@ class Item < ApplicationRecord
   include PgSearch::Model
   pg_search_scope :search_by_keyword, against: [:title, :description], using: {
     tsearch: {prefix: true},
-    trigram: {threshold: 0.1}
+    trigram: {threshold: 0.3}
   }
   
   belongs_to :user

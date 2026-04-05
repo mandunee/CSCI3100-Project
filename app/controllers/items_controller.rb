@@ -5,6 +5,11 @@ class ItemsController < ApplicationController
 
   def index
     @items = current_user.items.order(created_at: :desc)
+
+    if params[:query].present?
+      @items = @items.search_by_keyword(params[:query])
+    end
+    
   end
 
   def show
