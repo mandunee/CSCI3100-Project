@@ -45,4 +45,21 @@ RSpec.describe Item, type: :model do
       expect(results).to be_empty
     end
   end
+
+  describe '.suggest_keyword' do
+    let!(:college) { College.create!(name: "Suggest Test College") }
+    let!(:user) { User.create!(email: "suggest@test.com", password: "password", first_name: "Suggest", last_name: "User", college: college) }
+
+    before do
+      Item.create!(title: "Laptop Stand", description: "Useful", price: 120, user: user, college: college)
+    end
+
+    it "returns a correction for a close typo" do
+      expect(Item.suggest_keyword("latop")).to eq("laptop")
+    end
+
+    it "returns nil for exact matches" do
+      expect(Item.suggest_keyword("laptop")).to be_nil
+    end
+  end
 end
