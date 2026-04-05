@@ -1,18 +1,71 @@
 /*
- * This is a manifest file that'll be compiled into application.css.
- *
- * With Propshaft, assets are served efficiently without preprocessing steps. You can still include
- * application-wide styles in this file, but keep in mind that CSS precedence will follow the standard
- * cascading order, meaning styles declared later in the document or manifest will override earlier ones,
- * depending on specificity.
- *
- * Consider organizing styles into separate files for maintainability.
+ * application.css
+ * Custom styles layered on top of Tailwind CSS (loaded via CDN in layout).
  */
 
+/* ──────────────────────────────────────────────
+   Chat messages container
+   (height / scroll managed here; visual styles
+   are handled by Tailwind classes in the view)
+   ────────────────────────────────────────────── */
 #messages {
-  max-height: 60vh;
-  overflow-y: auto;
-  border: 1px solid #ccc;
-  padding: 10px;
-  margin-bottom: 20px;
+  scroll-behavior: smooth;
+}
+
+/* ──────────────────────────────────────────────
+   Message bubbles
+   ────────────────────────────────────────────── */
+.message-wrapper + .message-wrapper {
+  margin-top: 0.5rem;
+}
+
+/* ──────────────────────────────────────────────
+   Typing indicator animation
+   ────────────────────────────────────────────── */
+#typing-indicator:not(:empty)::after {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #7c3aed;
+  margin-left: 4px;
+  animation: blink 1s infinite;
+  vertical-align: middle;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+/* ──────────────────────────────────────────────
+   Textarea auto-resize feel (Stimulus handles
+   behaviour; this prevents ugly resize handle)
+   ────────────────────────────────────────────── */
+textarea {
+  resize: none;
+}
+
+/* ──────────────────────────────────────────────
+   Turbo progress bar colour override
+   ────────────────────────────────────────────── */
+.turbo-progress-bar {
+  background-color: #7c3aed;
+}
+
+/* ──────────────────────────────────────────────
+   Line-clamp utility (for older Safari)
+   ────────────────────────────────────────────── */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }

@@ -1,35 +1,77 @@
-<h1>New Item</h1>
+<div class="max-w-lg mx-auto px-4 py-6">
+  <div class="flex items-center gap-3 mb-6">
+    <%= link_to items_path, class: "p-2 -ml-2 text-gray-500 hover:text-primary-600 transition" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <% end %>
+    <h1 class="text-xl font-bold text-gray-900">New Listing</h1>
+  </div>
 
-<%= form_with(model: @item, local: true) do |form| %>
-  <% if @item.errors.any? %>
-    <div id="error_explanation">
-      <h2><%= pluralize(@item.errors.count, "error") %> prohibited this item from being saved:</h2>
-      <ul>
-        <% @item.errors.full_messages.each do |message| %>
-          <li><%= message %></li>
-        <% end %>
-      </ul>
+  <!-- Photo Upload Placeholder (Step 1 feel) -->
+  <div class="bg-gray-100 rounded-2xl aspect-square flex flex-col items-center justify-center mb-6 border-2 border-dashed border-gray-300 hover:border-primary-400 transition cursor-pointer group">
+    <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-105 transition-transform">
+      <svg class="w-7 h-7 text-gray-400 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
     </div>
-  <% end %>
-
-  <div class="field">
-    <%= form.label :title %>
-    <%= form.text_field :title %>
+    <p class="text-sm font-semibold text-gray-500 group-hover:text-primary-600 transition-colors">Add Photos</p>
+    <p class="text-xs text-gray-400 mt-1">Photo upload coming soon</p>
   </div>
 
-  <div class="field">
-    <%= form.label :description %>
-    <%= form.text_area :description %>
-  </div>
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <%= form_with(model: @item, local: true) do |form| %>
+      <% if @item.errors.any? %>
+        <div class="mx-4 mt-4 bg-red-50 border border-red-200 rounded-xl p-3">
+          <ul class="space-y-1">
+            <% @item.errors.full_messages.each do |message| %>
+              <li class="text-red-600 text-sm flex items-start gap-1.5">
+                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                <%= message %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
 
-  <div class="field">
-    <%= form.label :price %>
-    <%= form.number_field :price, step: "0.01" %>
-  </div>
+      <!-- Title -->
+      <div class="border-b border-gray-100 px-4 py-3.5">
+        <%= form.label :title, "Title", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
+        <%= form.text_field :title, placeholder: "What are you selling?",
+            class: "w-full text-gray-900 text-base placeholder-gray-300 focus:outline-none" %>
+      </div>
 
-  <div class="actions">
-    <%= form.submit "Create Listing" %>
-  </div>
-<% end %>
+      <!-- Condition -->
+      <div class="border-b border-gray-100 px-4 py-3.5">
+        <%= form.label :state, "Condition", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2" %>
+        <div class="grid grid-cols-4 gap-2">
+          <% ["Brand New", "Like New", "Good", "Fair"].each do |condition| %>
+            <label class="cursor-pointer">
+              <%= form.radio_button :state, condition, class: "sr-only peer", id: "state_#{condition.parameterize}" %>
+              <span class="block text-center text-xs font-semibold px-2 py-2 rounded-xl border-2 border-gray-200 peer-checked:border-primary-500 peer-checked:bg-primary-50 peer-checked:text-primary-700 text-gray-500 hover:border-primary-300 transition cursor-pointer"><%= condition %></span>
+            </label>
+          <% end %>
+        </div>
+      </div>
 
-<%= link_to 'Back', items_path %>
+      <!-- Description -->
+      <div class="border-b border-gray-100 px-4 py-3.5">
+        <%= form.label :description, "Description", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
+        <%= form.text_area :description, rows: 3, placeholder: "Describe your item (edition, condition details, accessories included...)",
+            class: "w-full text-gray-900 text-sm placeholder-gray-300 focus:outline-none resize-none" %>
+      </div>
+
+      <!-- Price -->
+      <div class="px-4 py-3.5">
+        <%= form.label :price, "Price", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
+        <div class="flex items-center gap-2">
+          <span class="text-gray-400 font-semibold text-lg">HK$</span>
+          <%= form.number_field :price, step: "1", min: "0", placeholder: "0",
+              class: "flex-1 text-gray-900 text-2xl font-bold placeholder-gray-200 focus:outline-none" %>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="px-4 pb-4">
+        <%= form.submit "Create Listing",
+            class: "w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-2xl text-base transition cursor-pointer shadow-sm" %>
+      </div>
+    <% end %>
+  </div>
+</div>

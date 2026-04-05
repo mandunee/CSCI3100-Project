@@ -11,7 +11,7 @@ Then('I should see a navigation link to {string}') do |link_text|
 end
 
 Given('the following college exists: {string}') do |college_name|
-  College.create!(name: college_name)
+  College.find_or_create_by!(name: college_name)
 end
 
 When('I follow {string}') do |link|
