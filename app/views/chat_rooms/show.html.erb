@@ -10,20 +10,15 @@
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
     <% end %>
 
-    <!-- Avatar + online status -->
-    <div class="relative shrink-0">
+    <!-- Avatar -->
+    <div class="shrink-0">
       <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-sm">
         <%= other_user.first_name[0].upcase %>
       </div>
-      <%= turbo_frame_tag "user_#{other_user.id}_status_dot" do %>
-        <% if other_user.online? %>
-          <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-400 border-2 border-white rounded-full"></span>
-        <% end %>
-      <% end %>
     </div>
 
     <div class="flex-1 min-w-0">
-      <p class="font-semibold text-gray-900 text-sm truncate"><%= other_user.first_name %> <%= other_user.last_name %></p>
+      <p class="font-semibold text-gray-900 text-sm truncate"><%= other_user.first_name %></p>
       <span class="sr-only">Chat for <%= @chat_room.item.title %></span>
       <div class="flex items-center gap-1.5">
         <%= render partial: "users/status", locals: { user: other_user } %>
