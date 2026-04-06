@@ -12,6 +12,21 @@ RSpec.describe "Messages", type: :request do
   end
 
   describe "POST /chat_rooms/:chat_room_id/messages" do
+    it "returns ok for turbo stream requests without redirecting" do
+      allow(ActionCable.server).to receive(:broadcast)
+
+      post chat_room_messages_path(chat_room),
+           params: { message: { content: "Turbo send" } },
+           headers: { "ACCEPT" => "text/vnd.turbo-stream.html" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response).not_to be_redirect
+      expect(ActionCable.server).to have_received(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(:message, user_id: buyer.id)
+      )
+    end
+
     it "creates a new message and broadcasts it" do
       allow(ActionCable.server).to receive(:broadcast)
 

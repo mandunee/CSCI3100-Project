@@ -11,9 +11,15 @@ class MessagesController < ApplicationController
         message: render_message(@message),
         user_id: @message.user_id
       })
-      redirect_to @chat_room
+      respond_to do |format|
+        format.turbo_stream { head :ok }
+        format.html { redirect_to @chat_room }
+      end
     else
-      render 'chat_rooms/show', status: :unprocessable_entity
+      respond_to do |format|
+        format.turbo_stream { render 'chat_rooms/show', status: :unprocessable_entity }
+        format.html { render 'chat_rooms/show', status: :unprocessable_entity }
+      end
     end
   end
 
@@ -33,6 +39,6 @@ class MessagesController < ApplicationController
   end
 
   def render_message(message)
-    render_to_string(partial: 'messages/message', locals: { message: message, viewer_id: nil })
+    render_to_string(partial: 'messages/message', formats: [:html], locals: { message: message, viewer_id: nil })
   end
 end

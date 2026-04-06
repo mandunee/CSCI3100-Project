@@ -19,6 +19,8 @@ const MESSAGE_ALIGN_CLASSES = {
   }
 }
 
+const BOTTOM_STICKY_THRESHOLD = 80
+
 const markRoomRead = (chatRoomId) => {
   const csrfMeta = document.querySelector('meta[name="csrf-token"]')
   const csrfToken = csrfMeta ? csrfMeta.getAttribute("content") : null
@@ -68,6 +70,11 @@ const applyMessageAlignment = (messageEl, isMine) => {
   }
 }
 
+const isNearBottom = (container) => {
+  const distanceToBottom = container.scrollHeight - container.scrollTop - container.clientHeight
+  return distanceToBottom <= BOTTOM_STICKY_THRESHOLD
+}
+
 const setupMessageComposer = () => {
   const form = document.getElementById("new_message")
   const textarea = document.getElementById("message_content")
@@ -90,6 +97,12 @@ const setupMessageComposer = () => {
   })
 
   form.addEventListener("ajax:success", () => {
+    textarea.value = ""
+    resizeComposer()
+  })
+
+  form.addEventListener("turbo:submit-end", (event) => {
+    if (!event.detail.success) return
     textarea.value = ""
     resizeComposer()
   })
@@ -133,6 +146,8 @@ const initChat = () => {
         return
       }
 
+      const shouldStickToBottom = isNearBottom(liveMessagesContainer)
+
       console.log("Message received!", data)
       liveMessagesContainer.insertAdjacentHTML("beforeend", data.message)
       
@@ -146,7 +161,10 @@ const initChat = () => {
         markRoomRead(chatRoomId)
       }
       
-      liveMessagesContainer.scrollTop = liveMessagesContainer.scrollHeight
+      const sentByCurrentUser = senderId.toString() === currentUserId.toString()
+      if (shouldStickToBottom || sentByCurrentUser) {
+        liveMessagesContainer.scrollTop = liveMessagesContainer.scrollHeight
+      }
     }
   })
 }
