@@ -32,4 +32,13 @@ RSpec.describe "messages/_message.html.erb", type: :view do
     expect(rendered).to include("justify-start")
     expect(rendered).to include('data-sender-id="11"')
   end
+
+  it "preserves newlines in message content" do
+    message = instance_double(Message, user: user, user_id: 10, content: "Line one\nLine two", created_at: Time.current)
+
+    render partial: "messages/message", locals: { message: message, viewer_id: 10 }
+
+    expect(rendered).to include("whitespace-pre-wrap")
+    expect(rendered).to include("Line one\nLine two")
+  end
 end
