@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-# .dockerignore
-
 .git/
 log/
-=======
->>>>>>> 2518e38dae80bf00232c5825c7f36a44c9ebe405
 tmp/

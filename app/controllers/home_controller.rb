@@ -1,23 +1,10 @@
 class HomeController < ApplicationController
   def index
-    puts "search: #{params[:query].inspect}"
-    
-    if params[:query].present?
-      @items = Item.search_by_keyword(params[:query]).includes(:user)
+    query = params[:query].to_s.strip
 
-      dictionary = Item.pluck(:title)
-                       .map(&:downcase)
-                       .flat_map(&:split)
-                       .map { |w| w.gsub(/[^a-z]/, '') }
-                       .reject(&:blank?)
-                       .uniq
-                       
-      spell_checker = DidYouMean::SpellChecker.new(dictionary: dictionary)
-      corrections = spell_checker.correct(params[:query].downcase)
-
-      if corrections.any? && corrections.first != params[:query].downcase
-        @suggestion = corrections.first
-      end
+    if query.present?
+      @items = Item.search_by_keyword(query).includes(:user)
+      @suggestion = Item.suggest_keyword(query)
     else
       @items = Item.all.includes(:user)
     end

@@ -1,34 +1,66 @@
 require 'rails_helper'
 
-RSpec.describe Item, type: :model do
-  it "belongs to a user and requires title and price" do
-    college = College.create!(name: "Test College")
-    seller = User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
-    
-    empty_item = Item.new(user: seller, college: college)
-    expect(empty_item).not_to be_valid
+RSpec.describe "Items", type: :request do
+  let(:college) { College.create!(name: "Test College") }
+  let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
+  let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, user: seller, college: college) }
 
-    invalid_price = Item.new(title: "Pen", price: -5, user: seller, college: college)
-    expect(invalid_price).not_to be_valid
-
-    valid_item = Item.new(title: "Pen", price: 2, user: seller, college: college)
-    expect(valid_item).to be_valid
+  context "without authentication" do
+    it "GET /items redirects to login" do
+      get items_path
+      expect(response).to be_redirect
+      expect(response.location).to include("sign_in")
+    end
   end
 
-  describe ".search_by_keyword" do
-    it "finds items by fuzzy matching, prefix, and description" do
-      college = College.create!(name: "Test College")
-      seller = User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
+  context "with authentication" do
+    before { sign_in seller }
 
-      target_item = Item.create!(title: "Psychology Textbook", description: "Almost new", price: 100, user: seller, college: college)
-      other_item = Item.create!(title: "Linear Algebra", description: "Math book", price: 80, user: seller, college: college)
+    it "GET /items returns success and lists user's items" do
+      item
+      get items_path
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Test Item")
+    end
 
-      expect(Item.search_by_keyword("Pychology")).to include(target_item)
-      expect(Item.search_by_keyword("Pychology")).not_to include(other_item)
+    it "GET /items filters user's items by query" do
+      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, user: seller, college: college)
+      Item.create!(title: "Physics Textbook", description: "Science", price: 200, user: other_user, college: college)
 
-      expect(Item.search_by_keyword("Psy")).to include(target_item)
+      get items_path(query: "Calculus")
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Calculus Textbook")
+      expect(response.body).not_to include("Physics Textbook")
+    end
 
-      expect(Item.search_by_keyword("Almost")).to include(target_item)
+    it "POST /items creates an item and assigns ownership" do
+      expect do
+        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming" } }
+      end.to change(Item, :count).by(1)
+
+      expect(response).to be_redirect
+      expect(Item.last.user).to eq(seller)
+      expect(Item.last.college).to eq(college)
+    end
+
+    it "DELETE /items/:id destroys own item" do
+      item
+      expect do
+        delete item_path(item)
+      end.to change(Item, :count).by(-1)
+    end
+
+    it "prevents deleting another user's item" do
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, user: other_user, college: college)
+      
+      expect do
+        delete item_path(other_item)
+      end.not_to change(Item, :count)
+
+      expect(response).to be_redirect
+      expect(response.location).to include("items")
     end
   end
 end
+
