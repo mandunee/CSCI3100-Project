@@ -36,6 +36,43 @@ Then('I should be redirected to the inbox') do
   expect(page).to have_current_path(chat_rooms_path)
 end
 
+When('I type {string} and press Enter in the chat input') do |content|
+  field = find('#message_content')
+  field.send_keys(content)
+  field.send_keys(:enter)
+end
+
+When('I type {string} then press Shift+Enter then type {string} in the chat input') do |first_line, second_line|
+  field = find('#message_content')
+  field.send_keys(first_line)
+  field.send_keys([:shift, :enter])
+  field.send_keys(second_line)
+end
+
+Then('the chat input should contain {string}') do |value|
+  actual_value = find('#message_content').value
+  expected_value = value.gsub('\\n', "\n")
+  expect(actual_value).to eq(expected_value)
+end
+
+When('I record the chat input height') do
+  @initial_chat_input_height = page.evaluate_script("document.getElementById('message_content').clientHeight")
+end
+
+When('I type multiline content in the chat input') do
+  field = find('#message_content')
+  field.send_keys("line one")
+  field.send_keys([:shift, :enter])
+  field.send_keys("line two")
+  field.send_keys([:shift, :enter])
+  field.send_keys("line three")
+end
+
+Then('the chat input height should increase') do
+  current_height = page.evaluate_script("document.getElementById('message_content').clientHeight")
+  expect(current_height).to be > @initial_chat_input_height
+end
+
 When('I visit the inbox page') do
   visit chat_rooms_path
 end
