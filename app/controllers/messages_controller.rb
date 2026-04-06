@@ -33,6 +33,6 @@ class MessagesController < ApplicationController
   end
 
   def render_message(message)
-    render_to_string(partial: 'messages/message', locals: { message: message })
+    render_to_string(partial: 'messages/message', locals: { message: message, viewer_id: nil })
   end
 end

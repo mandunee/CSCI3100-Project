@@ -29,6 +29,20 @@ RSpec.describe "Messages", type: :request do
       expect(Message.last.user).to eq(buyer)
     end
 
+    it "broadcast payload includes sender metadata for live alignment" do
+      allow(ActionCable.server).to receive(:broadcast)
+
+      post chat_room_messages_path(chat_room), params: { message: { content: "Who sent this?" } }
+
+      expect(ActionCable.server).to have_received(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(
+          user_id: buyer.id,
+          message: include("data-sender-id=\"#{buyer.id}\"")
+        )
+      )
+    end
+
     it "redirects safely and alerts if the room was deleted" do
       chat_room.destroy
       expect {

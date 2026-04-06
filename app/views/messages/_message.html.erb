@@ -1,16 +1,17 @@
-<% is_mine = message.user == current_user %>
-<div class="message flex <%= is_mine ? 'justify-end' : 'justify-start' %> items-end gap-2 message-wrapper">
+<% viewer_id = local_assigns[:viewer_id] %>
+<% is_mine = viewer_id.present? && message.user_id == viewer_id %>
+<div class="message flex <%= is_mine ? 'justify-end' : 'justify-start' %> items-end gap-2 message-wrapper" data-sender-id="<%= message.user_id %>">
   <% unless is_mine %>
-    <div class="w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs shrink-0 mb-1">
+    <div class="message-avatar w-6 h-6 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs shrink-0 mb-1">
       <%= message.user.first_name[0].upcase %>
     </div>
   <% end %>
 
   <div class="max-w-[72%] sm:max-w-sm">
-    <div class="<%= is_mine ? 'bg-primary-600 text-white rounded-2xl rounded-br-sm' : 'bg-white text-gray-900 rounded-2xl rounded-bl-sm shadow-sm border border-gray-100' %> px-3.5 py-2.5">
+    <div class="message-bubble <%= is_mine ? 'bg-primary-600 text-white rounded-2xl rounded-br-sm' : 'bg-white text-gray-900 rounded-2xl rounded-bl-sm shadow-sm border border-gray-100' %> px-3.5 py-2.5">
       <p class="text-sm leading-relaxed break-words"><%= message.content %></p>
     </div>
-    <p class="text-xs text-gray-400 mt-1 <%= is_mine ? 'text-right' : 'text-left' %> px-1">
+    <p class="message-time text-xs text-gray-400 mt-1 <%= is_mine ? 'text-right' : 'text-left' %> px-1">
       <%= chat_timestamp(message.created_at) %>
     </p>
   </div>
