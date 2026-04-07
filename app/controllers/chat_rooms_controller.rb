@@ -49,6 +49,11 @@ class ChatRoomsController < ApplicationController
     end
 
     @chat_room.mark_read_for!(current_user) unless prefetch_request?
+
+    @chat_rooms = current_user.buyer_chat_rooms
+      .or(current_user.seller_chat_rooms)
+      .includes(:item, :buyer, :seller)
+      .order(updated_at: :desc)
     
     @message = Message.new
   end

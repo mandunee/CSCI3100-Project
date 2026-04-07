@@ -64,6 +64,20 @@ RSpec.describe "ChatRooms", type: :request do
       expect(chat_room.reload.unread_count_buyer).to eq(2)
       expect(chat_room.unread_count_seller).to eq(4)
     end
+
+    it "renders inbox sidebar shortcuts on the chat page" do
+      seller_two = User.create!(email: "seller_two@example.com", password: "password", first_name: "Alex", last_name: "Two", college: college)
+      item_two = Item.create!(title: "Keyboard", description: "Mechanical", price: 240, user: seller_two, college: college)
+      other_room = ChatRoom.create!(item: item_two, buyer: buyer, seller: seller_two)
+
+      get chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Conversations")
+      expect(response.body).to include("Inbox")
+      expect(response.body).to include(chat_room_path(other_room))
+      expect(response.body).to include("Keyboard")
+    end
   end
 
   describe "GET /chat_rooms" do

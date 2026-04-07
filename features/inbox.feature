@@ -38,3 +38,11 @@ Feature: Inbox / Chat Rooms Index
     Then the latest chat message should be sent by "Bob"
     Then "Sam" should have 1 unread in this chat room
     Then "Sam" should see "1 unread" in the current page
+
+  Scenario: Chat room page shows inbox sidebar shortcuts
+    Given I am logged in as "Bob"
+    And I am on the chat room page
+    Then I should see "Conversations"
+    And I should see a navigation link to "Inbox"
+    When I follow "Inbox"
+    Then I should see "Your Messages"

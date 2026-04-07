@@ -1,8 +1,38 @@
 <% other_user = current_user == @chat_room.buyer ? @chat_room.seller : @chat_room.buyer %>
 <%= turbo_stream_from "user_#{other_user.id}_status" %>
+<% chat_rooms_for_sidebar = @chat_rooms || [] %>
 
-<!-- Full-screen WhatsApp-style chat -->
-<div class="flex flex-col bg-gray-50" style="height: calc(100dvh - 56px);">
+<!-- Full-screen chat -->
+<div class="flex bg-gray-50" style="height: calc(100dvh - 56px);">
+  <aside class="hidden lg:flex w-72 border-r border-gray-200 bg-white flex-col shrink-0">
+    <div class="px-4 py-3 border-b border-gray-100">
+      <%= link_to chat_rooms_path, class: "inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-primary-600 transition" do %>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Inbox
+      <% end %>
+      <p class="text-xs font-semibold tracking-wide text-gray-400 uppercase mt-2">Conversations</p>
+    </div>
+
+    <div class="overflow-y-auto py-1">
+      <% chat_rooms_for_sidebar.each do |chat_room| %>
+        <% partner = chat_partner_label(chat_room, current_user) %>
+        <% active_room = chat_room.id == @chat_room.id %>
+        <% unread_count = chat_room.unread_count_for(current_user) %>
+
+        <%= link_to chat_room_path(chat_room), class: "mx-2 my-1 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 transition #{active_room ? 'bg-primary-50 text-primary-700' : 'text-gray-700 hover:bg-gray-50'}" do %>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold truncate"><%= partner %></p>
+            <p class="text-xs text-gray-500 truncate"><%= chat_room.item&.title || "Item" %></p>
+          </div>
+          <% if unread_count.positive? %>
+            <span class="shrink-0 min-w-5 h-5 px-1 bg-primary-600 text-white rounded-full text-[11px] leading-5 text-center font-semibold"><%= unread_count %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    </div>
+  </aside>
+
+  <div class="flex flex-col flex-1 min-w-0">
 
   <!-- Chat Header -->
   <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 shrink-0 shadow-sm">
@@ -68,4 +98,5 @@
       </div>
     <% end %>
   </div>
+</div>
 </div>
