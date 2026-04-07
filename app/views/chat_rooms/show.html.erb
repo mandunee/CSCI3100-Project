@@ -1,14 +1,8 @@
 <% other_user = current_user == @chat_room.buyer ? @chat_room.seller : @chat_room.buyer %>
 <%= turbo_stream_from "user_#{other_user.id}_status" %>
 
-<!-- Full-screen chat -->
-<div class="flex bg-gray-50" style="height: calc(100dvh - 56px);">
-  <aside class="hidden md:flex w-64 lg:w-72 border-r border-gray-200 bg-white shrink-0 overflow-y-auto">
-    <%= render partial: "chat_rooms/inbox_panel", locals: { user: current_user, chat_rooms: @chat_rooms } %>
-  </aside>
-
-  <div class="flex flex-col flex-1 min-w-0">
-    <!-- Chat Header -->
+<% right_content = capture do %>
+  <div class="flex flex-col h-full min-w-0">
     <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 shrink-0 shadow-sm">
       <%= link_to chat_rooms_path, class: "p-1 -ml-1 text-gray-500 hover:text-primary-600 transition" do %>
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
@@ -44,7 +38,6 @@
       <% end %>
     </div>
 
-    <!-- Messages Area -->
     <div id="messages"
          class="flex-1 overflow-y-auto px-4 py-4 space-y-2"
          data-chat-room-id="<%= @chat_room.id %>"
@@ -55,7 +48,6 @@
       <% end %>
     </div>
 
-    <!-- Message Input Bar -->
     <div class="bg-white border-t border-gray-200 px-3 py-3 shrink-0">
       <%= form_with(model: [@chat_room, @message], id: "new_message", local: false) do |f| %>
         <div class="relative bg-gray-100 rounded-2xl pl-4 pr-12 py-2.5 min-h-[44px] flex items-center">
@@ -73,4 +65,6 @@
       <% end %>
     </div>
   </div>
-</div>
+<% end %>
+
+<%= render partial: "chat_rooms/inbox_shell", locals: { user: current_user, chat_rooms: @chat_rooms, right_content: right_content } %>

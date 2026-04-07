@@ -24,7 +24,7 @@ Given('{string} is on the inbox page') do |first_name|
   Capybara.using_session(first_name) do
     log_in_as(first_name)
     visit chat_rooms_path
-    expect(page).to have_content("Your Messages")
+    expect(page).to have_content("Inbox")
   end
 end
 

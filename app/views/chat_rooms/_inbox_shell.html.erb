@@ -1,0 +1,9 @@
+<div class="flex bg-gray-50" style="height: calc(100dvh - 56px);">
+  <aside class="flex w-64 sm:w-72 border-r border-gray-200 bg-white shrink-0 overflow-y-auto">
+    <%= render partial: "chat_rooms/inbox_panel", locals: { user: user, chat_rooms: chat_rooms } %>
+  </aside>
+
+  <div class="flex-1 min-w-0 bg-gray-50">
+    <%= right_content if defined?(right_content) && right_content.present? %>
+  </div>
+</div>

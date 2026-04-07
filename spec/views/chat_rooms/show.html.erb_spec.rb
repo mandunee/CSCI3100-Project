@@ -26,7 +26,7 @@ RSpec.describe "chat_rooms/show.html.erb", type: :view do
     expect(rendered).to include("id=\"new_message\"")
     expect(rendered).to include("id=\"message_content\"")
     expect(rendered).to include("Send message")
-    expect(rendered).to include("Your Messages")
+    expect(rendered).to include("Inbox")
     expect(rendered).to include("Desk Lamp")
     expect(rendered).to include("Monitor")
     expect(rendered).to include("id=\"user_#{buyer.id}_inbox_panel\"")

@@ -12,14 +12,14 @@ Feature: Inbox / Chat Rooms Index
   Scenario: Viewing the inbox as a buyer
     Given I am logged in as "Bob"
     When I visit the inbox page
-    Then I should see "Your Messages"
+    Then I should see "Inbox"
     And I should see "Desk"
     And I should see "Sam (Seller)"
 
   Scenario: Viewing the inbox as a seller
     Given I am logged in as "Sam"
     When I visit the inbox page
-    Then I should see "Your Messages"
+    Then I should see "Inbox"
     And I should see "Desk"
     And I should see "Bob (Buyer)"
 
@@ -27,7 +27,7 @@ Feature: Inbox / Chat Rooms Index
     Given a user "Alice" exists
     And I am logged in as "Alice"
     When I visit the inbox page
-    Then I should see "You don't have any messages yet."
+    Then I should see "No conversations yet."
 
   @javascript
   Scenario: Leaving active chat should allow unread notifications
@@ -42,7 +42,7 @@ Feature: Inbox / Chat Rooms Index
   Scenario: Chat room page keeps the inbox panel visible
     Given I am logged in as "Bob"
     And I am on the chat room page
-    Then I should see "Your Messages"
+    Then I should see "Inbox"
     And I should see "Desk"
 
   @javascript

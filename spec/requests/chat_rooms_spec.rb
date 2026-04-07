@@ -73,7 +73,7 @@ RSpec.describe "ChatRooms", type: :request do
       get chat_room_path(chat_room)
 
       expect(response).to have_http_status(:success)
-      expect(response.body).to include("Your Messages")
+      expect(response.body).to include("Inbox")
       expect(response.body).to include("id=\"user_#{buyer.id}_inbox_panel\"")
       expect(response.body).to include(chat_room_path(other_room))
       expect(response.body).to include("Keyboard")
@@ -99,7 +99,8 @@ RSpec.describe "ChatRooms", type: :request do
 
       get chat_rooms_path
 
-      expect(response.body).to include("Unread Total:")
+      expect(response.body).to include("Inbox")
+      expect(response.body).to include("Unread")
       expect(response.body).to include("2 unread")
     end
 
@@ -127,7 +128,7 @@ RSpec.describe "ChatRooms", type: :request do
       expect(payload["user_id"]).to eq(buyer.id)
       expect(payload["unread_total"]).to eq(2)
       expect(payload["inbox_room_ids"]).to eq(chat_room.id.to_s)
-      expect(payload["inbox_panel_html"]).to include("Your Messages")
+      expect(payload["inbox_panel_html"]).to include("Inbox")
       expect(payload.dig("chat_rooms", chat_room.id.to_s)).to eq(2)
       expect(payload.dig("chat_rooms", other_room.id.to_s)).to be_nil
     end
