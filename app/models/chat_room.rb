@@ -55,6 +55,19 @@ class ChatRoom < ApplicationRecord
     "chat_room_#{id}_unread_for_#{user.id}"
   end
 
+  def inbox_panel_target_for(user)
+    "user_#{user.id}_inbox_panel"
+  end
+
+  def broadcast_inbox_panel_for!(user)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      unread_stream_name_for(user),
+      target: inbox_panel_target_for(user),
+      partial: "chat_rooms/inbox_panel",
+      locals: { user: user, chat_rooms: user.inbox_chat_rooms }
+    )
+  end
+
   private
 
   def unread_stream_name_for(user)

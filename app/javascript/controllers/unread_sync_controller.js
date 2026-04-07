@@ -84,6 +84,7 @@ export default class extends Controller {
     }
 
     this.updateGlobalIndicators(userId, unreadTotal)
+    this.updateInboxPanel(userId, payload)
 
     const roomCounts = payload.chat_rooms || {}
     Object.entries(roomCounts).forEach(([chatRoomId, count]) => {
@@ -106,5 +107,15 @@ export default class extends Controller {
 
       node.classList.toggle("hidden", unreadTotal <= 0)
     })
+  }
+
+  updateInboxPanel(userId, payload) {
+    const inboxPanelNode = document.getElementById(`user_${userId}_inbox_panel`)
+    if (!inboxPanelNode || !payload.inbox_panel_html) return
+
+    const nextRoomIds = payload.inbox_room_ids || ""
+    if (inboxPanelNode.dataset.inboxRoomIds === nextRoomIds) return
+
+    inboxPanelNode.outerHTML = payload.inbox_panel_html
   }
 }

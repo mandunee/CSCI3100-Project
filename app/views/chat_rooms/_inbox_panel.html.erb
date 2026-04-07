@@ -1,0 +1,40 @@
+<% chat_rooms ||= user.inbox_chat_rooms %>
+<div
+  id="user_<%= user.id %>_inbox_panel"
+  data-inbox-room-ids="<%= chat_rooms.map(&:id).join(",") %>"
+  data-controller="unread-sync"
+  data-unread-sync-url-value="<%= unread_snapshot_chat_rooms_path(format: :json) %>"
+  data-unread-sync-user-id-value="<%= user.id %>"
+  data-unread-sync-interval-value="1000"
+  class="w-full max-w-lg mx-auto lg:max-w-none lg:mx-0"
+>
+  <%= turbo_stream_from "user_#{user.id}_inbox_counts" %>
+
+  <!-- Header -->
+  <div class="px-4 pt-6 pb-3">
+    <h1 class="text-2xl font-bold text-gray-900">Your Messages</h1>
+    <p class="text-xs text-gray-400 mt-0.5">
+      <strong>Unread Total:</strong>
+      <%= render partial: "chat_rooms/unread_total", locals: { user: user } %>
+    </p>
+  </div>
+
+  <% if chat_rooms.any? %>
+    <div class="divide-y divide-gray-100 bg-white rounded-2xl mx-4 shadow-sm border border-gray-100 overflow-hidden">
+      <% chat_rooms.each do |chat_room| %>
+        <%= render partial: "chat_rooms/inbox_item", locals: { chat_room: chat_room, user: user } %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="mx-4 mt-8 text-center py-20 bg-white rounded-2xl border border-gray-100 shadow-sm">
+      <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+        </svg>
+      </div>
+      <p class="text-gray-700 font-semibold">You don't have any messages yet.</p>
+      <p class="text-gray-400 text-sm mt-1">Find something you like and start chatting!</p>
+      <%= link_to "Browse Listings", root_path, class: "mt-5 inline-block bg-primary-600 hover:bg-primary-700 text-white font-semibold px-6 py-2.5 rounded-full text-sm transition" %>
+    </div>
+  <% end %>
+</div>

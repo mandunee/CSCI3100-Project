@@ -39,10 +39,17 @@ Feature: Inbox / Chat Rooms Index
     Then "Sam" should have 1 unread in this chat room
     Then "Sam" should see "1 unread" in the current page
 
-  Scenario: Chat room page shows inbox sidebar shortcuts
+  Scenario: Chat room page keeps the inbox panel visible
     Given I am logged in as "Bob"
     And I am on the chat room page
-    Then I should see "Conversations"
-    And I should see a navigation link to "Inbox"
-    When I follow "Inbox"
     Then I should see "Your Messages"
+    And I should see "Desk"
+
+  @javascript
+  Scenario: Starting a new chat room updates the inbox without refresh
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer2" "Bob2" and a seller "Seller2" "Sam2" exist
+    And an item "Lamp2" exists sold by "Sam2"
+    And "Sam2" is on the inbox page
+    And "Bob2" starts a new chat room for "Lamp2"
+    Then "Sam2" should see "Lamp2" in the current page

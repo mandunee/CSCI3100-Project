@@ -13,6 +13,13 @@ class User < ApplicationRecord
 
   after_update_commit :broadcast_status_change, if: :saved_change_to_online?
 
+  def inbox_chat_rooms
+    buyer_chat_rooms
+      .or(seller_chat_rooms)
+      .includes(:item, :buyer, :seller)
+      .order(updated_at: :desc)
+  end
+
   def total_unread_count
     buyer_chat_rooms.sum(:unread_count_buyer) + seller_chat_rooms.sum(:unread_count_seller)
   end
