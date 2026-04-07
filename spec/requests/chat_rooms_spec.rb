@@ -17,6 +17,13 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it "does not render the floating sell button on the chat room page" do
+      get chat_room_path(chat_room)
+
+      expect(response.body).not_to include("fixed bottom-8 right-8")
+      expect(response.body).to include("id=\"new_message\"")
+    end
+
     it "redirects unauthorized users away from the chat room" do
       outsider = User.create!(email: "outsider@example.com", password: "password", first_name: "Out", last_name: "Sider", college: college)
       sign_out buyer

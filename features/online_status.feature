@@ -13,24 +13,24 @@ Feature: Online Status Indicators
   Scenario: Viewing real-time online status
     Given I am logged in as "Bob"
     And I am on the chat room page
-    Then I should see "Sam is Offline"
+    Then I should see "Offline"
     
     When "Sam" comes online
-    Then I should see "Sam is Online"
+    Then I should see "Online"
     
     When "Sam" goes offline
-    Then I should see "Sam is Offline"
+    Then I should see "Offline"
 
   Scenario: Real-time status update without page refresh
     Given I am logged in as "Bob"
     And I am on the chat room page
     And I execute javascript to set a test variable
-    Then I should see "Sam is Offline"
+    Then I should see "Offline"
     
     When "Sam" comes online
-    Then I should see "Sam is Online"
+    Then I should see "Online"
     And the test variable should still be set
     
     When "Sam" goes offline
-    Then I should see "Sam is Offline"
+    Then I should see "Offline"
     And the test variable should still be set

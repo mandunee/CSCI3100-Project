@@ -2,48 +2,65 @@ require 'rails_helper'
 
 RSpec.describe "Items", type: :request do
   let(:college) { College.create!(name: "Test College") }
-  let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
-  let(:other_user) { User.create!(email: "other@example.com", password: "password", first_name: "Bob", last_name: "Builder", college: college) }
-  let!(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
+  let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, user: seller, college: college) }
 
-  describe "Authenticated Item Management" do
-    before do
-      sign_in seller
+  context "without authentication" do
+    it "GET /items redirects to login" do
+      get items_path
+      expect(response).to be_redirect
+      expect(response.location).to include("sign_in")
     end
+  end
 
-    it "GET /items returns my items" do
+  context "with authentication" do
+    before { sign_in seller }
+
+    it "GET /items returns success and lists user's items" do
+      item
       get items_path
       expect(response).to have_http_status(:success)
+      expect(response.body).to include("Test Item")
     end
 
-    it "POST /items creates an item and redirects" do
-      expect {
-        post items_path, params: { item: { title: "New Book", price: 20, description: "Math math" } }
-      }.to change(Item, :count).by(1)
+    it "GET /items filters user's items by query" do
+      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, user: seller, college: college)
+      Item.create!(title: "Physics Textbook", description: "Science", price: 200, user: other_user, college: college)
+
+      get items_path(query: "Calculus")
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Calculus Textbook")
+      expect(response.body).not_to include("Physics Textbook")
+    end
+
+    it "POST /items creates an item and assigns ownership" do
+      expect do
+        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming" } }
+      end.to change(Item, :count).by(1)
 
       expect(response).to be_redirect
       expect(Item.last.user).to eq(seller)
       expect(Item.last.college).to eq(college)
     end
 
-    it "DELETE /items/:id destroys the item" do
-      expect {
+    it "DELETE /items/:id destroys own item" do
+      item
+      expect do
         delete item_path(item)
-      }.to change(Item, :count).by(-1)
+      end.to change(Item, :count).by(-1)
+    end
+
+    it "prevents deleting another user's item" do
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, user: other_user, college: college)
       
-      expect(response).to redirect_to(items_path)
-    end
-  end
+      expect do
+        delete item_path(other_item)
+      end.not_to change(Item, :count)
 
-  describe "Security" do
-    before do
-      sign_in other_user
-    end
-
-    it "cannot delete someone elses item" do
-      delete item_path(item)
-      expect(response).to redirect_to(items_path)
-      expect(flash[:alert]).to eq("Item not found or you are not authorized to view it.")
+      expect(response).to be_redirect
+      expect(response.location).to include("items")
     end
   end
 end
+

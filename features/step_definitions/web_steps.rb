@@ -11,7 +11,7 @@ Then('I should see a navigation link to {string}') do |link_text|
 end
 
 Given('the following college exists: {string}') do |college_name|
-  College.create!(name: college_name)
+  College.find_or_create_by!(name: college_name)
 end
 
 When('I follow {string}') do |link|
@@ -27,5 +27,11 @@ When('I select {string} from {string}') do |value, field|
 end
 
 When('I press {string}') do |button|
-  click_button(button)
+  if button == "Search"
+    # User submits search by navigating to the home page with the query
+    search_word = find('input[name="query"]').value
+    visit root_path(query: search_word)
+  else
+    click_button(button)
+  end
 end

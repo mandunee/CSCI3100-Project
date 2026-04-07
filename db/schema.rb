@@ -13,6 +13,7 @@
 ActiveRecord::Schema[8.1].define(version: 2026_04_02_022000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+  enable_extension "pg_trgm"
 
   create_table "chat_rooms", force: :cascade do |t|
     t.bigint "buyer_id", null: false

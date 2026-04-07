@@ -1,8 +1,44 @@
 class Item < ApplicationRecord
+
+  SEARCH_DICTIONARY_CACHE_KEY = "items:title_dictionary:v1".freeze
+
+  include PgSearch::Model
+  pg_search_scope :search_by_keyword, against: [:title, :description], using: {
+    tsearch: {prefix: true},
+    trigram: {threshold: 0.1}
+  }
+  
   belongs_to :user
   belongs_to :college
   has_many :chat_rooms, dependent: :destroy
+  after_commit :clear_search_dictionary_cache
 
   validates :title, presence: true
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
+
+  def self.suggest_keyword(query)
+    normalized_query = query.to_s.downcase.strip
+    return nil if normalized_query.blank?
+
+    spell_checker = DidYouMean::SpellChecker.new(dictionary: title_dictionary)
+    suggestion = spell_checker.correct(normalized_query).first
+
+    return nil if suggestion.blank? || suggestion == normalized_query
+
+    suggestion
+  end
+
+  def self.title_dictionary
+    Rails.cache.fetch(SEARCH_DICTIONARY_CACHE_KEY, expires_in: 10.minutes) do
+      Item.pluck(:title)
+          .flat_map { |title| title.to_s.downcase.scan(/[a-z0-9]+/) }
+          .uniq
+    end
+  end
+
+  private
+
+  def clear_search_dictionary_cache
+    Rails.cache.delete(SEARCH_DICTIONARY_CACHE_KEY)
+  end
 end

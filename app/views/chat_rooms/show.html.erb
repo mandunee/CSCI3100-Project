@@ -1,23 +1,66 @@
 <% other_user = current_user == @chat_room.buyer ? @chat_room.seller : @chat_room.buyer %>
 <%= turbo_stream_from "user_#{other_user.id}_status" %>
 
-<h1>Chat for <%= @chat_room.item.title rescue "Item" %></h1>
-<p>
-  <%= render partial: "users/status", locals: { user: other_user } %>
-  <span id="typing-indicator" aria-live="polite"></span>
-</p>
+<!-- Full-screen WhatsApp-style chat -->
+<div class="flex flex-col bg-gray-50" style="height: calc(100dvh - 56px);">
 
-<div id="messages" data-chat-room-id="<%= @chat_room.id %>" data-current-user-id="<%= current_user.id %>" data-other-user-id="<%= other_user.id %>">
-  <% @chat_room.messages.each do |message| %>
-    <%= render 'messages/message', message: message %>
-  <% end %>
+  <!-- Chat Header -->
+  <div class="bg-white border-b border-gray-200 px-4 py-3 flex items-center gap-3 shrink-0 shadow-sm">
+    <%= link_to chat_rooms_path, class: "p-1 -ml-1 text-gray-500 hover:text-primary-600 transition" do %>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    <% end %>
+
+    <!-- Avatar -->
+    <div class="shrink-0">
+      <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-sm">
+        <%= other_user.first_name[0].upcase %>
+      </div>
+    </div>
+
+    <div class="flex-1 min-w-0">
+      <p class="font-semibold text-gray-900 text-sm truncate"><%= other_user.first_name %></p>
+      <span class="sr-only">Chat for <%= @chat_room.item.title %></span>
+      <div class="flex items-center gap-1.5">
+        <%= render partial: "users/status", locals: { user: other_user } %>
+        <span id="typing-indicator" aria-live="polite" class="text-xs text-primary-500 italic"></span>
+      </div>
+    </div>
+
+    <!-- Item mini-card in header -->
+    <% if @chat_room.item %>
+      <%= link_to item_path(@chat_room.item), class: "shrink-0 flex items-center gap-2 bg-gray-50 hover:bg-gray-100 rounded-xl px-2.5 py-1.5 transition max-w-[140px]" do %>
+        <div class="w-8 h-8 bg-gray-200 rounded-lg flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs text-gray-500 truncate font-medium"><%= @chat_room.item.title %></p>
+          <p class="text-xs font-bold text-gray-800">HK$<%= number_with_precision(@chat_room.item.price, precision: 0) %></p>
+        </div>
+      <% end %>
+    <% end %>
+  </div>
+
+  <!-- Messages Area -->
+  <div id="messages"
+       class="flex-1 overflow-y-auto px-4 py-4 space-y-2"
+       data-chat-room-id="<%= @chat_room.id %>"
+       data-current-user-id="<%= current_user.id %>"
+       data-other-user-id="<%= other_user.id %>">
+    <% @chat_room.messages.each do |message| %>
+      <%= render 'messages/message', message: message, viewer_id: current_user.id %>
+    <% end %>
+  </div>
+
+  <!-- Message Input Bar -->
+  <div class="bg-white border-t border-gray-200 px-3 py-3 shrink-0">
+    <%= form_with(model: [@chat_room, @message], id: "new_message", local: false, class: "flex items-end gap-2") do |f| %>
+      <div class="flex-1 bg-gray-100 rounded-2xl px-4 py-2.5 min-h-[44px] flex items-center">
+        <%= f.text_area :content, id: "message_content", rows: 1,
+            placeholder: "Message...",
+            class: "w-full bg-transparent text-sm text-gray-900 placeholder-gray-400 focus:outline-none resize-none leading-5 max-h-28 overflow-y-auto" %>
+      </div>
+      <%= f.submit "Send",
+          class: "shrink-0 w-11 h-11 bg-primary-600 hover:bg-primary-700 text-white rounded-full flex items-center justify-center transition cursor-pointer font-semibold text-sm shadow-sm" %>
+    <% end %>
+  </div>
 </div>
-
-<%= form_with(model: [@chat_room, @message], id: "new_message", local: false) do |f| %>
-  <div class="field">
-    <%= f.text_area :content, id: "message_content", rows: 3, placeholder: "Type your message..." %>
-  </div>
-  <div class="actions">
-    <%= f.submit "Send" %>
-  </div>
-<% end %>
