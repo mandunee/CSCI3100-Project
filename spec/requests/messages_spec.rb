@@ -12,6 +12,21 @@ RSpec.describe "Messages", type: :request do
   end
 
   describe "POST /chat_rooms/:chat_room_id/messages" do
+    it "returns ok for turbo stream requests without redirecting" do
+      allow(ActionCable.server).to receive(:broadcast)
+
+      post chat_room_messages_path(chat_room),
+           params: { message: { content: "Turbo send" } },
+           headers: { "ACCEPT" => "text/vnd.turbo-stream.html" }
+
+      expect(response).to have_http_status(:ok)
+      expect(response).not_to be_redirect
+      expect(ActionCable.server).to have_received(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(:message, user_id: buyer.id)
+      )
+    end
+
     it "creates a new message and broadcasts it" do
       allow(ActionCable.server).to receive(:broadcast)
 
@@ -27,6 +42,20 @@ RSpec.describe "Messages", type: :request do
       expect(response).to redirect_to(chat_room_path(chat_room))
       expect(Message.last.content).to eq("Hello there!")
       expect(Message.last.user).to eq(buyer)
+    end
+
+    it "broadcast payload includes sender metadata for live alignment" do
+      allow(ActionCable.server).to receive(:broadcast)
+
+      post chat_room_messages_path(chat_room), params: { message: { content: "Who sent this?" } }
+
+      expect(ActionCable.server).to have_received(:broadcast).with(
+        "chat_room_#{chat_room.id}",
+        hash_including(
+          user_id: buyer.id,
+          message: include("data-sender-id=\"#{buyer.id}\"")
+        )
+      )
     end
 
     it "redirects safely and alerts if the room was deleted" do

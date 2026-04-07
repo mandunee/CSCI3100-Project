@@ -114,7 +114,8 @@
     </main>
 
     <!-- Floating "+" Button (desktop only, signed in) -->
-    <% if user_signed_in? %>
+    <% hide_floating_sell_button = controller_name == "chat_rooms" && action_name == "show" %>
+    <% if user_signed_in? && !hide_floating_sell_button %>
       <%= link_to new_item_path, class: "hidden sm:flex fixed bottom-8 right-8 w-14 h-14 bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-lg hover:shadow-xl items-center justify-center transition-all z-40 group" do %>
         <svg class="w-7 h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
       <% end %>

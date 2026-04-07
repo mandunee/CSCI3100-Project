@@ -27,3 +27,41 @@ Feature: Real Time Chat
     And I press "Send"
     Then I should be redirected to the inbox
     And I should see "This chat room no longer exists."
+
+  @javascript
+  Scenario: Pressing Enter sends a chat message
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And I am logged in as "Bob"
+    And I am on the chat room page
+    When I type "Enter should send" and press Enter in the chat input
+    Then I should see "Enter should send" in the chat window
+    And the latest chat message should be sent by "Bob"
+
+  @javascript
+  Scenario: Shift + Enter creates a newline without sending immediately
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And I am logged in as "Bob"
+    And I am on the chat room page
+    When I type "Line one" then press Shift+Enter then type "Line two" in the chat input
+    Then the chat input should contain "Line one\nLine two"
+    When I press "Send"
+    Then I should see "Line one" in the chat window
+    And I should see "Line two" in the chat window
+
+  @javascript
+  Scenario: Chat input grows when typing multiple lines
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And I am logged in as "Bob"
+    And I am on the chat room page
+    When I record the chat input height
+    And I type multiline content in the chat input
+    Then the chat input height should increase
