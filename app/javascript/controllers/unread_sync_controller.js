@@ -76,11 +76,14 @@ export default class extends Controller {
   applySnapshot(payload) {
     const userId = payload.user_id || this.userIdValue
     if (!userId) return
+    const unreadTotal = payload.unread_total || 0
 
     const totalNode = document.getElementById(`user_${userId}_unread_total`)
     if (totalNode) {
-      totalNode.textContent = payload.unread_total
+      totalNode.textContent = unreadTotal
     }
+
+    this.updateGlobalIndicators(userId, unreadTotal)
 
     const roomCounts = payload.chat_rooms || {}
     Object.entries(roomCounts).forEach(([chatRoomId, count]) => {
@@ -88,6 +91,20 @@ export default class extends Controller {
       if (!badgeNode) return
 
       badgeNode.textContent = count > 0 ? `${count} unread` : ""
+    })
+  }
+
+  updateGlobalIndicators(userId, unreadTotal) {
+    const indicatorIds = [
+      `user_${userId}_unread_indicator`,
+      `user_${userId}_mobile_unread_indicator`
+    ]
+
+    indicatorIds.forEach((id) => {
+      const node = document.getElementById(id)
+      if (!node) return
+
+      node.classList.toggle("hidden", unreadTotal <= 0)
     })
   }
 }
