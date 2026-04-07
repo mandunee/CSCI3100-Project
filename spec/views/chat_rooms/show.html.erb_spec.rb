@@ -21,6 +21,7 @@ RSpec.describe "chat_rooms/show.html.erb", type: :view do
     expect(rendered).to include("Hi, is this available?")
     expect(rendered).to include("id=\"new_message\"")
     expect(rendered).to include("id=\"message_content\"")
+    expect(rendered).to include("Send message")
     expect(rendered).to include("data-chat-room-id=\"#{chat_room.id}\"")
     expect(rendered).to include("data-current-user-id=\"#{buyer.id}\"")
   end
