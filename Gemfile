@@ -24,6 +24,8 @@ end
 gem "devise", "~> 5.0"
 
 gem "redis", "~> 5.4"
+gem "sidekiq", "~> 7.0"
+gem "sidekiq-cron", "~> 1.12"
 
 gem "importmap-rails", "~> 2.2"
 gem "turbo-rails", "~> 2.0"
