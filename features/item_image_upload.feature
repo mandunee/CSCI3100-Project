@@ -14,8 +14,8 @@ Feature: Upload images for an item
     And I fill in "Description" with "Good condition"
     And I fill in "Price" with "8000"
     And I attach the file "spec/fixtures/files/macbook.jpg" to "Images"
-    And I press "List Item"
+    And I press "Create Listing"
 
-    Then I should be on the Moovover home page
+    Then I should be on the item page
     And I should see "Used MacBook Pro"
     And I should see an image attached to the item
