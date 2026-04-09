@@ -39,10 +39,10 @@ class ChatRoom < ApplicationRecord
 
   def mark_read_for!(user)
     if user.id == buyer_id
-      update!(unread_count_buyer: 0)
+      update_columns(unread_count_buyer: 0)
       broadcast_unread_counts_for!(user)
     elsif user.id == seller_id
-      update!(unread_count_seller: 0)
+      update_columns(unread_count_seller: 0)
       broadcast_unread_counts_for!(user)
     end
   end
