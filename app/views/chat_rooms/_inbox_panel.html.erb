@@ -11,9 +11,9 @@
   <%= turbo_stream_from "user_#{user.id}_inbox_counts" %>
 
   <!-- Header -->
-  <div class="px-4 py-4 border-b border-gray-200">
+  <div class="px-4 py-5 border-b border-gray-200 flex items-center justify-between gap-2">
     <h1 class="text-lg font-semibold text-gray-900">Inbox</h1>
-    <p class="text-xs text-gray-400 mt-1">
+    <p class="text-xs text-gray-400 whitespace-nowrap">
       <span class="font-medium text-gray-600">Unread</span>
       <%= render partial: "chat_rooms/unread_total", locals: { user: user } %>
     </p>
@@ -26,7 +26,7 @@
       <% end %>
     </div>
   <% else %>
-    <div class="px-4 py-10 text-left">
+    <div class="px-8 py-6 text-left">
       <p class="text-gray-700 font-semibold">No conversations yet.</p>
       <p class="text-gray-400 text-sm mt-1 leading-relaxed">Find something you like and start chatting.</p>
       <%= link_to "Browse Listings", root_path, class: "mt-4 inline-block text-sm font-semibold text-primary-600 hover:text-primary-700" %>

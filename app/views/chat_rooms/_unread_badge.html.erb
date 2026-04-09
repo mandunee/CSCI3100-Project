@@ -1,4 +1,4 @@
 <% unread_count = chat_room.unread_count_for(user) %>
-<span id="chat_room_<%= chat_room.id %>_unread_for_<%= user.id %>" style="margin-left: 8px; color: #b11;">
+<span id="chat_room_<%= chat_room.id %>_unread_for_<%= user.id %>" style="margin-left: 8px; color: #b11; font-size: 11px;">
   <%= unread_count.positive? ? "#{unread_count} unread" : "" %>
 </span>
