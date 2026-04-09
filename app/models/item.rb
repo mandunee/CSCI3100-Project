@@ -16,6 +16,7 @@ class Item < ApplicationRecord
 
   validates :title, presence: true
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
+  validate :acceptable_images
 
   def self.suggest_keyword(query)
     normalized_query = query.to_s.downcase.strip
@@ -34,6 +35,21 @@ class Item < ApplicationRecord
       Item.pluck(:title)
           .flat_map { |title| title.to_s.downcase.scan(/[a-z0-9]+/) }
           .uniq
+    end
+  end
+
+  def acceptable_images
+    return unless images.attached?
+
+    images.each do |image|
+      if image.byte_size > 5.megabytes
+        errors.add(:images, "of '#{image.filename}' is too large (maximum is 5MB)")
+      end
+
+      acceptable_types = ["image/jpeg", "image/png", "image/webp", "image/gif"]
+      unless acceptable_types.include?(image.content_type)
+        errors.add(:images, "must be a JPEG, PNG, WEBP, or GIF")
+      end
     end
   end
 

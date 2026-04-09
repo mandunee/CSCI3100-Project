@@ -1,7 +1,7 @@
 class ItemsController < ApplicationController
   # Users can only see items (i.e. can't interact) before logging in
   before_action :authenticate_user!, except: [:show]
-  before_action :set_item, only: [:edit, :update, :destroy]
+  before_action :set_item, only: [:edit, :update, :destroy, :delete_image]
 
   def index
     @items = current_user.items.order(created_at: :desc)
@@ -35,6 +35,13 @@ class ItemsController < ApplicationController
   end
 
   def update
+    if params[:item][:image_ids_to_purge].present?
+      params[:item][:image_ids_to_purge].each do |image_id|
+        image = @item.images.find_by(id: image_id)
+        image.purge if image
+      end
+    end
+    
     if @item.update(item_params)
       redirect_to @item, notice: "Item was successfully updated."
     else
@@ -45,6 +52,13 @@ class ItemsController < ApplicationController
   def destroy
     @item.destroy
     redirect_to items_url, notice: "Item was successfully destroyed."
+  end
+
+  def delete_image
+    @image = ActiveStorage::Attachment.find(params[:image_id])
+    @image.purge
+    
+    redirect_to edit_item_path(@item), notice: "Photo was successfully deleted."
   end
 
   private
