@@ -84,6 +84,15 @@ RSpec.describe "Items", type: :request do
       expect(response.body).to include("State is not included in the list")
     end
 
+    it "POST /items rejects price greater than the configured maximum" do
+      expect do
+        post items_path, params: { item: { title: "Expensive Item", price: Item::PRICE_MAX + 1, description: "Too expensive", state: "Good" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
+    end
+
     it "DELETE /items/:id destroys own item" do
       item
       expect do
@@ -146,6 +155,16 @@ RSpec.describe "Items", type: :request do
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("State is not included in the list")
       expect(item.reload.state).to eq("Good")
+    end
+
+    it "PATCH /items/:id rejects price greater than the configured maximum" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: Item::PRICE_MAX + 1, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
+      expect(item.reload.price).to eq(100)
     end
   end
 end
