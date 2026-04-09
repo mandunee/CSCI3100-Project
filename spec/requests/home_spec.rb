@@ -23,8 +23,8 @@ RSpec.describe "Home", type: :request do
   let(:chat_room) { ChatRoom.create!(item: Item.first, buyer: buyer, seller: seller) }
 
   before do
-    Item.create!(title: "Laptop", description: "Thin and light", price: 500, user: seller, college: college)
-    Item.create!(title: "Desk Lamp", description: "Warm light", price: 80, user: seller, college: college)
+    Item.create!(title: "Laptop", description: "Thin and light", price: 500, state: "Like New", user: seller, college: college)
+    Item.create!(title: "Desk Lamp", description: "Warm light", price: 80, state: "Good", user: seller, college: college)
   end
 
   it "shows search results for matching query" do

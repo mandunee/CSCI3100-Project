@@ -1,3 +1,5 @@
+require "timeout"
+
 Given('a buyer {string} {string} and a seller {string} {string} exist') do |first_name1, last_name1, first_name2, last_name2|
   college = College.find_or_create_by!(name: "Shaw College")
   @buyer = User.create!(first_name: last_name1, last_name: first_name1, email: "#{last_name1.downcase}@example.com", password: "password", college: college)
@@ -5,7 +7,7 @@ Given('a buyer {string} {string} and a seller {string} {string} exist') do |firs
 end
 
 Given('an item {string} exists sold by {string}') do |item_title, seller_name|
-  @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, user: @seller, college: @seller.college)
+  @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, state: "Good", user: @seller, college: @seller.college)
 end
 
 Given('a chat room exists between {string} and {string} for {string}') do |buyer_name, seller_name, item_title|
@@ -88,7 +90,12 @@ end
 When('{string} comes online') do |first_name|
   Capybara.using_session(first_name) do
     open_chat_room_as(first_name)
-    sleep 2.0 # give ActionCable time to connect
+    user = User.find_by!(first_name: first_name)
+    Timeout.timeout(10) do
+      until user.reload.online?
+        sleep 0.1
+      end
+    end
   end
 end
 
@@ -97,7 +104,12 @@ When('{string} goes offline') do |first_name|
     # Devise logout via script or navigating to a sign out page
     page.execute_script("document.querySelector('form.button_to').submit()")
     expect(page).to have_content("Signed out successfully")
-    sleep 2.0 # give ActionCable time to disconnect
+    user = User.find_by!(first_name: first_name)
+    Timeout.timeout(10) do
+      while user.reload.online?
+        sleep 0.1
+      end
+    end
   end
 end
 

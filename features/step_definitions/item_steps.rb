@@ -58,9 +58,9 @@ When('I attach the file {string} to {string}') do |file_path, field_name|
   absolute_path = Rails.root.join(file_path)
 
   if has_field?(field_name, type: 'file', visible: :all)
-    attach_file(field_name, absolute_path, make_visible: true)
+    attach_file(field_name, absolute_path, visible: false)
   else
-    attach_file("item[images][]", absolute_path, make_visible: true)
+    attach_file("item[images][]", absolute_path, visible: false)
   end
 end
 

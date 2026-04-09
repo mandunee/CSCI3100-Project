@@ -51,7 +51,7 @@ RSpec.describe "Items", type: :request do
         post items_path, params: { item: { title: long_title, price: 500, description: "Gaming", state: "Good" } }
       end.not_to change(Item, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
     end
 
@@ -62,7 +62,7 @@ RSpec.describe "Items", type: :request do
         post items_path, params: { item: { title: "Valid Title", price: 500, description: long_description, state: "Good" } }
       end.not_to change(Item, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
     end
 
@@ -71,7 +71,7 @@ RSpec.describe "Items", type: :request do
         post items_path, params: { item: { title: "No State Item", price: 120, description: "Missing condition" } }
       end.not_to change(Item, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("State can&#39;t be blank")
     end
 
@@ -80,7 +80,7 @@ RSpec.describe "Items", type: :request do
         post items_path, params: { item: { title: "Invalid State Item", price: 120, description: "Invalid condition", state: "Excellent" } }
       end.not_to change(Item, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("State is not included in the list")
     end
 
@@ -89,7 +89,7 @@ RSpec.describe "Items", type: :request do
         post items_path, params: { item: { title: "Expensive Item", price: Item::PRICE_MAX + 1, description: "Too expensive", state: "Good" } }
       end.not_to change(Item, :count)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
     end
 
@@ -131,7 +131,7 @@ RSpec.describe "Items", type: :request do
 
       patch item_path(item), params: { item: { title: long_title, description: item.description, price: item.price, state: item.state } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
       expect(item.reload.title).to eq("Test Item")
     end
@@ -142,7 +142,7 @@ RSpec.describe "Items", type: :request do
 
       patch item_path(item), params: { item: { title: item.title, description: long_description, price: item.price, state: item.state } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
       expect(item.reload.description).to eq("Test")
     end
@@ -152,7 +152,7 @@ RSpec.describe "Items", type: :request do
 
       patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: "Excellent" } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("State is not included in the list")
       expect(item.reload.state).to eq("Good")
     end
@@ -162,7 +162,7 @@ RSpec.describe "Items", type: :request do
 
       patch item_path(item), params: { item: { title: item.title, description: item.description, price: Item::PRICE_MAX + 1, state: item.state } }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
       expect(item.reload.price).to eq(100)
     end

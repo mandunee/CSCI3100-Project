@@ -5,7 +5,7 @@ RSpec.describe Message, type: :model do
     college = College.create!(name: "Test College")
     seller = User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
     buyer = User.create!(email: "buyer@test.com", password: "password", first_name: "Jane", last_name: "Doe", college: college)
-    item = Item.create!(title: "Mug", description: "Cup", price: 5.0, user: seller, college: college)
+    item = Item.create!(title: "Mug", description: "Cup", price: 5.0, state: "Good", user: seller, college: college)
     chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
     
     empty_message = Message.new(user: buyer, chat_room: chat_room, content: nil)
@@ -19,7 +19,7 @@ RSpec.describe Message, type: :model do
     college = College.create!(name: "Unread College")
     seller = User.create!(email: "seller_unread@test.com", password: "password", first_name: "John", last_name: "Doe", college: college)
     buyer = User.create!(email: "buyer_unread@test.com", password: "password", first_name: "Jane", last_name: "Doe", college: college)
-    item = Item.create!(title: "Chair", description: "Office chair", price: 20, user: seller, college: college)
+    item = Item.create!(title: "Chair", description: "Office chair", price: 20, state: "Good", user: seller, college: college)
     chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
 
     expect(chat_room).to receive(:increment_unread_for!).with(seller)

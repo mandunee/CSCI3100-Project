@@ -4,7 +4,7 @@ RSpec.describe ChatRoom, type: :model do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
   let(:buyer) { User.create!(email: "buyer@test.com", password: "password", first_name: "Jane", last_name: "Doe", college: college) }
-  let(:item) { Item.create!(title: "Mug", description: "Cup", price: 5.0, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Mug", description: "Cup", price: 5.0, state: "Good", user: seller, college: college) }
 
   it "belongs to an item, a buyer, and a seller" do
     chat_room = ChatRoom.create!(item: item, buyer: buyer, seller: seller)

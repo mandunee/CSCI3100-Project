@@ -1,4 +1,8 @@
 module ItemsHelper
+	def item_price(amount)
+		format('$%.2f', amount.to_f)
+	end
+
 	def item_state_badge_class(state)
 		case state
 		when "Brand New"
