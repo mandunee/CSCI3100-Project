@@ -1,9 +1,13 @@
 class User < ApplicationRecord
+  NAME_MAX_LENGTH = 50
+  EMAIL_MAX_LENGTH = 255
+
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable
 
   belongs_to :college
-  validates :first_name, :last_name, presence: true
+  validates :first_name, :last_name, presence: true, length: { maximum: NAME_MAX_LENGTH }
+  validates :email, length: { maximum: EMAIL_MAX_LENGTH }
 
   has_many :items
   has_many :messages
