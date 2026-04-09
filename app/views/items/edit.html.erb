@@ -35,7 +35,7 @@
           Condition <span class="text-red-500">*</span>
         <% end %>
         <div class="grid grid-cols-4 gap-2">
-          <% ["Brand New", "Like New", "Good", "Fair"].each do |condition| %>
+          <% Item::VALID_STATES.each do |condition| %>
             <label class="cursor-pointer">
               <%= radio_button_tag "item[state]", condition, @item.state == condition, class: "sr-only peer", id: "state_#{condition.parameterize}" %>
               <span class="block text-center text-xs font-semibold px-2 py-2 rounded-xl border-2 border-gray-200 peer-checked:border-primary-500 peer-checked:bg-primary-50 peer-checked:text-primary-700 text-gray-500 hover:border-primary-300 transition cursor-pointer"><%= condition %></span>

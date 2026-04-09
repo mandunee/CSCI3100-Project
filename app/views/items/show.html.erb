@@ -38,30 +38,22 @@
       </div>
     <% end %>
     
-    <!-- Wishlist -->
-    <button class="absolute top-3 right-3 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:scale-105 transition wishlist-btn z-10" aria-label="Wishlist">
-      <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
-    </button>
   </div>
 
   <!-- Title + Price -->
   <div class="mb-1">
     <% if @item.state.present? %>
-      <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md mb-2
-        <%= @item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
-            @item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
-            @item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
-            'bg-gray-100 text-gray-600' %>">
+      <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md mb-2 <%= item_state_badge_class(@item.state) %>">
         <%= @item.state %>
       </span>
     <% end %>
-    <h1 class="text-2xl font-bold text-gray-900 leading-tight"><%= @item.title %></h1>
+    <h1 class="text-2xl font-bold text-gray-900 leading-tight break-words"><%= @item.title %></h1>
     <p class="text-3xl font-extrabold text-gray-900 mt-1">HK$<%= number_with_precision(@item.price, precision: 2) %></p>
   </div>
 
   <!-- Description -->
   <% if @item.description.present? %>
-    <p class="text-gray-600 text-sm leading-relaxed mt-3 mb-4"><%= @item.description %></p>
+    <p class="text-gray-600 text-sm leading-relaxed mt-3 mb-4 whitespace-pre-wrap break-words"><%= @item.description %></p>
   <% end %>
 
   <hr class="border-gray-100 my-4">
@@ -73,7 +65,7 @@
     </div>
     <div class="flex-1 min-w-0">
       <p class="text-xs text-gray-400 font-medium">Seller:</p>
-      <p class="font-semibold text-gray-900"><%= @item.user.first_name %> <%= @item.user.last_name %></p>
+      <p class="font-semibold text-gray-900"><%= user_display_name(@item.user) %></p>
       <div class="flex items-center gap-2 mt-0.5 flex-wrap">
         <% if @item.user.college.present? %>
           <span class="inline-flex items-center gap-1 text-xs bg-primary-50 text-primary-700 px-2 py-0.5 rounded-full font-semibold">
@@ -111,16 +103,3 @@
     <div class="h-24 sm:hidden"></div>
   <% end %>
 </div>
-
-<script>
-  document.querySelectorAll('.wishlist-btn').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      const svg = btn.querySelector('svg');
-      const filled = btn.dataset.liked === 'true';
-      btn.dataset.liked = !filled;
-      svg.setAttribute('fill', filled ? 'none' : '#ef4444');
-      svg.setAttribute('stroke', filled ? 'currentColor' : '#ef4444');
-    });
-  });
-</script>

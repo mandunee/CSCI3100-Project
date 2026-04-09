@@ -28,11 +28,7 @@
             <div class="flex items-center gap-2 mt-0.5 flex-wrap">
               <span class="text-base font-bold text-gray-900">HK$<%= number_with_precision(item.price, precision: 2) %></span>
               <% if item.state.present? %>
-                <span class="text-xs px-1.5 py-0.5 rounded-md font-medium
-                  <%= item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
-                      item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
-                      item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-gray-100 text-gray-600' %>">
+                <span class="text-xs px-1.5 py-0.5 rounded-md font-medium <%= item_state_badge_class(item.state) %>">
                   <%= item.state %>
                 </span>
               <% end %>
