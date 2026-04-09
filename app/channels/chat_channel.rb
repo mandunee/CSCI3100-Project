@@ -47,7 +47,7 @@ class ChatChannel < ApplicationCable::Channel
   end
 
   def self.redis
-    @redis ||= Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"))
+    @redis ||= Redis.new(url: ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1"), ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
   end
 
   def self.viewer_key(chat_room_id, user_id)

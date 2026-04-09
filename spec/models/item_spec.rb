@@ -62,4 +62,25 @@ RSpec.describe Item, type: :model do
       expect(Item.suggest_keyword("laptop")).to be_nil
     end
   end
+
+  describe 'Active Storage image attachments' do
+    let!(:college) { College.create(name: "Image Test College") }
+    let!(:user) { User.create!(email: "imager@test.com", password: "password", first_name: "Image", last_name: "User", college: college) }
+
+    let(:item) { Item.new(title: "Used MacBook Pro", description: "Good condition", price: 8000, user: user, college: college) }
+
+    it "can have multiple images attached" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'macbook.jpg')
+      item.images.attach(io: File.open(file_path), filename: 'macbook.jpg', content_type: 'image/jpeg')
+
+      expect(item.images).to be_attached
+      expect(item.images.count).to eq(1)
+    end
+
+    it "is valid without an image (images are optional)" do
+      item.save!
+      expect(item).to be_valid
+      expect(item.images).not_to be_attached
+    end
+  end
 end
