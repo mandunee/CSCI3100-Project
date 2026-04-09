@@ -3,6 +3,7 @@ class Item < ApplicationRecord
   SEARCH_DICTIONARY_CACHE_KEY = "items:title_dictionary:v1".freeze
   TITLE_MAX_LENGTH = 100
   DESCRIPTION_MAX_LENGTH = 1000
+  PRICE_MAX = 10_000
   VALID_STATES = ["Brand New", "Like New", "Good", "Fair"].freeze
 
   include PgSearch::Model

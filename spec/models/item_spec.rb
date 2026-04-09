@@ -49,6 +49,19 @@ RSpec.describe Item, type: :model do
     expect(valid_state_item).to be_valid
   end
 
+  it "enforces a maximum price" do
+    college = College.create!(name: "Price Validation College")
+    seller = User.create!(email: "price-validator@test.com", password: "password", first_name: "Price", last_name: "User", college: college)
+
+    too_high_price_item = Item.new(title: "Desk", description: "wooden desk", price: Item::PRICE_MAX + 1, state: "Good", user: seller, college: college)
+    valid_price_item = Item.new(title: "Chair", description: "office chair", price: Item::PRICE_MAX, state: "Good", user: seller, college: college)
+
+    expect(too_high_price_item).not_to be_valid
+    expect(too_high_price_item.errors[:price]).to include("must be less than or equal to #{Item::PRICE_MAX}")
+
+    expect(valid_price_item).to be_valid
+  end
+
   describe '.search_by_keyword' do
     let!(:college) { College.create!(name: "Search Test College") }
     let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
