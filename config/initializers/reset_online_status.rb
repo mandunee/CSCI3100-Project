@@ -13,6 +13,6 @@ Rails.application.config.after_initialize do
     end
   rescue ActiveRecord::NoDatabaseError, ActiveRecord::StatementInvalid, Redis::CannotConnectError, StandardError => e
     # Database might not be ready during initial setup, or Redis isn't running
-    puts "Skipping online status reset: #{e.message}"
+    Rails.logger.warn("Skipping online status reset: #{e.class} - #{e.message}")
   end
 end
