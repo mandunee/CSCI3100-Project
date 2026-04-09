@@ -5,7 +5,7 @@ RSpec.describe TypingChannel, type: :channel do
   let(:seller) { User.create!(first_name: "Seller", last_name: "One", email: "seller1@example.com", password: "password", college: college) }
   let(:buyer) { User.create!(first_name: "Buyer", last_name: "One", email: "buyer1@example.com", password: "password", college: college) }
   let(:outsider) { User.create!(first_name: "Out", last_name: "Sider", email: "outsider@example.com", password: "password", college: college) }
-  let(:item) { Item.create!(title: "Desk", description: "Wooden", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Desk", description: "Wooden", price: 100, state: "Good", user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do

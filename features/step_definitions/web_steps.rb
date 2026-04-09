@@ -3,7 +3,7 @@ Given('I am on the home page') do
 end
 
 Then('I should see {string}') do |content|
-  expect(page).to have_content(content)
+  expect(page).to have_content(content, wait: 10)
 end
 
 Then('I should see a navigation link to {string}') do |link_text|

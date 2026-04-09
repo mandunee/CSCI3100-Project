@@ -4,7 +4,7 @@ RSpec.describe "ChatRooms", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
   let(:buyer) { User.create!(email: "buyer@example.com", password: "password", first_name: "Jane", last_name: "Smith", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, state: "Good", user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do
@@ -67,7 +67,7 @@ RSpec.describe "ChatRooms", type: :request do
 
     it "renders inbox sidebar shortcuts on the chat page" do
       seller_two = User.create!(email: "seller_two@example.com", password: "password", first_name: "Alex", last_name: "Two", college: college)
-      item_two = Item.create!(title: "Keyboard", description: "Mechanical", price: 240, user: seller_two, college: college)
+      item_two = Item.create!(title: "Keyboard", description: "Mechanical", price: 240, state: "Like New", user: seller_two, college: college)
       other_room = ChatRoom.create!(item: item_two, buyer: buyer, seller: seller_two)
 
       get chat_room_path(chat_room)

@@ -4,7 +4,7 @@ RSpec.describe "items/show.html.erb", type: :view do
   let(:college) { College.create!(name: 'Test College') }
   let(:seller) { User.create!(email: 'show-seller@test.com', password: 'password', first_name: 'Sam', last_name: 'Seller', college: college) }
   let(:buyer) { User.create!(email: 'show-buyer@test.com', password: 'password', first_name: 'Bob', last_name: 'Buyer', college: college) }
-  let(:item) { Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, user: seller, college: college) }
+  let(:item) { Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, state: 'Good', user: seller, college: college) }
 
   before do
     assign(:item, item)
