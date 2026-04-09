@@ -1,6 +1,10 @@
 Rails.application.routes.draw do
   devise_for :users
-  resources :items
+  resources :items do
+    member do
+      delete 'delete_image/:image_id', action: :delete_image, as: :delete_image
+    end
+  end
 
   resources :chat_rooms, only: [:show, :index, :create, :destroy] do
     collection do
