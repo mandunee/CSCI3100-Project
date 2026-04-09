@@ -6,13 +6,13 @@ Rails.application.config.after_initialize do
       
       # Clear local Redis counters to prevent lingering tab-counts blocking reconnects
       redis_url = ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1")
-      redis = Redis.new(url: redis_url, ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
+      redis = Redis.new(url: redis_url)
       
       keys = redis.keys("user_*_online")
       redis.del(*keys) if keys.any?
     end
   rescue ActiveRecord::NoDatabaseError, ActiveRecord::StatementInvalid, Redis::CannotConnectError, StandardError => e
     # Database might not be ready during initial setup, or Redis isn't running
-    puts "Skipping online status reset: #{e.message}"
+    Rails.logger.warn("Skipping online status reset: #{e.class} - #{e.message}")
   end
 end
