@@ -4,7 +4,7 @@ RSpec.describe "Messages", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
   let(:buyer) { User.create!(email: "buyer@example.com", password: "password", first_name: "Jane", last_name: "Smith", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, state: "Good", user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do

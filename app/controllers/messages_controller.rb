@@ -17,8 +17,8 @@ class MessagesController < ApplicationController
       end
     else
       respond_to do |format|
-        format.turbo_stream { render 'chat_rooms/show', status: :unprocessable_entity }
-        format.html { render 'chat_rooms/show', status: :unprocessable_entity }
+        format.turbo_stream { render 'chat_rooms/show', status: :unprocessable_content }
+        format.html { render 'chat_rooms/show', status: :unprocessable_content }
       end
     end
   end

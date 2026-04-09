@@ -5,8 +5,8 @@ RSpec.describe "chat_rooms/show.html.erb", type: :view do
   let(:seller) { User.create!(email: "seller-view@test.com", password: "password", first_name: "Sam", last_name: "Seller", college: college) }
   let(:buyer) { User.create!(email: "buyer-view@test.com", password: "password", first_name: "Bob", last_name: "Buyer", college: college) }
   let(:other_seller) { User.create!(email: "seller-two@test.com", password: "password", first_name: "Alex", last_name: "Seller", college: college) }
-  let(:item) { Item.create!(title: "Desk Lamp", description: "Bright lamp", price: 120, user: seller, college: college) }
-  let(:other_item) { Item.create!(title: "Monitor", description: "24-inch", price: 300, user: other_seller, college: college) }
+  let(:item) { Item.create!(title: "Desk Lamp", description: "Bright lamp", price: 120, state: "Good", user: seller, college: college) }
+  let(:other_item) { Item.create!(title: "Monitor", description: "24-inch", price: 300, state: "Like New", user: other_seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
   let(:other_chat_room) { ChatRoom.create!(item: other_item, buyer: buyer, seller: other_seller) }
 

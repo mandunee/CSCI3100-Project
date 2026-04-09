@@ -4,7 +4,7 @@ RSpec.describe "Items", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
   let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, state: "Good", user: seller, college: college) }
 
   context "without authentication" do
     it "GET /items redirects to login" do
@@ -25,8 +25,8 @@ RSpec.describe "Items", type: :request do
     end
 
     it "GET /items filters user's items by query" do
-      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, user: seller, college: college)
-      Item.create!(title: "Physics Textbook", description: "Science", price: 200, user: other_user, college: college)
+      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, state: "Good", user: seller, college: college)
+      Item.create!(title: "Physics Textbook", description: "Science", price: 200, state: "Fair", user: other_user, college: college)
 
       get items_path(query: "Calculus")
       expect(response).to have_http_status(:success)
@@ -36,12 +36,61 @@ RSpec.describe "Items", type: :request do
 
     it "POST /items creates an item and assigns ownership" do
       expect do
-        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming" } }
+        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming", state: "Good" } }
       end.to change(Item, :count).by(1)
 
       expect(response).to be_redirect
       expect(Item.last.user).to eq(seller)
       expect(Item.last.college).to eq(college)
+    end
+
+    it "POST /items rejects title longer than the configured maximum" do
+      long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+
+      expect do
+        post items_path, params: { item: { title: long_title, price: 500, description: "Gaming", state: "Good" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+    end
+
+    it "POST /items rejects description longer than the configured maximum" do
+      long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+      expect do
+        post items_path, params: { item: { title: "Valid Title", price: 500, description: long_description, state: "Good" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+    end
+
+    it "POST /items rejects creation when state is not selected" do
+      expect do
+        post items_path, params: { item: { title: "No State Item", price: 120, description: "Missing condition" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("State can&#39;t be blank")
+    end
+
+    it "POST /items rejects creation when state is invalid" do
+      expect do
+        post items_path, params: { item: { title: "Invalid State Item", price: 120, description: "Invalid condition", state: "Excellent" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("State is not included in the list")
+    end
+
+    it "POST /items rejects price greater than the configured maximum" do
+      expect do
+        post items_path, params: { item: { title: "Expensive Item", price: Item::PRICE_MAX + 1, description: "Too expensive", state: "Good" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
     end
 
     it "DELETE /items/:id destroys own item" do
@@ -52,7 +101,7 @@ RSpec.describe "Items", type: :request do
     end
 
     it "prevents deleting another user's item" do
-      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, user: other_user, college: college)
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
       
       expect do
         delete item_path(other_item)
@@ -65,7 +114,7 @@ RSpec.describe "Items", type: :request do
     it "POST /items creates an item with uploaded image successfully" do
       image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
       expect do
-        post items_path, params: { item: { title: "Used Macbook Pro", price: 8000, description: "Good condition", images: [image_file]}}
+        post items_path, params: { item: { title: "Used Macbook Pro", price: 8000, description: "Good condition", state: "Like New", images: [image_file]}}
       end.to change(Item, :count).by(1)
 
       expect(response).to be_redirect
@@ -74,6 +123,48 @@ RSpec.describe "Items", type: :request do
       created_item = Item.last
       expect(created_item.images).to be_attached
       expect(created_item.images.first.filename.to_s).to eq('macbook.jpg')
+    end
+
+    it "PATCH /items/:id rejects title longer than the configured maximum" do
+      item
+      long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+
+      patch item_path(item), params: { item: { title: long_title, description: item.description, price: item.price, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+      expect(item.reload.title).to eq("Test Item")
+    end
+
+    it "PATCH /items/:id rejects description longer than the configured maximum" do
+      item
+      long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+      patch item_path(item), params: { item: { title: item.title, description: long_description, price: item.price, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+      expect(item.reload.description).to eq("Test")
+    end
+
+    it "PATCH /items/:id rejects invalid state" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: "Excellent" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("State is not included in the list")
+      expect(item.reload.state).to eq("Good")
+    end
+
+    it "PATCH /items/:id rejects price greater than the configured maximum" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: Item::PRICE_MAX + 1, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
+      expect(item.reload.price).to eq(100)
     end
   end
 end

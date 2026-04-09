@@ -39,17 +39,22 @@
       <% end %>
 
       <div class="border-b border-gray-100 px-4 py-3.5">
-        <%= form.label :title, "Title", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
+        <%= form.label :title, class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" do %>
+          Title <span class="text-red-500">*</span>
+        <% end %>
         <%= form.text_field :title, placeholder: "What are you selling?",
+        maxlength: Item::TITLE_MAX_LENGTH,
             class: "w-full text-gray-900 text-base placeholder-gray-300 focus:outline-none" %>
       </div>
 
       <div class="border-b border-gray-100 px-4 py-3.5">
-        <%= form.label :state, "Condition", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2" %>
+        <%= form.label :state, class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2" do %>
+          Condition <span class="text-red-500">*</span>
+        <% end %>
         <div class="grid grid-cols-4 gap-2">
-          <% ["Brand New", "Like New", "Good", "Fair"].each do |condition| %>
+          <% Item::VALID_STATES.each do |condition| %>
             <label class="cursor-pointer">
-              <%= form.radio_button :state, condition, class: "sr-only peer", id: "state_#{condition.parameterize}" %>
+              <%= radio_button_tag "item[state]", condition, @item.state == condition, class: "sr-only peer", id: "state_#{condition.parameterize}" %>
               <span class="block text-center text-xs font-semibold px-2 py-2 rounded-xl border-2 border-gray-200 peer-checked:border-primary-500 peer-checked:bg-primary-50 peer-checked:text-primary-700 text-gray-500 hover:border-primary-300 transition cursor-pointer"><%= condition %></span>
             </label>
           <% end %>
@@ -59,14 +64,17 @@
       <div class="border-b border-gray-100 px-4 py-3.5">
         <%= form.label :description, "Description", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
         <%= form.text_area :description, rows: 3, placeholder: "Describe your item (edition, condition details, accessories included...)",
+        maxlength: Item::DESCRIPTION_MAX_LENGTH,
             class: "w-full text-gray-900 text-sm placeholder-gray-300 focus:outline-none resize-none" %>
       </div>
 
       <div class="px-4 py-3.5">
-        <%= form.label :price, "Price", class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" %>
+        <%= form.label :price, class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" do %>
+          Price <span class="text-red-500">*</span>
+        <% end %>
         <div class="flex items-center gap-2">
           <span class="text-gray-400 font-semibold text-lg">HK$</span>
-          <%= form.number_field :price, step: "1", min: "0", placeholder: "0",
+          <%= form.number_field :price, step: "1", min: "0", max: Item::PRICE_MAX, placeholder: "0",
               class: "flex-1 text-gray-900 text-2xl font-bold placeholder-gray-200 focus:outline-none" %>
         </div>
       </div>

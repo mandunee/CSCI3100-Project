@@ -4,7 +4,7 @@ RSpec.describe ChatRoomsHelper, type: :helper do
   let(:college) { College.create!(name: 'Test College') }
   let(:seller) { User.create!(email: 'seller-helper@test.com', password: 'password', first_name: 'Sam', last_name: 'Seller', college: college) }
   let(:buyer) { User.create!(email: 'buyer-helper@test.com', password: 'password', first_name: 'Bob', last_name: 'Buyer', college: college) }
-  let(:item) { Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, user: seller, college: college) }
+  let(:item) { Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, state: 'Good', user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   describe '#chat_partner_label' do
