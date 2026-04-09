@@ -3,13 +3,9 @@ redis_config = {
   ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE }
 }
 
-redis_config = { 
-  url: redis_url,
-  ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE }
-}
-
 Sidekiq.configure_server do |config|
   config.redis = redis_config
+  
   config.on(:startup) do
     schedule = {
       "expire_reservations" => {
