@@ -7,8 +7,12 @@ When('I visit the new item page') do
   visit new_item_path
 end
 
+When('I choose {string} for {string}') do |value, _field_name|
+  choose(value)
+end
+
 Given('I have an item titled {string} with price {string}') do |title, price|
-  @item = Item.create!(title: title, description: "Description for #{title}", price: price.to_f, user: @user, college: @user.college)
+  @item = Item.create!(title: title, description: "Description for #{title}", price: price.to_f, state: "Good", user: @user, college: @user.college)
 end
 
 Given('the following items exist:') do |table|
@@ -17,6 +21,7 @@ Given('the following items exist:') do |table|
       title: item_hash['title'],
       description: item_hash['description'],
       price: item_hash['price'].to_f,
+      state: item_hash['state'] || "Good",
       user: @user,
       college: @user.college
     )

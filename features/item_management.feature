@@ -11,11 +11,20 @@ Feature: Item Management
   Scenario: Creating a new item
     When I visit the new item page
     And I fill in "Title" with "Calculus Textbook"
+    And I choose "Good" for "Condition"
     And I fill in "Description" with "Slightly used."
     And I fill in "Price" with "150"
     And I press "Create Listing"
     Then I should see "Item was successfully created"
     And I should see "Calculus Textbook"
+
+  Scenario: Creating a new item without selecting a condition
+    When I visit the new item page
+    And I fill in "Title" with "Desk Lamp"
+    And I fill in "Description" with "Slightly used."
+    And I fill in "Price" with "150"
+    And I press "Create Listing"
+    Then I should see "State can't be blank"
 
   Scenario: New item form enforces character limits
     When I visit the new item page

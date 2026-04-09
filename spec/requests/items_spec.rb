@@ -4,7 +4,7 @@ RSpec.describe "Items", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
   let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, state: "Good", user: seller, college: college) }
 
   context "without authentication" do
     it "GET /items redirects to login" do
@@ -25,8 +25,8 @@ RSpec.describe "Items", type: :request do
     end
 
     it "GET /items filters user's items by query" do
-      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, user: seller, college: college)
-      Item.create!(title: "Physics Textbook", description: "Science", price: 200, user: other_user, college: college)
+      Item.create!(title: "Calculus Textbook", description: "Math", price: 150, state: "Good", user: seller, college: college)
+      Item.create!(title: "Physics Textbook", description: "Science", price: 200, state: "Fair", user: other_user, college: college)
 
       get items_path(query: "Calculus")
       expect(response).to have_http_status(:success)
@@ -36,7 +36,7 @@ RSpec.describe "Items", type: :request do
 
     it "POST /items creates an item and assigns ownership" do
       expect do
-        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming" } }
+        post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming", state: "Good" } }
       end.to change(Item, :count).by(1)
 
       expect(response).to be_redirect
@@ -48,7 +48,7 @@ RSpec.describe "Items", type: :request do
       long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
 
       expect do
-        post items_path, params: { item: { title: long_title, price: 500, description: "Gaming" } }
+        post items_path, params: { item: { title: long_title, price: 500, description: "Gaming", state: "Good" } }
       end.not_to change(Item, :count)
 
       expect(response).to have_http_status(:unprocessable_entity)
@@ -59,11 +59,29 @@ RSpec.describe "Items", type: :request do
       long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
 
       expect do
-        post items_path, params: { item: { title: "Valid Title", price: 500, description: long_description } }
+        post items_path, params: { item: { title: "Valid Title", price: 500, description: long_description, state: "Good" } }
       end.not_to change(Item, :count)
 
       expect(response).to have_http_status(:unprocessable_entity)
       expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+    end
+
+    it "POST /items rejects creation when state is not selected" do
+      expect do
+        post items_path, params: { item: { title: "No State Item", price: 120, description: "Missing condition" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("State can&#39;t be blank")
+    end
+
+    it "POST /items rejects creation when state is invalid" do
+      expect do
+        post items_path, params: { item: { title: "Invalid State Item", price: 120, description: "Invalid condition", state: "Excellent" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("State is not included in the list")
     end
 
     it "DELETE /items/:id destroys own item" do
@@ -74,7 +92,7 @@ RSpec.describe "Items", type: :request do
     end
 
     it "prevents deleting another user's item" do
-      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, user: other_user, college: college)
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
       
       expect do
         delete item_path(other_item)
@@ -87,7 +105,7 @@ RSpec.describe "Items", type: :request do
     it "POST /items creates an item with uploaded image successfully" do
       image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
       expect do
-        post items_path, params: { item: { title: "Used Macbook Pro", price: 8000, description: "Good condition", images: [image_file]}}
+        post items_path, params: { item: { title: "Used Macbook Pro", price: 8000, description: "Good condition", state: "Like New", images: [image_file]}}
       end.to change(Item, :count).by(1)
 
       expect(response).to be_redirect
