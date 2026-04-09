@@ -43,6 +43,25 @@ RSpec.describe "Home", type: :request do
     expect(response.body).to include("laptop")
   end
 
+  it "caps overly long search query before performing search" do
+    long_query = "L" * (HomeController::SEARCH_QUERY_MAX_LENGTH + 50)
+    capped_query = long_query.first(HomeController::SEARCH_QUERY_MAX_LENGTH)
+
+    expect(Item).to receive(:search_by_keyword).with(capped_query).and_return(Item.none)
+
+    get root_path, params: { query: long_query }
+
+    expect(response).to have_http_status(:success)
+  end
+
+  it "renders the search input with a maxlength cap" do
+    get root_path
+
+    expect(response).to have_http_status(:success)
+    expect(response.body).to include("name=\"query\"")
+    expect(response.body).to include("maxlength=\"#{HomeController::SEARCH_QUERY_MAX_LENGTH}\"")
+  end
+
   it "shows a visible global chat indicator when signed-in user has unread messages" do
     sign_in buyer
     chat_room.update!(unread_count_buyer: 2)
