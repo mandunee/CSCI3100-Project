@@ -30,6 +30,7 @@ item_list.each do |item_data|
     item.description = item_data[:description]
     item.college = sample_college
     item.user = dummy_user
+    item.state = "available"
   end
 end
 

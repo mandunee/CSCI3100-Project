@@ -60,4 +60,6 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.hosts << "csci3100-cuhk-marketplace-f299b3e99644.herokuapp.com"
+
+  config.active_storage.service = :local
 end

@@ -35,3 +35,27 @@ end
 Then('I should not see {string}') do |content|
   expect(page).not_to have_content(content)
 end
+
+Given('I am on the Create New Item page') do
+  visit new_item_path
+end
+
+When('I attach the file {string} to {string}') do |file_path, field_name|
+  absolute_path = Rails.root.join(file_path)
+
+  if has_field?(field_name, type: 'file', visible: :all)
+    attach_file(field_name, absolute_path, make_visible: true)
+  else
+    attach_file("item[images][]", absolute_path, make_visible: true)
+  end
+end
+
+Then('I should be on the item page') do
+  expect(current_path).to match(/\/items\/\d+/)
+end
+
+Then('I should see an image attached to the item') do
+  created_item = Item.order(:created_at).last
+  expect(created_item.images).to be_attached
+  expect(page).to have_css('img', minimum: 1, visible: :all)
+end
