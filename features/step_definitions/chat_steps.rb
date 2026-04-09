@@ -20,6 +20,14 @@ Given('I am on the chat room page') do
   visit chat_room_path(@chat_room)
 end
 
+Given('{string} is on the inbox page') do |first_name|
+  Capybara.using_session(first_name) do
+    log_in_as(first_name)
+    visit chat_rooms_path
+    expect(page).to have_content("Inbox")
+  end
+end
+
 Then('I should see {string} in the chat window') do |message_content|
   expect(page).to have_css('#messages', text: message_content)
 end
@@ -139,6 +147,14 @@ end
 When('{string} sends {string} in the chat room') do |first_name, message|
   user = User.find_by!(first_name: first_name)
   Message.create!(chat_room: @chat_room, user: user, content: message)
+end
+
+When('{string} starts a new chat room for {string}') do |first_name, item_title|
+  Capybara.using_session(first_name) do
+    log_in_as(first_name)
+    visit item_path(Item.find_by!(title: item_title))
+    click_button "Message Seller"
+  end
 end
 
 Then('{string} should see {string} exactly {int} time in the chat window') do |first_name, message, count|

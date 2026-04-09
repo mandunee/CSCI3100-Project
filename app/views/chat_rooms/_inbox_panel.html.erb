@@ -1,0 +1,35 @@
+<% chat_rooms ||= user.inbox_chat_rooms %>
+<div
+  id="user_<%= user.id %>_inbox_panel"
+  data-inbox-room-ids="<%= chat_rooms.map(&:id).join(",") %>"
+  data-controller="unread-sync"
+  data-unread-sync-url-value="<%= unread_snapshot_chat_rooms_path(format: :json) %>"
+  data-unread-sync-user-id-value="<%= user.id %>"
+  data-unread-sync-interval-value="1000"
+  class="w-full"
+>
+  <%= turbo_stream_from "user_#{user.id}_inbox_counts" %>
+
+  <!-- Header -->
+  <div class="px-4 py-5 border-b border-gray-200 flex items-center justify-between gap-2">
+    <h1 class="text-lg font-semibold text-gray-900">Inbox</h1>
+    <p class="text-xs text-gray-400 whitespace-nowrap">
+      <span class="font-medium text-gray-600">Unread</span>
+      <%= render partial: "chat_rooms/unread_total", locals: { user: user } %>
+    </p>
+  </div>
+
+  <% if chat_rooms.any? %>
+    <div>
+      <% chat_rooms.each do |chat_room| %>
+        <%= render partial: "chat_rooms/inbox_item", locals: { chat_room: chat_room, user: user } %>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="px-8 py-6 text-left">
+      <p class="text-gray-700 font-semibold">No conversations yet.</p>
+      <p class="text-gray-400 text-sm mt-1 leading-relaxed">Find something you like and start chatting.</p>
+      <%= link_to "Browse Listings", root_path, class: "mt-4 inline-block text-sm font-semibold text-primary-600 hover:text-primary-700" %>
+    </div>
+  <% end %>
+</div>

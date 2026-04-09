@@ -75,7 +75,7 @@ const initTypingChannel = () => {
       if (!data || !data.user_id || data.user_id.toString() === currentUserId.toString()) return
       if (otherUserId && data.user_id.toString() !== otherUserId.toString()) return
 
-      liveTypingIndicator.textContent = data.typing ? ` - ${data.user_name} is typing...` : ""
+      liveTypingIndicator.textContent = data.typing ? "typing" : ""
     }
   })
 

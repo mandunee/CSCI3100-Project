@@ -23,18 +23,12 @@
    Typing indicator animation
    ────────────────────────────────────────────── */
 #typing-indicator:not(:empty)::after {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background-color: #7c3aed;
-  margin-left: 4px;
-  animation: blink 1s infinite;
-  vertical-align: middle;
+  content: '...';
+  display: inline;
+  animation: blink-dots 1.1s steps(2, start) infinite;
 }
 
-@keyframes blink {
+@keyframes blink-dots {
   0%, 100% { opacity: 1; }
   50%       { opacity: 0.2; }
 }

@@ -15,26 +15,26 @@ Feature: Typing Status Indicator
     And I am on the chat room page
 
     When "Sam" starts typing in the chat room
-    Then I should see "Sam is typing..."
+    Then I should see "typing"
 
   Scenario: Clearing typing indicator when typing stops
     Given I am logged in as "Bob"
     And I am on the chat room page
 
     When "Sam" starts typing in the chat room
-    Then I should see "Sam is typing..."
+    Then I should see "typing"
 
     When "Sam" stops typing in the chat room
-    Then I should not see "Sam is typing..."
+    Then I should not see "typing"
 
   Scenario: Navigating away while typing clears typing indicator and keeps inbox notifications working
     Given both "Bob" and "Sam" are in the same chat room page
 
     When typing from "Sam" is broadcast in the chat room
-    Then "Bob" should see "Sam is typing..."
+    Then "Bob" should see "typing"
 
     When "Sam" navigates to the inbox page
-    Then "Bob" should not see "Sam is typing..."
+    Then "Bob" should not see "typing"
 
     When "Bob" sends "Hello Sam" in the chat room
     Then "Sam" should have 1 unread in this chat room
