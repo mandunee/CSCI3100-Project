@@ -1,6 +1,8 @@
 class Item < ApplicationRecord
 
   SEARCH_DICTIONARY_CACHE_KEY = "items:title_dictionary:v1".freeze
+  TITLE_MAX_LENGTH = 100
+  DESCRIPTION_MAX_LENGTH = 1000
 
   include PgSearch::Model
   pg_search_scope :search_by_keyword, against: [:title, :description], using: {
@@ -15,6 +17,8 @@ class Item < ApplicationRecord
   after_commit :clear_search_dictionary_cache
 
   validates :title, presence: true
+  validates :title, length: { maximum: TITLE_MAX_LENGTH }
+  validates :description, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
 
   def self.suggest_keyword(query)

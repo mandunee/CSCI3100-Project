@@ -44,6 +44,28 @@ RSpec.describe "Items", type: :request do
       expect(Item.last.college).to eq(college)
     end
 
+    it "POST /items rejects title longer than the configured maximum" do
+      long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+
+      expect do
+        post items_path, params: { item: { title: long_title, price: 500, description: "Gaming" } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+    end
+
+    it "POST /items rejects description longer than the configured maximum" do
+      long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+      expect do
+        post items_path, params: { item: { title: "Valid Title", price: 500, description: long_description } }
+      end.not_to change(Item, :count)
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+    end
+
     it "DELETE /items/:id destroys own item" do
       item
       expect do
