@@ -137,6 +137,16 @@ RSpec.describe "Messages", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
       end
+
+        it "does not create messages longer than the maximum length" do
+          too_long_content = "M" * (Message::CONTENT_MAX_LENGTH + 1)
+
+          expect {
+            post chat_room_messages_path(chat_room), params: { message: { content: too_long_content } }
+          }.not_to change(Message, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
     end
   end
 end

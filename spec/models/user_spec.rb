@@ -28,4 +28,36 @@ RSpec.describe User, type: :model do
     user = User.new(last_name: "Lee", email: "bruce@example.com", password: "password123", college: college)
     expect(user).not_to be_valid
   end
+
+  it "is invalid when first or last name is too long" do
+    too_long_name = "N" * (User::NAME_MAX_LENGTH + 1)
+
+    user = User.new(
+      first_name: too_long_name,
+      last_name: too_long_name,
+      email: "longname@example.com",
+      password: "password123",
+      college: college
+    )
+
+    expect(user).not_to be_valid
+    expect(user.errors[:first_name]).to include("is too long (maximum is #{User::NAME_MAX_LENGTH} characters)")
+    expect(user.errors[:last_name]).to include("is too long (maximum is #{User::NAME_MAX_LENGTH} characters)")
+  end
+
+  it "is invalid when email is too long" do
+    local_part = "e" * 250
+    too_long_email = "#{local_part}@a.com"
+
+    user = User.new(
+      first_name: "Bruce",
+      last_name: "Lee",
+      email: too_long_email,
+      password: "password123",
+      college: college
+    )
+
+    expect(user).not_to be_valid
+    expect(user.errors[:email]).to include("is too long (maximum is #{User::EMAIL_MAX_LENGTH} characters)")
+  end
 end
