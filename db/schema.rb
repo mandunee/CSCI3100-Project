@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_130106) do
     t.float "latitude"
     t.float "longitude"
     t.integer "price"
+    t.datetime "reserved_at"
     t.string "state"
     t.string "title"
     t.datetime "updated_at", null: false
