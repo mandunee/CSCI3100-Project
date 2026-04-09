@@ -17,6 +17,11 @@ Feature: Item Management
     Then I should see "Item was successfully created"
     And I should see "Calculus Textbook"
 
+  Scenario: New item form enforces character limits
+    When I visit the new item page
+    Then "Title" should have a max length of "100"
+    And "Description" should have a max length of "1000"
+
   Scenario: Editing an existing item
     Given I have an item titled "Old Desk" with price "200.0"
     When I am on the item page for "Old Desk"

@@ -15,6 +15,23 @@ RSpec.describe Item, type: :model do
     expect(valid_item).to be_valid
   end
 
+  it "enforces maximum lengths for title and description" do
+    college = College.create!(name: "Validation College")
+    seller = User.create!(email: "validator@test.com", password: "password", first_name: "Valid", last_name: "User", college: college)
+
+    too_long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+    too_long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+    item_with_long_title = Item.new(title: too_long_title, description: "ok", price: 10, user: seller, college: college)
+    item_with_long_description = Item.new(title: "Valid title", description: too_long_description, price: 10, user: seller, college: college)
+
+    expect(item_with_long_title).not_to be_valid
+    expect(item_with_long_title.errors[:title]).to include("is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+
+    expect(item_with_long_description).not_to be_valid
+    expect(item_with_long_description.errors[:description]).to include("is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+  end
+
   describe '.search_by_keyword' do
     let!(:college) { College.create!(name: "Search Test College") }
     let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
