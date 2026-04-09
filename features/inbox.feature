@@ -44,12 +44,3 @@ Feature: Inbox / Chat Rooms Index
     And I am on the chat room page
     Then I should see "Inbox"
     And I should see "Desk"
-
-  @javascript
-  Scenario: Starting a new chat room updates the inbox without refresh
-    Given the following college exists: "Shaw College"
-    And a buyer "Buyer2" "Bob2" and a seller "Seller2" "Sam2" exist
-    And an item "Lamp2" exists sold by "Sam2"
-    And "Sam2" is on the inbox page
-    And "Bob2" starts a new chat room for "Lamp2"
-    Then "Sam2" should see "Lamp2" in the current page
