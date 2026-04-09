@@ -115,6 +115,38 @@ RSpec.describe "Items", type: :request do
       expect(created_item.images).to be_attached
       expect(created_item.images.first.filename.to_s).to eq('macbook.jpg')
     end
+
+    it "PATCH /items/:id rejects title longer than the configured maximum" do
+      item
+      long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+
+      patch item_path(item), params: { item: { title: long_title, description: item.description, price: item.price, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Title is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+      expect(item.reload.title).to eq("Test Item")
+    end
+
+    it "PATCH /items/:id rejects description longer than the configured maximum" do
+      item
+      long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+      patch item_path(item), params: { item: { title: item.title, description: long_description, price: item.price, state: item.state } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("Description is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+      expect(item.reload.description).to eq("Test")
+    end
+
+    it "PATCH /items/:id rejects invalid state" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: "Excellent" } }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include("State is not included in the list")
+      expect(item.reload.state).to eq("Good")
+    end
   end
 end
 
