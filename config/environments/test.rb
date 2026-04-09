@@ -46,4 +46,6 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.action_cable.disable_request_forgery_protection = true
+
+  config.active_storage.service = :test
 end

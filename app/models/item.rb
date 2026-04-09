@@ -11,6 +11,7 @@ class Item < ApplicationRecord
   belongs_to :user
   belongs_to :college
   has_many :chat_rooms, dependent: :destroy
+  has_many_attached :images
   after_commit :clear_search_dictionary_cache
 
   validates :title, presence: true

@@ -6,7 +6,7 @@ Rails.application.config.after_initialize do
       
       # Clear local Redis counters to prevent lingering tab-counts blocking reconnects
       redis_url = ActionCable.server.config.cable[:url] || ENV.fetch("REDIS_URL", "redis://localhost:6379/1")
-      redis = Redis.new(url: redis_url)
+      redis = Redis.new(url: redis_url, ssl_params: { verify_mode: OpenSSL::SSL::VERIFY_NONE })
       
       keys = redis.keys("user_*_online")
       redis.del(*keys) if keys.any?

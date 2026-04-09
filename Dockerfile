@@ -4,7 +4,10 @@ RUN apt-get update -qq && apt-get install -y \
     build-essential \
     libpq-dev \
     nodejs \
-    redis-tools
+    redis-tools \
+    chromium-driver \
+    chromium \
+    xvfb
 
 WORKDIR /app
 

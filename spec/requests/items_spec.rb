@@ -61,6 +61,20 @@ RSpec.describe "Items", type: :request do
       expect(response).to be_redirect
       expect(response.location).to include("items")
     end
+
+    it "POST /items creates an item with uploaded image successfully" do
+      image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
+      expect do
+        post items_path, params: { item: { title: "Used Macbook Pro", price: 8000, description: "Good condition", images: [image_file]}}
+      end.to change(Item, :count).by(1)
+
+      expect(response).to be_redirect
+      expect(Item.last.user).to eq(seller)
+
+      created_item = Item.last
+      expect(created_item.images).to be_attached
+      expect(created_item.images.first.filename.to_s).to eq('macbook.jpg')
+    end
   end
 end
 
