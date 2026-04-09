@@ -1,6 +1,8 @@
 class HomeController < ApplicationController
+  SEARCH_QUERY_MAX_LENGTH = 100
+
   def index
-    query = params[:query].to_s.strip
+    query = normalized_query(params[:query])
 
     if query.present?
       @items = Item.search_by_keyword(query).includes(:user)
@@ -8,5 +10,11 @@ class HomeController < ApplicationController
     else
       @items = Item.all.includes(:user)
     end
+  end
+
+  private
+
+  def normalized_query(raw_query)
+    raw_query.to_s.strip.first(SEARCH_QUERY_MAX_LENGTH)
   end
 end

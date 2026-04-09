@@ -1,13 +1,16 @@
 class ItemsController < ApplicationController
+  SEARCH_QUERY_MAX_LENGTH = 100
+
   # Users can only see items (i.e. can't interact) before logging in
   before_action :authenticate_user!, except: [:show]
   before_action :set_item, only: [:edit, :update, :destroy]
 
   def index
     @items = current_user.items.order(created_at: :desc)
+    query = normalized_query(params[:query])
 
-    if params[:query].present?
-      @items = @items.search_by_keyword(params[:query])
+    if query.present?
+      @items = @items.search_by_keyword(query)
     end
     
   end
@@ -57,5 +60,9 @@ class ItemsController < ApplicationController
 
   def item_params
     params.require(:item).permit(:title, :description, :price, :state, :latitude, :longitude, images: [])
+  end
+
+  def normalized_query(raw_query)
+    raw_query.to_s.strip.first(SEARCH_QUERY_MAX_LENGTH)
   end
 end
