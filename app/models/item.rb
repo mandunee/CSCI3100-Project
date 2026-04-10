@@ -23,9 +23,8 @@ class Item < ApplicationRecord
   validates :description, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :state, presence: true, inclusion: { in: VALID_STATES }
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: PRICE_MAX }
-  validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :acceptable_images
-
+  
   def self.suggest_keyword(query)
     normalized_query = query.to_s.downcase.strip
     return nil if normalized_query.blank?
