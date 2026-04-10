@@ -83,5 +83,3 @@ test:
 production:
   <<: *default
   database: csci3100_proj_production
-  username: csci3100_proj
-  password: <%= ENV["CSCI3100_PROJ_DATABASE_PASSWORD"] %>

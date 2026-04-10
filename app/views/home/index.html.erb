@@ -116,15 +116,26 @@
 
           <!-- Card Body -->
           <div class="p-2.5">
-            <% if item.state.present? %>
-              <span class="inline-block text-xs font-medium px-1.5 py-0.5 rounded-md mb-1
-                <%= item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
-                    item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
-                    item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
-                    'bg-gray-100 text-gray-600' %>">
-                <%= item.state %>
-              </span>
-            <% end %>
+            <div class="flex flex-wrap gap-1 mb-1">
+              <% if item.state.present? %>
+                <span class="inline-block text-xs font-medium px-1.5 py-0.5 rounded-md
+                  <%= item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
+                      item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
+                      item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-gray-100 text-gray-600' %>">
+                  <%= item.state %>
+                </span>
+              <% end %>
+              <% if item.status.present? %>
+                <span class="inline-block text-xs font-medium px-1.5 py-0.5 rounded-md
+                  <%= item.status == 'available' ? 'bg-emerald-100 text-emerald-700' :
+                      item.status == 'reserved'  ? 'bg-orange-100 text-orange-700' :
+                      item.status == 'sold'       ? 'bg-red-100 text-red-600' :
+                      'bg-gray-100 text-gray-600' %>">
+                  <%= item.status.capitalize %>
+                </span>
+              <% end %>
+            </div>
 
             <p class="text-sm font-medium text-gray-800 line-clamp-2 leading-snug mb-1.5">
               <%= link_to item.title, item_path(item), class: "hover:text-primary-700 transition-colors" %>

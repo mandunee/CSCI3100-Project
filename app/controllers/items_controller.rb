@@ -23,6 +23,7 @@ class ItemsController < ApplicationController
   def create
     @item = current_user.items.build(item_params)
     @item.college = current_user.college
+    @item.status = "available"
 
     if @item.save
       redirect_to @item, notice: "Item was successfully created."
@@ -35,8 +36,15 @@ class ItemsController < ApplicationController
   end
 
   def update
-    if @item.update(item_params)
-      redirect_to @item, notice: "Item was successfully updated."
+    attrs = item_params
+    if attrs[:status] == "reserved" && @item.status != "reserved"
+      attrs = attrs.merge(reserved_at: Time.current)
+    elsif attrs[:status].present? && attrs[:status] != "reserved"
+      attrs = attrs.merge(reserved_at: nil)
+    end
+
+    if @item.update(attrs)
+      redirect_back fallback_location: @item, notice: "Item was successfully updated."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -56,6 +64,6 @@ class ItemsController < ApplicationController
   end
 
   def item_params
-    params.require(:item).permit(:title, :description, :price, :state, :latitude, :longitude)
+    params.require(:item).permit(:title, :description, :price, :state, :status, :latitude, :longitude)
   end
 end
