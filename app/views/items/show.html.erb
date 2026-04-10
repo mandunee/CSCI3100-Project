@@ -31,11 +31,7 @@
         </span>
       <% end %>
       <% if @item.status.present? %>
-        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md
-          <%= @item.status == 'available' ? 'bg-emerald-100 text-emerald-700' :
-              @item.status == 'reserved'  ? 'bg-orange-100 text-orange-700' :
-              @item.status == 'sold'      ? 'bg-red-100 text-red-600' :
-              'bg-gray-100 text-gray-600' %>">
+        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">
           <%= @item.status.capitalize %>
         </span>
       <% end %>
