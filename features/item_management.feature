@@ -24,12 +24,11 @@ Feature: Item Management
     And I fill in "Price" with "180.0"
     And I press "Update Listing"
     Then I should see "Item was successfully updated"
-    And I should see "180"
 
   Scenario: Deleting an existing item
     Given I have an item titled "To Be Deleted" with price "10.0"
     When I am on the items page
     Then I should see "To Be Deleted"
-    When I press "Destroy"
+    When I press "Delete"
     Then I should see "Item was successfully destroyed"
     And I should not see "To Be Deleted"

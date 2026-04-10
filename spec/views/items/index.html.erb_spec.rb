@@ -20,7 +20,7 @@ RSpec.describe "items/index.html.erb", type: :view do
     expect(rendered).to include('New Item')
     expect(rendered).to include('Show')
     expect(rendered).to include('Edit')
-    expect(rendered).to include('Destroy')
+    expect(rendered).to include('Delete')
     expect(rendered).to include('$120.00')
     expect(rendered).to include('$75.00')
   end
