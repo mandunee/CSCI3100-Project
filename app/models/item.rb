@@ -22,6 +22,7 @@ class Item < ApplicationRecord
   validates :title, length: { maximum: TITLE_MAX_LENGTH }
   validates :description, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :state, presence: true, inclusion: { in: VALID_STATES }
+  validates :price, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: PRICE_MAX }
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :acceptable_images
 
