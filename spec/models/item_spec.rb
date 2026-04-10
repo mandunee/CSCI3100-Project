@@ -129,5 +129,21 @@ RSpec.describe Item, type: :model do
       expect(item).to be_valid
       expect(item.images).not_to be_attached
     end
+
+    it "rejects unsupported image content types" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'document.pdf')
+      item.images.attach(io: File.open(file_path), filename: 'document.pdf', content_type: 'application/pdf')
+
+      expect(item).not_to be_valid
+      expect(item.errors[:images]).to include("must be a JPEG, PNG, WEBP, or GIF")
+    end
+
+    it "rejects images larger than 5MB" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'too_large_image.jpg')
+      item.images.attach(io: File.open(file_path), filename: 'too_large_image.jpg', content_type: 'image/jpeg')
+
+      expect(item).not_to be_valid
+      expect(item.errors[:images].any? { |msg| msg.include?("too large") }).to be(true)
+    end
   end
 end

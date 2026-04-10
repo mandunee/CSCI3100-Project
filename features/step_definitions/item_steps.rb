@@ -73,3 +73,12 @@ Then('I should see an image attached to the item') do
   expect(created_item.images).to be_attached
   expect(page).to have_css('img', minimum: 1, visible: :all)
 end
+
+Then('I should remain on the Create New Item page') do
+  expect(page).to have_content('New Listing')
+  expect(page).to have_button('Create Listing')
+end
+
+Then('an item titled {string} should not exist') do |title|
+  expect(Item.exists?(title: title)).to be(false)
+end
