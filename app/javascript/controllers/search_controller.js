@@ -23,7 +23,9 @@ export default class extends Controller {
       .then(response => response.text())
       .then(html => {
         Turbo.renderStreamMessage(html)
-        this.resultsTarget.classList.remove("hidden")
+        setTimeout(() => {
+          this.resultsTarget.classList.remove("hidden")
+        }, 50)
       })
     }, 300)
   }
