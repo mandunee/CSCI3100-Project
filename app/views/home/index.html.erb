@@ -198,7 +198,7 @@
   function matchesCategory(titleLower, cat) {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('query') && urlParams.get('query').length > 0) {
-      return true; // 검색 결과가 있을 때는 모든 카드를 일단 보여줍니다.
+      return true;
     }
 
     if (cat === 'all') return true;
