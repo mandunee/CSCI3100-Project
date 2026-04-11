@@ -11,6 +11,7 @@ class ExpireReservationsJob < ApplicationJob
 
     expired_items.find_each do |item|
       attributes = { reserved_at: nil }
+      attributes[:status] = "available" if item.status == "reserved"
       if item.state.to_s.downcase == LEGACY_RESERVED_STATE
         attributes[:state] = DEFAULT_CONDITION_STATE
       end

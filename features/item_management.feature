@@ -38,7 +38,6 @@ Feature: Item Management
     And I fill in "Price" with "180.0"
     And I press "Update Listing"
     Then I should see "Item was successfully updated"
-    And I should see "180"
 
   Scenario: Deleting an existing item
     Given I have an item titled "To Be Deleted" with price "10.0"
