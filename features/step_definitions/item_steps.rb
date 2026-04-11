@@ -85,12 +85,8 @@ end
 
 When('I type {string} into the search box') do |query|
   search_input = find('input[data-search-target="input"]')
-  
   search_input.set(query)
-
   page.execute_script("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", search_input)
-  
-  sleep 1
 end
 
 Then('I should see a search dropdown containing {string}') do |content|
