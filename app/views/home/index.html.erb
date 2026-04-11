@@ -13,7 +13,6 @@
   </div>
 </div>
 
-
 <div class="max-w-6xl mx-auto px-4">
   <% if @suggestion.present? %>
     <div class="bg-yellow-50 border border-yellow-200 p-4 my-4 rounded-2xl shadow-sm flex items-center gap-3">
@@ -206,7 +205,7 @@
   function matchesCategory(titleLower, cat) {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.has('query') && urlParams.get('query').length > 0) {
-      return true; // 검색 결과가 있을 때는 모든 카드를 일단 보여줍니다.
+      return true;
     }
 
     if (cat === 'all') return true;
@@ -283,7 +282,6 @@
         likes.push(id);
         svg.setAttribute('fill', '#ef4444');
         svg.setAttribute('stroke', '#ef4444');
-        // small pop animation
         btn.style.transform = 'scale(1.3)';
         setTimeout(() => btn.style.transform = '', 150);
       } else {
@@ -292,7 +290,7 @@
         svg.setAttribute('stroke', 'currentColor');
       }
       saveLikes(likes);
-      if (likedOnly) applyFilters(); // re-filter if "liked only" is active
+      if (likedOnly) applyFilters();
     });
   });
 
@@ -367,7 +365,6 @@
 })();
 </script>
 
-
 <!-- ========== MAP SECTION ========== -->
 <style>
   .custom-map-control-button {
@@ -386,8 +383,14 @@
 </style>
 
 <div class="max-w-6xl mx-auto px-3 sm:px-4 py-4">
-  <div id="map-container" class="mb-6 overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
-    <div id="map" style="height: 350px; width: 100%;" class="bg-gray-100">
+  <div id="map-container" class="relative mb-6 overflow-hidden rounded-2xl border border-gray-100 shadow-sm">
+    <!-- Places Search Box Overlay -->
+    <div class="absolute top-4 left-4 z-10 w-64 sm:w-80">
+      <input id="pac-input" type="text" placeholder="🔍 Search campus landmark" 
+             class="w-full px-4 py-2.5 border border-gray-200 rounded-xl shadow-md focus:ring-2 focus:ring-primary-500 focus:border-primary-500 focus:outline-none bg-white text-sm">
+    </div>
+    
+    <div id="map" style="height: 400px; width: 100%;" class="bg-gray-100">
       <div class="flex items-center justify-center h-full text-gray-400">
         <p>Loading map...</p>
       </div>
@@ -405,22 +408,56 @@
 <%# ----- Load Google Maps API securely ----- %>
 <% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
 <script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&libraries=places&callback=initializeMap"></script>
+
 <script>
-  // Global callback for Google Maps with Locate Me & walking distance
+  // Global callback for Google Maps with Locate Me, walking distance, and Places Autocomplete
   window.initializeMap = function() {
     const mapEl = document.getElementById('map');
     const dataEl = document.getElementById('item-locations');
+    const inputEl = document.getElementById('pac-input');
     if (!mapEl) return;
 
-    const center = { lat: 22.4192, lng: 114.2068 }; // CUHK
+    const cuhkCenter = { lat: 22.4192, lng: 114.2068 };
     const map = new google.maps.Map(mapEl, {
       zoom: 14,
-      center: center,
+      center: cuhkCenter,
       mapTypeControl: false,
       streetViewControl: false,
       fullscreenControl: true,
       zoomControl: true
     });
+
+    // --- Places Autocomplete ---
+    if (inputEl) {
+      const options = {
+        fields: ["geometry", "name"],
+        locationBias: { radius: 1500, center: cuhkCenter },
+        strictBounds: false,
+        componentRestrictions: { country: "hk" }
+      };
+      const autocomplete = new google.maps.places.Autocomplete(inputEl, options);
+      autocomplete.bindTo("bounds", map);
+
+      autocomplete.addListener("place_changed", () => {
+        const place = autocomplete.getPlace();
+        if (!place.geometry || !place.geometry.location) {
+          alert("No details available for input: '" + place.name + "'");
+          return;
+        }
+        if (place.geometry.viewport) {
+          map.fitBounds(place.geometry.viewport);
+        } else {
+          map.setCenter(place.geometry.location);
+          map.setZoom(17);
+        }
+        new google.maps.Marker({
+          position: place.geometry.location,
+          map: map,
+          title: place.name,
+          icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+        });
+      });
+    }
 
     // --- "Locate Me" Button ---
     const locationButton = document.createElement("button");
@@ -445,7 +482,7 @@
       }
     });
 
-    // --- Markers and Distance Calculation ---
+    // --- Item Markers and Walking Distance ---
     if (dataEl && dataEl.dataset.items) {
       const items = JSON.parse(dataEl.dataset.items);
       const service = new google.maps.DistanceMatrixService();
@@ -483,7 +520,7 @@
     } else {
       // Fallback: show CUHK marker only
       new google.maps.Marker({
-        position: center,
+        position: cuhkCenter,
         map: map,
         title: "CUHK"
       });
