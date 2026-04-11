@@ -32,6 +32,7 @@ if Rails.env.development?
       item.college = sample_college
       item.user = dummy_user
       item.status = "available"
+      item.state = Item::VALID_STATES.include?(item_data[:state]) ? item_data[:state] : "Good"
     end
   end
 
