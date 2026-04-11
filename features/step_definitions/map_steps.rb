@@ -12,23 +12,28 @@ Then('the map should be centered near {string}') do |location_name|
 end
 
 Given('an item {string} exists with coordinates {float}, {float}') do |title, lat, lng|
-  # Added the missing closing ) and end here
-  user = User.find_by(email: "test@example.com") || User.create!(
-    email: "test@example.com",
+  # 1. Ensure a college exists for the user/item
+  college = College.find_by(name: "Shaw College") || College.create!(name: "Shaw College")
+  
+  # 2. Ensure a user exists to own the item
+  user = User.find_by(email: "tester@cuhk.edu.hk") || User.create!(
+    email: "tester@cuhk.edu.hk",
     password: "password",
-    first_name: "Test",
-    last_name: "User",
-    college: College.first 
+    first_name: "Map",
+    last_name: "Tester",
+    college: college
   )
 
+  # 3. Create the item with BOTH user and college
   @item = Item.create!(
     title: title,
     price: 100,
     latitude: lat,
     longitude: lng,
     status: 'available',
-    state: 'new',
-    user: user
+    state: 'Brand New', # Matches the validation we fixed in RSpec
+    user: user,
+    college: college    # This fixes the validation error
   )
 end
 
