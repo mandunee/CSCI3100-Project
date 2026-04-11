@@ -6,11 +6,12 @@ class ExpireReservationsJob < ApplicationJob
   DEFAULT_CONDITION_STATE = "Good".freeze
 
   def perform
-    expired_items = Item.where(status: "reserved")
+    expired_items = Item.where.not(reserved_at: nil)
                         .where("reserved_at < ?", RESERVATION_WINDOW.ago)
 
     expired_items.find_each do |item|
-      attributes = { status: "available", reserved_at: nil }
+      attributes = { reserved_at: nil }
+      attributes[:status] = "available" if item.status == "reserved"
       if item.state.to_s.downcase == LEGACY_RESERVED_STATE
         attributes[:state] = DEFAULT_CONDITION_STATE
       end

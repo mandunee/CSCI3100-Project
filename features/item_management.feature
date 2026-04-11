@@ -43,6 +43,6 @@ Feature: Item Management
     Given I have an item titled "To Be Deleted" with price "10.0"
     When I am on the items page
     Then I should see "To Be Deleted"
-    When I press "Delete"
+    When I press "Destroy"
     Then I should see "Item was successfully destroyed"
     And I should not see "To Be Deleted"
