@@ -6,24 +6,8 @@
     <h1 class="text-xl font-bold text-gray-900">New Listing</h1>
   </div>
 
-  <%= form_with(model: @item, local: true) do |form| %>
-
-    <label class="relative block bg-gray-100 rounded-2xl aspect-square flex flex-col items-center justify-center mb-6 border-2 border-dashed border-gray-300 hover:border-primary-400 transition cursor-pointer group overflow-hidden">
-      
-      <div class="z-10 flex flex-col items-center justify-center pointer-events-none">
-        <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm mb-3 group-hover:scale-105 transition-transform">
-          <svg class="w-7 h-7 text-gray-400 group-hover:text-primary-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-        </div>
-        <p class="text-sm font-semibold text-gray-500 group-hover:text-primary-600 transition-colors">Add Photos</p>
-        <p id="file-count-text" class="text-xs text-gray-400 mt-1">Tap to select images</p>
-      </div>
-
-      <%= form.file_field :images, multiple: true, accept: "image/*", 
-          class: "absolute inset-0 w-full h-full opacity-0 cursor-pointer", 
-          id: "image-upload-input" %>
-    </label>
-
-    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+    <%= form_with(model: @item, local: true) do |form| %>
       
       <% if @item.errors.any? %>
         <div class="mx-4 mt-4 bg-red-50 border border-red-200 rounded-xl p-3">
@@ -68,6 +52,24 @@
             class: "w-full text-gray-900 text-sm placeholder-gray-300 focus:outline-none resize-none" %>
       </div>
 
+      <div class="border-b border-gray-100 px-4 py-4">
+        <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-3">Photos</label>
+        
+        <div class="flex gap-3 overflow-x-auto snap-x pb-2 scrollbar-hide" id="image-preview-container">
+          <div id="new-images-preview" class="flex gap-3 shrink-0 empty:hidden mb-4"></div>
+        </div>
+
+        <div class="flex items-center justify-center w-full">
+          <label for="dropzone-file" class="flex flex-col items-center justify-center w-full h-24 border-2 border-gray-300 border-dashed rounded-2xl cursor-pointer bg-gray-50 hover:bg-gray-100 hover:border-primary-400 transition">
+            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+              <svg class="w-6 h-6 mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+              <p class="text-xs text-gray-500 font-medium">Click to upload photos</p>
+            </div>
+            <%= form.file_field :images, multiple: true, id: "dropzone-file", class: "hidden", accept: "image/*" %>
+          </label>
+        </div>
+      </div>
+
       <div class="px-4 py-3.5">
         <%= form.label :price, class: "block text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1" do %>
           Price <span class="text-red-500">*</span>
@@ -79,26 +81,99 @@
         </div>
       </div>
 
-      <div class="px-4 pb-4">
+      <div class="px-4 pb-4 mt-2">
         <%= form.submit "Create Listing",
             class: "w-full bg-primary-600 hover:bg-primary-700 text-white font-bold py-4 rounded-2xl text-base transition cursor-pointer shadow-sm" %>
       </div>
-    </div>
-  <% end %> </div>
+    <% end %>
+  </div>
+</div>
 
 <script>
-  document.getElementById('image-upload-input').addEventListener('change', function(e) {
-    const count = e.target.files.length;
-    const textElement = document.getElementById('file-count-text');
-    
-    if (count > 0) {
-      textElement.textContent = count + " photo(s) selected";
-      textElement.classList.replace('text-gray-400', 'text-primary-600');
-      textElement.classList.add('font-bold');
-    } else {
-      textElement.textContent = "Tap to select images";
-      textElement.classList.replace('text-primary-600', 'text-gray-400');
-      textElement.classList.remove('font-bold');
+  document.addEventListener("turbo:load", function() {
+    const fileInput = document.getElementById('dropzone-file');
+    const previewContainer = document.getElementById('new-images-preview');
+
+    if (!fileInput || !previewContainer || fileInput.dataset.initialized) return;
+    fileInput.dataset.initialized = 'true';
+
+    const dataTransfer = new DataTransfer(); 
+    const maxSize = 5 * 1024 * 1024;
+
+    function updateImagePreviews() {
+      previewContainer.innerHTML = ''; 
+      
+      Array.from(dataTransfer.files).forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const imgHtml = `
+            <div class="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-gray-200 shadow-sm group">
+              <img src="${e.target.result}" class="w-full h-full object-cover">
+              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <span class="bg-primary-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">NEW</span>
+              </div>
+              <button type="button" data-remove-index="${index}"
+                      class="absolute top-1 right-1 w-6 h-6 bg-white/90 hover:bg-red-50 text-gray-500 hover:text-red-500 rounded-full flex items-center justify-center shadow-sm backdrop-blur-sm transition cursor-pointer opacity-0 group-hover:opacity-100 z-10">
+                <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          `;
+          previewContainer.insertAdjacentHTML('beforeend', imgHtml);
+        }
+        reader.readAsDataURL(file);
+      });
+      
+      fileInput.files = dataTransfer.files;
     }
+
+    previewContainer.addEventListener('click', function(e) {
+      const removeBtn = e.target.closest('button[data-remove-index]');
+      if (removeBtn) {
+        e.preventDefault();
+        const indexToRemove = parseInt(removeBtn.getAttribute('data-remove-index'), 10);
+        dataTransfer.items.remove(indexToRemove); 
+        updateImagePreviews(); 
+      }
+    });
+
+    fileInput.addEventListener('change', function(event) {
+      const newFiles = event.target.files;
+      
+      for (let i = 0; i < newFiles.length; i++) {
+        const file = newFiles[i];
+        
+        if (file.size > maxSize) {
+          alert(`The photo "${file.name}" is too large. Maximum size is 5MB.`); continue; 
+        }
+        if (!file.type.startsWith('image/')) {
+          alert(`"${file.name}" is not a valid image file.`); continue; 
+        }
+
+        let isDuplicate = false;
+        for (let j = 0; j < dataTransfer.items.length; j++) {
+          const existingFile = dataTransfer.items[j].getAsFile();
+          if (existingFile.name === file.name && existingFile.size === file.size) {
+            isDuplicate = true; break;
+          }
+        }
+
+        if (!isDuplicate) {
+          dataTransfer.items.add(file);
+        }
+      }
+      
+      updateImagePreviews(); 
+    });
   });
+
+  function markImageForDeletion(button, imageId) {
+    const wrapper = button.closest('.existing-image-wrapper');
+    if (!wrapper) return;
+    const hiddenInput = document.createElement('input');
+    hiddenInput.type = 'hidden';
+    hiddenInput.name = 'item[image_ids_to_purge][]';
+    hiddenInput.value = imageId;
+    wrapper.appendChild(hiddenInput);
+    wrapper.style.display = 'none';
+  }
 </script>
