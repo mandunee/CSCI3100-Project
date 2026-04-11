@@ -8,12 +8,14 @@ Feature: Item Search using pg_search
     And a user "Alice" exists
     And I am logged in as "Alice"
     And the following items exist:
-      | title             | description        | price |
-      | Calculus Textbook | Mathematics base   | 150.0 |
-      | Physics Textbook  | Advanced physics   | 200.0 |
-      | Samsung Galaxy    | Android phone      | 500.0 |
-      | Apple Pencil      | iPad accessory     | 80.0  |
-      | laptop            | New laptop         | 100.0 |
+      | title              | description      | price  | state    |
+      | Calculus Textbook  | Mathematics base | 150.0  | Good     |
+      | Physics Textbook   | Advanced physics | 200.0  | Good     |
+      | Samsung Galaxy S21 | Android phone    | 500.0  | Fair     |
+      | Apple Pencil       | iPad accessory   | 80.0   | Like New |
+      | laptop             | New laptop       | 100.0  | Good     |
+      | Apple MacBook Pro  | Laptop           | 8000.0 | Like New |
+      | Apple iPad Air     | Tablet           | 4000.0 | Good     |
 
   Scenario: Searching by exact title match
     When I am on the home page
@@ -41,3 +43,24 @@ Feature: Item Search using pg_search
     And I press "Search"
     Then I should see "Showing results for: laptop."
     And I should see "laptop" 
+
+  @javascript
+  Scenario: Seeing suggestions when typing 2 or more characters
+    When I am on the items page
+    And I type "Apple" into the search box
+    Then I should see a search dropdown containing "Apple MacBook Pro"
+    And I should see "Apple iPad Air" in the search dropdown
+    And I should see "Apple Pencil" in the search dropdown
+    And I should not see "Samsung Galaxy" in the search dropdown
+
+  @javascript
+  Scenario: Dropdown is hidden when typing less than 2 characters
+    When I am on the items page
+    And I type "A" into the search box
+    Then the search dropdown should be hidden
+
+  @javascript
+  Scenario: Seeing no results message in dropdown
+    When I am on the items page
+    And I type "Sony PlayStation" into the search box
+    Then I should see "No results found" in the search dropdown

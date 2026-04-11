@@ -147,3 +147,44 @@ RSpec.describe Item, type: :model do
     end
   end
 end
+
+RSpec.describe "Items Search Request", type: :request do
+  let!(:college) { College.create!(name: "Request Test College") }
+  let!(:user) { User.create!(email: "request@example.com", password: "password", first_name: "Test", last_name: "User", college: college) }
+  
+  let!(:item1) { Item.create!(title: "Apple MacBook Pro", price: 1000, state: "Like New", description: "Laptop", user: user, college: college) }
+  let!(:item2) { Item.create!(title: "Apple iPad Air", price: 500, state: "Good", description: "Tablet", user: user, college: college) }
+  let!(:item3) { Item.create!(title: "Samsung Galaxy", price: 300, state: "Fair", description: "Phone", user: user, college: college) }
+
+  before do
+    sign_in user
+  end
+
+  describe "GET /items" do
+    it "returns all user items when no query is present" do
+      get items_path
+      expect(response).to be_successful
+      expect(response.body).to include("Apple MacBook Pro")
+      expect(response.body).to include("Samsung Galaxy")
+    end
+
+    it "filters items based on query (HTML request)" do
+      get items_path(query: "Apple")
+      expect(response).to be_successful
+      expect(response.body).to include("Apple MacBook Pro")
+      expect(response.body).to include("Apple iPad Air")
+      expect(response.body).not_to include("Samsung Galaxy")
+    end
+
+    it "returns a Turbo Stream response for autocomplete suggestions" do
+      get items_path(query: "MacBook"), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      
+      expect(response).to be_successful
+      expect(response.media_type).to eq "text/vnd.turbo-stream.html"
+      
+      expect(response.body).to include('<turbo-stream action="update" target="search-results">')
+      expect(response.body).to include("Apple MacBook Pro")
+      expect(response.body).not_to include("Samsung Galaxy")
+    end
+  end
+end
