@@ -404,8 +404,7 @@
 
 <%# ----- Load Google Maps API securely ----- %>
 <% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initializeMap"></script>
-
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&libraries=places&callback=initializeMap"></script>
 <script>
   // Global callback for Google Maps with Locate Me & walking distance
   window.initializeMap = function() {
