@@ -45,38 +45,55 @@
   </head>
 
   <body class="h-full flex flex-col bg-gray-50">
+    <% if user_signed_in? %>
+      <% unread_total = current_user.total_unread_count %>
+      <%= turbo_stream_from "user_#{current_user.id}_inbox_counts" %>
+      <div
+        data-controller="unread-sync"
+        data-unread-sync-url-value="<%= unread_snapshot_chat_rooms_path(format: :json) %>"
+        data-unread-sync-user-id-value="<%= current_user.id %>"
+        data-unread-sync-interval-value="2500"
+        class="hidden"
+        aria-hidden="true"
+      ></div>
+    <% end %>
+
+    <% hide_chat_ui_overlays = controller_name == "chat_rooms" && action_name == "show" %>
 
     <!-- Top Navbar -->
     <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
-      <nav class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+      <nav class="max-w-6xl mx-auto px-4 py-2 sm:py-0 sm:h-14 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
 
         <!-- Brand -->
         <%= link_to root_path, class: "flex items-center gap-2 shrink-0" do %>
           <div class="w-7 h-7 bg-primary-600 rounded-lg flex items-center justify-center">
             <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M3 1a1 1 0 000 2h1.22l.305 1.222a.997.997 0 00.01.042l1.358 5.43-.893.892C3.74 11.846 4.632 14 6.414 14H15a1 1 0 000-2H6.414l1-1H14a1 1 0 00.894-.553l3-6A1 1 0 0017 3H6.28l-.31-1.243A1 1 0 005 1H3z"/><path d="M16 16.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0zM6.5 18a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"/></svg>
           </div>
-          <span class="font-bold text-gray-900 text-base hidden sm:block">CUHK Market</span>
+          <span class="font-bold text-gray-900 text-sm sm:text-base">CUHK Marketplace</span>
         <% end %>
 
-        <!-- Marketplace link (kept for nav tests) -->
-        <%= link_to "Marketplace", root_path, class: "text-sm font-medium text-gray-600 hover:text-primary-600 hidden sm:block shrink-0" %>
-
         <!-- Search bar (cosmetic, placeholder for future search feature) -->
-        <div class="flex-1 max-w-xs hidden sm:block">
+        <div class="order-last basis-full sm:order-none sm:basis-auto flex-1 min-w-0 sm:max-w-3xl">
           <%= form_with url: root_path, method: :get, local: true, class: "relative" do |f| %>
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
             <%= f.text_field :query, 
                   value: params[:query], 
+              maxlength: HomeController::SEARCH_QUERY_MAX_LENGTH,
                   placeholder: "Search listings...", 
                   class: "w-full bg-gray-100 rounded-full pl-9 pr-4 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:bg-white transition" %>
           <% end %>
         </div>
 
         <!-- Right Nav -->
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 ml-auto">
           <% if user_signed_in? %>
             <%= link_to chat_rooms_path, class: "relative p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              <span
+                id="user_<%= current_user.id %>_unread_indicator"
+                class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full <%= unread_total.positive? ? "" : "hidden" %>"
+                aria-hidden="true"
+              ></span>
             <% end %>
             <%= link_to items_path, class: "p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
@@ -109,20 +126,19 @@
     <% end %>
 
     <!-- Main Content (with bottom padding for mobile nav) -->
-    <main class="flex-1 pb-20 sm:pb-0">
+    <main class="flex-1 <%= hide_chat_ui_overlays ? "pb-0" : "pb-20 sm:pb-0" %>">
       <%= yield %>
     </main>
 
     <!-- Floating "+" Button (desktop only, signed in) -->
-    <% hide_floating_sell_button = controller_name == "chat_rooms" && action_name == "show" %>
-    <% if user_signed_in? && !hide_floating_sell_button %>
+    <% if user_signed_in? && !hide_chat_ui_overlays %>
       <%= link_to new_item_path, class: "hidden sm:flex fixed bottom-8 right-8 w-14 h-14 bg-primary-600 hover:bg-primary-700 text-white rounded-full shadow-lg hover:shadow-xl items-center justify-center transition-all z-40 group" do %>
         <svg class="w-7 h-7 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
       <% end %>
     <% end %>
 
     <!-- Mobile Bottom Navigation -->
-    <% if user_signed_in? %>
+    <% if user_signed_in? && !hide_chat_ui_overlays %>
       <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50 flex items-center">
         <%= link_to root_path, class: "flex-1 flex flex-col items-center py-2.5 text-gray-500 hover:text-primary-600 transition gap-0.5" do %>
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -137,7 +153,14 @@
         <% end %>
 
         <%= link_to chat_rooms_path, class: "flex-1 flex flex-col items-center py-2.5 text-gray-500 hover:text-primary-600 transition gap-0.5" do %>
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+          <div class="relative">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+            <span
+              id="user_<%= current_user.id %>_mobile_unread_indicator"
+              class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-red-500 rounded-full <%= unread_total.positive? ? "" : "hidden" %>"
+              aria-hidden="true"
+            ></span>
+          </div>
           <span class="text-xs font-medium">Chats</span>
         <% end %>
 

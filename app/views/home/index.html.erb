@@ -16,7 +16,7 @@
 <div class="max-w-6xl mx-auto px-4">
   <% if @suggestion.present? %>
     <div class="bg-yellow-50 border border-yellow-200 p-4 my-4 rounded-2xl shadow-sm flex items-center gap-3">
-      <p class="text-sm text-yellow-800">
+      <p class="text-sm text-yellow-800 break-words">
         Showing results for: 
         <%= link_to @suggestion, root_path(query: @suggestion), 
             class: "font-bold text-primary-600 hover:underline decoration-2" %>.
@@ -24,7 +24,7 @@
     </div>
   <% elsif @items.empty? && params[:query].present? %>
     <div class="text-center py-16">
-      <p class="text-gray-500 font-medium text-lg">No exact matches for "<%= params[:query] %>"</p>
+      <p class="text-gray-500 font-medium text-lg break-words">No exact matches for "<%= params[:query] %>"</p>
       <p class="text-gray-400 text-sm">Try checking your spelling or use more general keywords.</p>
     </div>
   <% end %>
@@ -142,7 +142,7 @@
             <div class="flex items-center gap-1.5 mt-1.5 min-w-0">
               <span class="text-xs text-gray-400 truncate flex-1 min-w-0"><%= item.user.first_name %></span>
               <% if item.user.college.present? %>
-                <span class="inline-flex items-center gap-0.5 text-xs bg-primary-50 text-primary-700 px-1.5 py-0.5 rounded-full font-medium">
+                <span class="inline-flex items-center gap-0.5 text-xs bg-primary-50 text-primary-700 px-1.5 py-0.5 rounded-full font-medium shrink-0">
                   <svg class="w-2.5 h-2.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                   <%= item.user.college.name %>
                 </span>

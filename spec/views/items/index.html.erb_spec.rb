@@ -6,8 +6,8 @@ RSpec.describe "items/index.html.erb", type: :view do
 
   before do
     assign(:items, [
-      Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, user: seller, college: college),
-      Item.create!(title: 'Chair', description: 'Wooden chair', price: 75.5, user: seller, college: college)
+      Item.create!(title: 'Desk Lamp', description: 'Bright lamp', price: 120, state: 'Good', user: seller, college: college),
+      Item.create!(title: 'Chair', description: 'Wooden chair', price: 75.5, state: 'Fair', user: seller, college: college)
     ])
   end
 

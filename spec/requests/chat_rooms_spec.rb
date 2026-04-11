@@ -4,7 +4,7 @@ RSpec.describe "ChatRooms", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
   let(:buyer) { User.create!(email: "buyer@example.com", password: "password", first_name: "Jane", last_name: "Smith", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, state: "Good", user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do
@@ -64,6 +64,20 @@ RSpec.describe "ChatRooms", type: :request do
       expect(chat_room.reload.unread_count_buyer).to eq(2)
       expect(chat_room.unread_count_seller).to eq(4)
     end
+
+    it "renders inbox sidebar shortcuts on the chat page" do
+      seller_two = User.create!(email: "seller_two@example.com", password: "password", first_name: "Alex", last_name: "Two", college: college)
+      item_two = Item.create!(title: "Keyboard", description: "Mechanical", price: 240, state: "Like New", user: seller_two, college: college)
+      other_room = ChatRoom.create!(item: item_two, buyer: buyer, seller: seller_two)
+
+      get chat_room_path(chat_room)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include("Inbox")
+      expect(response.body).to include("id=\"user_#{buyer.id}_inbox_panel\"")
+      expect(response.body).to include(chat_room_path(other_room))
+      expect(response.body).to include("Keyboard")
+    end
   end
 
   describe "GET /chat_rooms" do
@@ -85,7 +99,8 @@ RSpec.describe "ChatRooms", type: :request do
 
       get chat_rooms_path
 
-      expect(response.body).to include("Unread Total:")
+      expect(response.body).to include("Inbox")
+      expect(response.body).to include("Unread")
       expect(response.body).to include("2 unread")
     end
 
@@ -112,6 +127,8 @@ RSpec.describe "ChatRooms", type: :request do
 
       expect(payload["user_id"]).to eq(buyer.id)
       expect(payload["unread_total"]).to eq(2)
+      expect(payload["inbox_room_ids"]).to eq(chat_room.id.to_s)
+      expect(payload["inbox_panel_html"]).to include("Inbox")
       expect(payload.dig("chat_rooms", chat_room.id.to_s)).to eq(2)
       expect(payload.dig("chat_rooms", other_room.id.to_s)).to be_nil
     end
@@ -127,9 +144,20 @@ RSpec.describe "ChatRooms", type: :request do
 
   describe "POST /chat_rooms" do
     it "creates a new chat room and redirects to it" do
+      allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
+
       expect {
         post chat_rooms_path, params: { item_id: item.id }
       }.to change(ChatRoom, :count).by(1)
+
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{buyer.id}_inbox_counts",
+        hash_including(target: "user_#{buyer.id}_inbox_panel", partial: "chat_rooms/inbox_panel")
+      )
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{seller.id}_inbox_counts",
+        hash_including(target: "user_#{seller.id}_inbox_panel", partial: "chat_rooms/inbox_panel")
+      )
 
       expect(response).to redirect_to(chat_room_path(ChatRoom.last))
     end
@@ -179,10 +207,20 @@ RSpec.describe "ChatRooms", type: :request do
   describe "DELETE /chat_rooms/:id" do
     it "deletes the chat room and redirects to index if user is a participant" do
       room_to_delete = ChatRoom.create!(item: item, buyer: buyer, seller: seller)
+      allow(Turbo::StreamsChannel).to receive(:broadcast_replace_to)
       
       expect {
         delete chat_room_path(room_to_delete)
       }.to change(ChatRoom, :count).by(-1)
+
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{buyer.id}_inbox_counts",
+        hash_including(target: "user_#{buyer.id}_inbox_panel", partial: "chat_rooms/inbox_panel")
+      )
+      expect(Turbo::StreamsChannel).to have_received(:broadcast_replace_to).with(
+        "user_#{seller.id}_inbox_counts",
+        hash_including(target: "user_#{seller.id}_inbox_panel", partial: "chat_rooms/inbox_panel")
+      )
 
       expect(response).to redirect_to(chat_rooms_path)
       expect(flash[:notice]).to eq("Chat room got successfully deleted.")

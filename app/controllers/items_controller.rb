@@ -68,7 +68,6 @@ class ItemsController < ApplicationController
   def delete_image
     @image = ActiveStorage::Attachment.find(params[:image_id])
     @image.purge
-
     redirect_to edit_item_path(@item), notice: "Photo was successfully deleted."
   end
 

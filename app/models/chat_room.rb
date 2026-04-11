@@ -39,10 +39,10 @@ class ChatRoom < ApplicationRecord
 
   def mark_read_for!(user)
     if user.id == buyer_id
-      update!(unread_count_buyer: 0)
+      update_columns(unread_count_buyer: 0)
       broadcast_unread_counts_for!(user)
     elsif user.id == seller_id
-      update!(unread_count_seller: 0)
+      update_columns(unread_count_seller: 0)
       broadcast_unread_counts_for!(user)
     end
   end
@@ -53,6 +53,19 @@ class ChatRoom < ApplicationRecord
 
   def unread_badge_target_for(user)
     "chat_room_#{id}_unread_for_#{user.id}"
+  end
+
+  def inbox_panel_target_for(user)
+    "user_#{user.id}_inbox_panel"
+  end
+
+  def broadcast_inbox_panel_for!(user)
+    Turbo::StreamsChannel.broadcast_replace_to(
+      unread_stream_name_for(user),
+      target: inbox_panel_target_for(user),
+      partial: "chat_rooms/inbox_panel",
+      locals: { user: user, chat_rooms: user.inbox_chat_rooms }
+    )
   end
 
   private

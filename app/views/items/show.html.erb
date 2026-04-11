@@ -7,13 +7,39 @@
     </a>
   </div>
 
-  <!-- Square Image -->
-  <div class="bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl aspect-square w-full flex items-center justify-center mb-4 relative">
-    <svg class="w-24 h-24 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
-    </svg>
+  <!-- Image -->
+  <div class="relative mb-4 group">
+    <% if @item.images.attached? %>
+      <div id="image-carousel" class="flex overflow-x-auto snap-x snap-mandatory rounded-2xl scrollbar-hide bg-gray-100 scroll-smooth">
+        <% @item.images.each do |image| %>
+          <div class="w-full shrink-0 snap-center flex justify-center items-center">
+            <%= image_tag image, class: "w-full h-auto max-h-[60vh] object-contain" %>
+          </div>
+        <% end %>
+      </div>
+
+      <% if @item.images.count > 1 %>
+        <button onclick="document.getElementById('image-carousel').scrollBy({left: -document.getElementById('image-carousel').clientWidth, behavior: 'smooth'})"
+                class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer" aria-label="Previous image">
+          <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <button onclick="document.getElementById('image-carousel').scrollBy({left: document.getElementById('image-carousel').clientWidth, behavior: 'smooth'})"
+                class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/80 hover:bg-white rounded-full flex items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-all z-10 cursor-pointer" aria-label="Next image">
+          <svg class="w-6 h-6 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      <% end %>
+
+    <% else %>
+      <div class="bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl aspect-square w-full flex items-center justify-center">
+        <svg class="w-24 h-24 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+      </div>
+    <% end %>
+    
     <!-- Wishlist -->
-    <button class="absolute top-3 right-3 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:scale-105 transition wishlist-btn" aria-label="Wishlist">
+    <button class="absolute top-3 right-3 w-10 h-10 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-md hover:scale-105 transition wishlist-btn z-10" aria-label="Wishlist">
       <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
     </button>
   </div>

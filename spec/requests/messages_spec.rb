@@ -4,7 +4,7 @@ RSpec.describe "Messages", type: :request do
   let(:college) { College.create!(name: "Test College") }
   let(:seller) { User.create!(email: "seller@example.com", password: "password", first_name: "John", last_name: "Doe", college: college) }
   let(:buyer) { User.create!(email: "buyer@example.com", password: "password", first_name: "Jane", last_name: "Smith", college: college) }
-  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, user: seller, college: college) }
+  let(:item) { Item.create!(title: "Test Item", description: "Test Description", price: 100, state: "Good", user: seller, college: college) }
   let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do
@@ -137,6 +137,16 @@ RSpec.describe "Messages", type: :request do
 
         expect(response).to have_http_status(:unprocessable_content)
       end
+
+        it "does not create messages longer than the maximum length" do
+          too_long_content = "M" * (Message::CONTENT_MAX_LENGTH + 1)
+
+          expect {
+            post chat_room_messages_path(chat_room), params: { message: { content: too_long_content } }
+          }.not_to change(Message, :count)
+
+          expect(response).to have_http_status(:unprocessable_content)
+        end
     end
   end
 end

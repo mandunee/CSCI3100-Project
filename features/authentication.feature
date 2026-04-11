@@ -15,3 +15,11 @@ Feature: User Authentication
     And I select "Shaw College" from "College"
     And I press "Sign up"
     Then I should see "Welcome! You have signed up successfully."
+
+  Scenario: Sign Up form enforces max length for first name and email
+    Given the following college exists: "Shaw College"
+    And I am on the home page
+    When I follow "Sign Up"
+    Then "First name" should have a max length of "50"
+    And "Last name" should have a max length of "50"
+    And "Email" should have a max length of "255"

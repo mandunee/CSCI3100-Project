@@ -1,3 +1,5 @@
+require "timeout"
+
 Given('a buyer {string} {string} and a seller {string} {string} exist') do |first_name1, last_name1, first_name2, last_name2|
   college = College.find_or_create_by!(name: "Shaw College")
   @buyer = User.create!(first_name: last_name1, last_name: first_name1, email: "#{last_name1.downcase}@example.com", password: "password", college: college)
@@ -5,7 +7,7 @@ Given('a buyer {string} {string} and a seller {string} {string} exist') do |firs
 end
 
 Given('an item {string} exists sold by {string}') do |item_title, seller_name|
-  @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, user: @seller, college: @seller.college)
+  @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, state: "Good", user: @seller, college: @seller.college)
 end
 
 Given('a chat room exists between {string} and {string} for {string}') do |buyer_name, seller_name, item_title|
@@ -18,6 +20,14 @@ end
 
 Given('I am on the chat room page') do
   visit chat_room_path(@chat_room)
+end
+
+Given('{string} is on the inbox page') do |first_name|
+  Capybara.using_session(first_name) do
+    log_in_as(first_name)
+    visit chat_rooms_path
+    expect(page).to have_content("Inbox")
+  end
 end
 
 Then('I should see {string} in the chat window') do |message_content|
@@ -80,7 +90,12 @@ end
 When('{string} comes online') do |first_name|
   Capybara.using_session(first_name) do
     open_chat_room_as(first_name)
-    sleep 2.0 # give ActionCable time to connect
+    user = User.find_by!(first_name: first_name)
+    Timeout.timeout(10) do
+      until user.reload.online?
+        sleep 0.1
+      end
+    end
   end
 end
 
@@ -89,7 +104,12 @@ When('{string} goes offline') do |first_name|
     # Devise logout via script or navigating to a sign out page
     page.execute_script("document.querySelector('form.button_to').submit()")
     expect(page).to have_content("Signed out successfully")
-    sleep 2.0 # give ActionCable time to disconnect
+    user = User.find_by!(first_name: first_name)
+    Timeout.timeout(10) do
+      while user.reload.online?
+        sleep 0.1
+      end
+    end
   end
 end
 
@@ -139,6 +159,14 @@ end
 When('{string} sends {string} in the chat room') do |first_name, message|
   user = User.find_by!(first_name: first_name)
   Message.create!(chat_room: @chat_room, user: user, content: message)
+end
+
+When('{string} starts a new chat room for {string}') do |first_name, item_title|
+  Capybara.using_session(first_name) do
+    log_in_as(first_name)
+    visit item_path(Item.find_by!(title: item_title))
+    click_button "Message Seller"
+  end
 end
 
 Then('{string} should see {string} exactly {int} time in the chat window') do |first_name, message, count|

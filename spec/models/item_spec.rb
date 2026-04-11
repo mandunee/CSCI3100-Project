@@ -11,17 +11,64 @@ RSpec.describe Item, type: :model do
     invalid_price = Item.new(title: "Pen", price: -5, user: seller, college: college)
     expect(invalid_price).not_to be_valid
 
-    valid_item = Item.new(title: "Pen", price: 2, user: seller, college: college)
+    valid_item = Item.new(title: "Pen", price: 2, state: "Good", user: seller, college: college)
     expect(valid_item).to be_valid
+  end
+
+  it "enforces maximum lengths for title and description" do
+    college = College.create!(name: "Validation College")
+    seller = User.create!(email: "validator@test.com", password: "password", first_name: "Valid", last_name: "User", college: college)
+
+    too_long_title = "T" * (Item::TITLE_MAX_LENGTH + 1)
+    too_long_description = "D" * (Item::DESCRIPTION_MAX_LENGTH + 1)
+
+    item_with_long_title = Item.new(title: too_long_title, description: "ok", price: 10, user: seller, college: college)
+    item_with_long_description = Item.new(title: "Valid title", description: too_long_description, price: 10, user: seller, college: college)
+
+    expect(item_with_long_title).not_to be_valid
+    expect(item_with_long_title.errors[:title]).to include("is too long (maximum is #{Item::TITLE_MAX_LENGTH} characters)")
+
+    expect(item_with_long_description).not_to be_valid
+    expect(item_with_long_description.errors[:description]).to include("is too long (maximum is #{Item::DESCRIPTION_MAX_LENGTH} characters)")
+  end
+
+  it "requires state to be present and one of the allowed conditions" do
+    college = College.create!(name: "State Validation College")
+    seller = User.create!(email: "state-validator@test.com", password: "password", first_name: "State", last_name: "User", college: college)
+
+    missing_state_item = Item.new(title: "Desk", description: "wooden desk", price: 100, state: nil, user: seller, college: college)
+    invalid_state_item = Item.new(title: "Chair", description: "office chair", price: 80, state: "Excellent", user: seller, college: college)
+    valid_state_item = Item.new(title: "Lamp", description: "LED", price: 20, state: "Good", user: seller, college: college)
+
+    expect(missing_state_item).not_to be_valid
+    expect(missing_state_item.errors[:state]).to include("can't be blank")
+
+    expect(invalid_state_item).not_to be_valid
+    expect(invalid_state_item.errors[:state]).to include("is not included in the list")
+
+    expect(valid_state_item).to be_valid
+  end
+
+  it "enforces a maximum price" do
+    college = College.create!(name: "Price Validation College")
+    seller = User.create!(email: "price-validator@test.com", password: "password", first_name: "Price", last_name: "User", college: college)
+
+    too_high_price_item = Item.new(title: "Desk", description: "wooden desk", price: Item::PRICE_MAX + 1, state: "Good", user: seller, college: college)
+    valid_price_item = Item.new(title: "Chair", description: "office chair", price: Item::PRICE_MAX, state: "Good", user: seller, college: college)
+
+    expect(too_high_price_item).not_to be_valid
+    expect(too_high_price_item.errors[:price]).to include("must be less than or equal to #{Item::PRICE_MAX}")
+
+    expect(valid_price_item).to be_valid
   end
 
   describe '.search_by_keyword' do
     let!(:college) { College.create!(name: "Search Test College") }
     let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
     
-    let!(:item1) { Item.create!(title: "Apple Macbook Pro", description: "M1 chip 2020", price: 1000, user: user, college: college) }
-    let!(:item2) { Item.create!(title: "Apple iPad Air", description: "Blue 64GB", price: 500, user: user, college: college) }
-    let!(:item3) { Item.create!(title: "Samsung Galaxy S21", description: "Android phone", price: 600, user: user, college: college) }
+    let!(:item1) { Item.create!(title: "Apple Macbook Pro", description: "M1 chip 2020", price: 1000, state: "Like New", user: user, college: college) }
+    let!(:item2) { Item.create!(title: "Apple iPad Air", description: "Blue 64GB", price: 500, state: "Good", user: user, college: college) }
+    let!(:item3) { Item.create!(title: "Samsung Galaxy S21", description: "Android phone", price: 600, state: "Fair", user: user, college: college) }
 
     it "returns items matching the title prefix" do
       results = Item.search_by_keyword("App")
@@ -51,7 +98,7 @@ RSpec.describe Item, type: :model do
     let!(:user) { User.create!(email: "suggest@test.com", password: "password", first_name: "Suggest", last_name: "User", college: college) }
 
     before do
-      Item.create!(title: "Laptop Stand", description: "Useful", price: 120, user: user, college: college)
+      Item.create!(title: "Laptop Stand", description: "Useful", price: 120, state: "Good", user: user, college: college)
     end
 
     it "returns a correction for a close typo" do
@@ -60,6 +107,43 @@ RSpec.describe Item, type: :model do
 
     it "returns nil for exact matches" do
       expect(Item.suggest_keyword("laptop")).to be_nil
+    end
+  end
+
+  describe 'Active Storage image attachments' do
+    let!(:college) { College.create(name: "Image Test College") }
+    let!(:user) { User.create!(email: "imager@test.com", password: "password", first_name: "Image", last_name: "User", college: college) }
+
+    let(:item) { Item.new(title: "Used MacBook Pro", description: "Good condition", price: 8000, state: "Like New", user: user, college: college) }
+
+    it "can have multiple images attached" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'macbook.jpg')
+      item.images.attach(io: File.open(file_path), filename: 'macbook.jpg', content_type: 'image/jpeg')
+
+      expect(item.images).to be_attached
+      expect(item.images.count).to eq(1)
+    end
+
+    it "is valid without an image (images are optional)" do
+      item.save!
+      expect(item).to be_valid
+      expect(item.images).not_to be_attached
+    end
+
+    it "rejects unsupported image content types" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'document.pdf')
+      item.images.attach(io: File.open(file_path), filename: 'document.pdf', content_type: 'application/pdf')
+
+      expect(item).not_to be_valid
+      expect(item.errors[:images]).to include("must be a JPEG, PNG, WEBP, or GIF")
+    end
+
+    it "rejects images larger than 5MB" do
+      file_path = Rails.root.join('spec', 'fixtures', 'files', 'too_large_image.jpg')
+      item.images.attach(io: File.open(file_path), filename: 'too_large_image.jpg', content_type: 'image/jpeg')
+
+      expect(item).not_to be_valid
+      expect(item.errors[:images].any? { |msg| msg.include?("too large") }).to be(true)
     end
   end
 end
