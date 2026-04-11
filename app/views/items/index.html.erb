@@ -7,6 +7,23 @@
     <% end %>
   </div>
 
+  <!-- Map for My Items -->
+  <div class="mb-5">
+    <h3 class="text-lg font-bold text-gray-900 mb-3">📍 Pickup Locations</h3>
+    <div id="my-items-map" style="height: 300px; width: 100%;" class="rounded-2xl border border-gray-100 shadow-sm bg-gray-100">
+      <div class="flex items-center justify-center h-full text-gray-400">
+        <p>Loading map...</p>
+      </div>
+    </div>
+  </div>
+
+  <%# Pass item coordinates to JavaScript %>
+  <%= content_tag :div, id: "my-items-locations", data: {
+    items: @items.select { |i| i.latitude.present? && i.longitude.present? }.map { |i|
+      { id: i.id, title: i.title, lat: i.latitude.to_f, lng: i.longitude.to_f, price: i.price }
+    }
+  } %>
+
   <% if @items.any? %>
     <div class="space-y-3">
       <% @items.each do |item| %>
@@ -70,3 +87,69 @@
     </div>
   <% end %>
 </div>
+
+<script>
+  function initMyItemsMap() {
+    const mapEl = document.getElementById('my-items-map');
+    const dataEl = document.getElementById('my-items-locations');
+    if (!mapEl) return;
+
+    const defaultCenter = { lat: 22.4192, lng: 114.2068 }; // CUHK
+    const map = new google.maps.Map(mapEl, {
+      zoom: 14,
+      center: defaultCenter,
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: true,
+      zoomControl: true
+    });
+
+    if (dataEl && dataEl.dataset.items) {
+      const items = JSON.parse(dataEl.dataset.items);
+      const bounds = new google.maps.LatLngBounds();
+
+      items.forEach(item => {
+        const position = { lat: item.lat, lng: item.lng };
+        bounds.extend(position);
+
+        const marker = new google.maps.Marker({
+          position: position,
+          map: map,
+          title: item.title
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+          content: `
+            <div style="padding:8px; max-width:180px">
+              <strong>${item.title}</strong><br>
+              HK$${item.price}<br>
+              <a href="/items/${item.id}">View</a>
+            </div>
+          `
+        });
+        marker.addListener('click', () => infoWindow.open(map, marker));
+      });
+
+      if (items.length > 0) {
+        map.fitBounds(bounds);
+      } else {
+        new google.maps.Marker({
+          position: defaultCenter,
+          map: map,
+          title: "CUHK"
+        });
+      }
+    } else {
+      new google.maps.Marker({
+        position: defaultCenter,
+        map: map,
+        title: "CUHK"
+      });
+    }
+  }
+
+  document.addEventListener("turbo:load", initMyItemsMap);
+  if (typeof google !== 'undefined' && google.maps) {
+    initMyItemsMap();
+  }
+</script>
