@@ -12,8 +12,16 @@ gem "puma", ">= 5.0"
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 
+gem "devise", "~> 5.0"
+gem "redis", "~> 5.4"
+gem "sidekiq", "~> 7.0"
+gem "sidekiq-cron", "~> 1.12"
+gem "importmap-rails", "~> 2.2"
+gem "turbo-rails", "~> 2.0"
+gem "stimulus-rails", "~> 1.3"
+gem 'pg_search'
+
 group :development, :test do
-  # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "rspec-rails", "~> 6.1.0"
   gem "cucumber-rails", require: false
@@ -21,15 +29,7 @@ group :development, :test do
   gem "simplecov", require: false
 end
 
-gem "devise", "~> 5.0"
-
-gem "redis", "~> 5.4"
-gem "sidekiq", "~> 7.0"
-gem "sidekiq-cron", "~> 1.12"
-
-gem "importmap-rails", "~> 2.2"
-gem "turbo-rails", "~> 2.0"
-gem "stimulus-rails", "~> 1.3"
-
-gem 'pg_search'
-gem "selenium-webdriver", "~> 4.41", group: :test
+group :test do
+  gem "capybara"
+  gem "selenium-webdriver", "~> 4.41"
+end
