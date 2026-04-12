@@ -400,7 +400,7 @@
 
 <%# ----- Pass item location data to JavaScript ----- %>
 <%= content_tag :div, id: "item-locations", data: { 
-  items: @items.select { |i| i.latitude.present? && i.longitude.present? }.map { |i| 
+  items: @items.with_public_location.select { |i| i.latitude.present? && i.longitude.present? }.map { |i| 
     { id: i.id, title: i.title, lat: i.latitude.to_f, lng: i.longitude.to_f, price: i.price }
   }
 } %>
