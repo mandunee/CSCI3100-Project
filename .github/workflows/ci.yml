@@ -23,6 +23,7 @@ jobs:
     #   DATABASE_URL: "postgres://rails:password@localhost:5432/rails_test"
 
     env:
+      RAILS_ENV: test
       SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
     steps:
       - name: Checkout code
@@ -35,13 +36,13 @@ jobs:
         run: docker compose up -d
 
       - name: Setup Database
-        run: docker compose exec -T web bin/rails db:setup
+        run: docker compose exec -T -e RAILS_ENV=test web bin/rails db:setup
 
       - name: Run RSpec
-        run: docker compose exec -T web bundle exec rspec
+        run: docker compose exec -T -e RAILS_ENV=test web bundle exec rspec
 
       - name: Run Cucumber
-        run: docker compose exec -T web bundle exec cucumber
+        run: docker compose exec -T -e RAILS_ENV=test web bundle exec cucumber
 
       - name: Stop services
         run: docker compose down
