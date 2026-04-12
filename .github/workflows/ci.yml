@@ -21,6 +21,9 @@ jobs:
     # env:
     #   RAILS_ENV: test
     #   DATABASE_URL: "postgres://rails:password@localhost:5432/rails_test"
+
+    env:
+      SECRET_KEY_BASE: ${{ secrets.SECRET_KEY_BASE }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
