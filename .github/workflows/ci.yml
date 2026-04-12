@@ -9,33 +9,51 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:15
-        ports:
-          - "5432:5432"
-        env:
-          POSTGRES_DB: rails_test
-          POSTGRES_USER: rails
-          POSTGRES_PASSWORD: password
-    env:
-      RAILS_ENV: test
-      DATABASE_URL: "postgres://rails:password@localhost:5432/rails_test"
+    # services:
+    #   postgres:
+    #     image: postgres:15
+    #     ports:
+    #       - "5432:5432"
+    #     env:
+    #       POSTGRES_DB: rails_test
+    #       POSTGRES_USER: rails
+    #       POSTGRES_PASSWORD: password
+    # env:
+    #   RAILS_ENV: test
+    #   DATABASE_URL: "postgres://rails:password@localhost:5432/rails_test"
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: .ruby-version
-          bundler-cache: true
+      - name: Build Docker images
+        run: docker-compose build
+
+      - name: Start services
+        run: docker-compose up -d
 
       - name: Setup Database
-        run: bin/rails db:setup
-        
+        run: docker-compose exec -T web bin/rails db:setup
+
       - name: Run RSpec
-        run: bundle exec rspec
-        
+        run: docker-compose exec -T web bundle exec rspec
+
       - name: Run Cucumber
-        run: bundle exec cucumber
+        run: docker-compose exec -T web bundle exec cucumber
+
+      - name: Stop services
+        run: docker-compose down
+
+      # - name: Setup Ruby
+      #   uses: ruby/setup-ruby@v1
+      #   with:
+      #     ruby-version: .ruby-version
+      #     bundler-cache: true
+
+      # - name: Setup Database
+      #   run: bin/rails db:setup
+        
+      # - name: Run RSpec
+      #   run: bundle exec rspec
+        
+      # - name: Run Cucumber
+      #   run: bundle exec cucumber
