@@ -27,16 +27,19 @@ class ItemsController < ApplicationController
     @item = current_user.items.build
   end
 
-  def create
-    @item = current_user.items.build(item_params)
-    @item.college = current_user.college
+def create
+  @item = current_user.items.build(item_params)
+  @item.college = current_user.college
+  @item.status = "available"
 
-    if @item.save
-      redirect_to @item, notice: "Item was successfully created."
-    else
-      render :new, status: :unprocessable_content
-    end
+  LocationGeocoder.set_coordinates(@item)
+
+  if @item.save
+    redirect_to @item, notice: "Item was successfully created."
+  else
+    render :new, status: :unprocessable_content
   end
+end
 
   def edit
   end
@@ -48,9 +51,16 @@ class ItemsController < ApplicationController
         image.purge if image
       end
     end
-    
-    if @item.update(item_params)
-      redirect_to @item, notice: "Item was successfully updated."
+
+    attrs = item_params
+    if attrs[:status] == "reserved" && @item.status != "reserved"
+      attrs = attrs.merge(reserved_at: Time.current)
+    elsif attrs[:status].present? && attrs[:status] != "reserved"
+      attrs = attrs.merge(reserved_at: nil)
+    end
+
+    if @item.update(attrs)
+      redirect_back fallback_location: @item, notice: "Item was successfully updated."
     else
       render :edit, status: :unprocessable_content
     end
@@ -64,7 +74,6 @@ class ItemsController < ApplicationController
   def delete_image
     @image = ActiveStorage::Attachment.find(params[:image_id])
     @image.purge
-    
     redirect_to edit_item_path(@item), notice: "Photo was successfully deleted."
   end
 
@@ -77,7 +86,7 @@ class ItemsController < ApplicationController
   end
 
   def item_params
-    params.require(:item).permit(:title, :description, :price, :state, :latitude, :longitude, images: [])
+    params.require(:item).permit(:title, :description, :price, :state, :status, :latitude, :longitude, images: [])
   end
 
   def normalized_query(raw_query)

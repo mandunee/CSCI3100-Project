@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_08_130106) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_12_095530) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -66,11 +66,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_08_130106) do
     t.bigint "college_id", null: false
     t.datetime "created_at", null: false
     t.text "description"
+    t.string "hostel_name"
     t.float "latitude"
     t.float "longitude"
     t.integer "price"
     t.datetime "reserved_at"
     t.string "state"
+    t.string "status"
     t.string "title"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false

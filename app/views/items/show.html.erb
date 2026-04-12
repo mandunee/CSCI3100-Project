@@ -1,10 +1,10 @@
 <div class="max-w-2xl mx-auto px-4 py-4 sm:py-8">
   <!-- Back -->
   <div class="mb-4">
-    <%= link_to root_path, class: "flex items-center gap-1 text-sm text-gray-500 hover:text-primary-600 transition" do %>
+    <a href="javascript:history.back()" class="flex items-center gap-1 text-sm text-gray-500 hover:text-primary-600 transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
       Back
-    <% end %>
+    </a>
   </div>
 
   <!-- Image -->
@@ -46,15 +46,22 @@
 
   <!-- Title + Price -->
   <div class="mb-1">
-    <% if @item.state.present? %>
-      <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md mb-2
-        <%= @item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
-            @item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
-            @item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
-            'bg-gray-100 text-gray-600' %>">
-        <%= @item.state %>
-      </span>
-    <% end %>
+    <div class="flex flex-wrap gap-1.5 mb-2">
+      <% if @item.state.present? %>
+        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md
+          <%= @item.state == 'Brand New' ? 'bg-green-100 text-green-700' :
+              @item.state == 'Like New'  ? 'bg-blue-100 text-blue-700' :
+              @item.state == 'Good'      ? 'bg-yellow-100 text-yellow-700' :
+              'bg-gray-100 text-gray-600' %>">
+          <%= @item.state %>
+        </span>
+      <% end %>
+      <% if @item.status.present? %>
+        <span class="inline-block text-xs font-semibold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600">
+          <%= @item.status.capitalize %>
+        </span>
+      <% end %>
+    </div>
     <h1 class="text-2xl font-bold text-gray-900 leading-tight"><%= @item.title %></h1>
     <p class="text-3xl font-extrabold text-gray-900 mt-1">HK$<%= number_with_precision(@item.price, precision: 2) %></p>
   </div>
@@ -63,6 +70,24 @@
   <% if @item.description.present? %>
     <p class="text-gray-600 text-sm leading-relaxed mt-3 mb-4"><%= @item.description %></p>
   <% end %>
+
+  <!-- Pickup Location Map with Walking Distance -->
+  <div class="mt-6">
+    <h3 class="text-lg font-bold text-gray-900 mb-3">Pickup Location</h3>
+    <div id="single-item-map" 
+         style="height: 300px; width: 100%;" 
+         class="rounded-2xl border border-gray-100 shadow-sm bg-gray-50"
+         data-lat="<%= @item.latitude %>"
+         data-lng="<%= @item.longitude %>"
+         data-title="<%= @item.title %>">
+      <div class="flex items-center justify-center h-full text-gray-400 text-sm">
+        Loading map...
+      </div>
+    </div>
+    <div id="walking-info" class="mt-2 text-sm text-gray-600">
+      <p id="walking-time">📍 Detecting your location to calculate walking time...</p>
+    </div>
+  </div>
 
   <hr class="border-gray-100 my-4">
 
@@ -98,7 +123,6 @@
         Message Seller
       <% end %>
     </div>
-    <!-- Spacer for fixed CTA on mobile -->
     <div class="h-24 sm:hidden"></div>
   <% elsif !user_signed_in? %>
     <div class="fixed bottom-0 left-0 right-0 sm:static bg-white sm:bg-transparent border-t border-gray-100 sm:border-0 p-4 sm:p-0 z-30">
@@ -113,14 +137,116 @@
 </div>
 
 <script>
-  document.querySelectorAll('.wishlist-btn').forEach(btn => {
-    btn.addEventListener('click', e => {
-      e.preventDefault();
-      const svg = btn.querySelector('svg');
-      const filled = btn.dataset.liked === 'true';
-      btn.dataset.liked = !filled;
-      svg.setAttribute('fill', filled ? 'none' : '#ef4444');
-      svg.setAttribute('stroke', filled ? 'currentColor' : '#ef4444');
+  // --- Wishlist Functionality ---
+  (function() {
+    const LIKES_KEY = 'cuhk_liked_items';
+    function getLikes() {
+      try { return JSON.parse(localStorage.getItem(LIKES_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveLikes(arr) {
+      localStorage.setItem(LIKES_KEY, JSON.stringify(arr));
+    }
+    function updateHeartUI(btn, isLiked) {
+      const svg = btn.querySelector('.heart-icon');
+      if (isLiked) {
+        svg.setAttribute('fill', '#ef4444');
+        svg.setAttribute('stroke', '#ef4444');
+        svg.classList.remove('text-gray-400');
+        svg.classList.add('text-red-500');
+      } else {
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.classList.add('text-gray-400');
+        svg.classList.remove('text-red-500');
+      }
+    }
+
+    document.querySelectorAll('.wishlist-btn').forEach(btn => {
+      const itemId = btn.dataset.itemId || '<%= @item.id %>';
+      const likes = getLikes();
+      if (likes.includes(itemId)) {
+        updateHeartUI(btn, true);
+      }
+
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        let likes = getLikes();
+        const idx = likes.indexOf(itemId);
+        if (idx === -1) {
+          likes.push(itemId);
+          updateHeartUI(btn, true);
+          btn.style.transform = 'scale(1.3)';
+          setTimeout(() => btn.style.transform = '', 150);
+        } else {
+          likes.splice(idx, 1);
+          updateHeartUI(btn, false);
+        }
+        saveLikes(likes);
+      });
     });
+  })();
+
+  // --- Single Map with Walking Distance ---
+  window.initSingleMap = function() {
+    const el = document.getElementById('single-item-map');
+    if (!el || !el.dataset.lat || !el.dataset.lng) return;
+
+    const pos = { lat: parseFloat(el.dataset.lat), lng: parseFloat(el.dataset.lng) };
+    const map = new google.maps.Map(el, {
+      zoom: 15,
+      center: pos,
+      disableDefaultUI: true,
+      zoomControl: true,
+      gestureHandling: 'cooperative'
+    });
+
+    new google.maps.Marker({ 
+      position: pos, 
+      map: map, 
+      title: el.dataset.title,
+      animation: google.maps.Animation.DROP
+    });
+
+    // Walking distance calculation
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const origin = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        const service = new google.maps.DistanceMatrixService();
+        service.getDistanceMatrix({
+          origins: [origin],
+          destinations: [pos],
+          travelMode: 'WALKING',
+        }, (response, status) => {
+          const infoEl = document.getElementById('walking-time');
+          if (status === 'OK' && infoEl) {
+            const result = response.rows[0].elements[0];
+            if (result.status === 'OK') {
+              infoEl.innerHTML = `🚶 <strong>${result.duration.text}</strong> walk from your location (${result.distance.text})`;
+            } else {
+              infoEl.innerHTML = `📍 Walking distance unavailable.`;
+            }
+          } else if (infoEl) {
+            infoEl.innerHTML = `📍 Could not calculate walking distance.`;
+          }
+        });
+      }, () => {
+        document.getElementById('walking-time').innerHTML = `📍 Location access denied.`;
+      });
+    } else {
+      document.getElementById('walking-time').innerHTML = `📍 Geolocation not supported.`;
+    }
+  };
+
+  // Turbo support
+  document.addEventListener("turbo:load", () => {
+    if (typeof google !== 'undefined') window.initSingleMap();
   });
 </script>
+
+<%# Load Google Maps API once %>
+<% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap"></script>

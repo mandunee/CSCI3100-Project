@@ -1,0 +1,44 @@
+# spec/system/item_map_spec.rb
+require 'rails_helper'
+
+# spec/system/item_map_spec.rb
+RSpec.describe "Item Show Page Map", type: :system do
+  before do
+    driven_by(:rack_test)
+    
+    # 1. Ensure college and user exist
+    college = College.find_by(name: "Shaw College") || College.create!(name: "Shaw College")
+    user = User.find_by(email: "test@example.com") || User.create!(
+      email: "test@example.com",
+      password: "password",
+      first_name: "Test",
+      last_name: "User",
+      college: college
+    )
+
+    # 2. Create the item with BOTH college and a valid state
+    @item = Item.create!(
+      title: "CUHK Hoodie",
+      price: 200,
+      latitude: 22.4192,
+      longitude: 114.2068,
+      status: "available",
+      state: "Brand New", # Check your Item model for the exact allowed string
+      user: user,
+      college: college    # Add this to satisfy 'College must exist' on the Item
+    )
+  end
+
+  it "displays the pickup location map with correct coordinates" do
+    visit item_path(@item)
+
+    # Verify the map container exists
+    expect(page).to have_selector('#single-item-map')
+
+    # Verify the data attributes are set correctly
+    map_div = find('#single-item-map')
+    expect(map_div['data-lat']).to eq("22.4192")
+    expect(map_div['data-lng']).to eq("114.2068")
+    expect(map_div['data-title']).to eq("CUHK Hoodie")
+  end
+end
