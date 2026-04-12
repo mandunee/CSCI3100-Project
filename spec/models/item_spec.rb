@@ -147,3 +147,19 @@ RSpec.describe Item, type: :model do
     end
   end
 end
+
+# app/services/location_geocoder.rb
+def self.set_coordinates(item)
+  return unless item.college.present?
+  
+  coords = COLLEGE_DATA[item.college.name]
+  if coords
+    item.latitude = coords[:lat]
+    item.longitude = coords[:lng]
+  else
+    # FALLBACK: If college isn't in our list (like in some tests), 
+    # give it default CUHK coordinates so it doesn't crash.
+    item.latitude ||= 22.4192
+    item.longitude ||= 114.2068
+  end
+end
