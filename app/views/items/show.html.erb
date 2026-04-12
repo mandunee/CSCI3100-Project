@@ -71,7 +71,7 @@
     <p class="text-gray-600 text-sm leading-relaxed mt-3 mb-4"><%= @item.description %></p>
   <% end %>
 
-  <!-- Pickup Location Map (Moved inside the container) -->
+  <!-- Pickup Location Map with Walking Distance -->
   <div class="mt-6">
     <h3 class="text-lg font-bold text-gray-900 mb-3">Pickup Location</h3>
     <div id="single-item-map" 
@@ -83,6 +83,9 @@
       <div class="flex items-center justify-center h-full text-gray-400 text-sm">
         Loading map...
       </div>
+    </div>
+    <div id="walking-info" class="mt-2 text-sm text-gray-600">
+      <p id="walking-time">📍 Detecting your location to calculate walking time...</p>
     </div>
   </div>
 
@@ -120,7 +123,6 @@
         Message Seller
       <% end %>
     </div>
-    <!-- Spacer for fixed CTA on mobile -->
     <div class="h-24 sm:hidden"></div>
   <% elsif !user_signed_in? %>
     <div class="fixed bottom-0 left-0 right-0 sm:static bg-white sm:bg-transparent border-t border-gray-100 sm:border-0 p-4 sm:p-0 z-30">
@@ -135,7 +137,7 @@
 </div>
 
 <script>
-  // --- Wishlist Functionality (Preserved) ---
+  // --- Wishlist Functionality ---
   (function() {
     const LIKES_KEY = 'cuhk_liked_items';
     function getLikes() {
@@ -162,7 +164,6 @@
 
     document.querySelectorAll('.wishlist-btn').forEach(btn => {
       const itemId = btn.dataset.itemId || '<%= @item.id %>';
-      // Restore initial state
       const likes = getLikes();
       if (likes.includes(itemId)) {
         updateHeartUI(btn, true);
@@ -186,7 +187,7 @@
     });
   })();
 
-  // --- Map Initialization ---
+  // --- Single Map with Walking Distance ---
   window.initSingleMap = function() {
     const el = document.getElementById('single-item-map');
     if (!el || !el.dataset.lat || !el.dataset.lng) return;
@@ -206,14 +207,46 @@
       title: el.dataset.title,
       animation: google.maps.Animation.DROP
     });
+
+    // Walking distance calculation
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition((position) => {
+        const origin = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude
+        };
+        const service = new google.maps.DistanceMatrixService();
+        service.getDistanceMatrix({
+          origins: [origin],
+          destinations: [pos],
+          travelMode: 'WALKING',
+        }, (response, status) => {
+          const infoEl = document.getElementById('walking-time');
+          if (status === 'OK' && infoEl) {
+            const result = response.rows[0].elements[0];
+            if (result.status === 'OK') {
+              infoEl.innerHTML = `🚶 <strong>${result.duration.text}</strong> walk from your location (${result.distance.text})`;
+            } else {
+              infoEl.innerHTML = `📍 Walking distance unavailable.`;
+            }
+          } else if (infoEl) {
+            infoEl.innerHTML = `📍 Could not calculate walking distance.`;
+          }
+        });
+      }, () => {
+        document.getElementById('walking-time').innerHTML = `📍 Location access denied.`;
+      });
+    } else {
+      document.getElementById('walking-time').innerHTML = `📍 Geolocation not supported.`;
+    }
   };
 
-  // Turbo navigation support
+  // Turbo support
   document.addEventListener("turbo:load", () => {
     if (typeof google !== 'undefined') window.initSingleMap();
   });
 </script>
 
-<%# Load Google Maps API - Ensure this appears only once per layout; if already in application.html.erb, remove from here %>
+<%# Load Google Maps API once %>
 <% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap"></script>DATABASE_HOST=localhost bundle exec rspec spec/system/item_map_spec.rb
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap"></script>

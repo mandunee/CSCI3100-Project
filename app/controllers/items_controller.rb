@@ -23,17 +23,19 @@ class ItemsController < ApplicationController
     @item = current_user.items.build
   end
 
-  def create
-    @item = current_user.items.build(item_params)
-    @item.college = current_user.college
-    @item.status = "available"
+def create
+  @item = current_user.items.build(item_params)
+  @item.college = current_user.college
+  @item.status = "available"
 
-    if @item.save
-      redirect_to @item, notice: "Item was successfully created."
-    else
-      render :new, status: :unprocessable_content
-    end
+  LocationGeocoder.set_coordinates(@item)
+
+  if @item.save
+    redirect_to @item, notice: "Item was successfully created."
+  else
+    render :new, status: :unprocessable_content
   end
+end
 
   def edit
   end
