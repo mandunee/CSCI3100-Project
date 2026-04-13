@@ -299,10 +299,12 @@
     });
 
     document.addEventListener('turbo:load', () => {
-      if (typeof google !== 'undefined' && window.initSingleMap) {
-        window.initSingleMap();
-      }
-    });
+    setTimeout(() => {
+       if (typeof google !== 'undefined' && window.initSingleMap) {
+      window.initSingleMap();
+       }
+     }, 300);
+   });
 
     if (typeof google !== 'undefined' && window.initSingleMap) {
       window.initSingleMap();
