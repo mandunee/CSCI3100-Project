@@ -62,6 +62,14 @@ RSpec.describe "Home", type: :request do
     expect(response.body).to include("maxlength=\"#{HomeController::SEARCH_QUERY_MAX_LENGTH}\"")
   end
 
+  it "renders home item titles as a single truncated line" do
+    get root_path, params: { query: "Laptop" }
+
+    expect(response).to have_http_status(:success)
+    expect(response.body).to include('class="block truncate hover:text-primary-700 transition-colors"')
+    expect(response.body).not_to include("break-words whitespace-normal")
+  end
+
   it "shows a visible global chat indicator when signed-in user has unread messages" do
     sign_in buyer
     chat_room.update!(unread_count_buyer: 2)

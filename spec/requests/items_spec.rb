@@ -40,6 +40,28 @@ RSpec.describe "Items", type: :request do
       expect(response.body).not_to include("Physics Textbook")
     end
 
+    it "GET /items/:id renders wrapping styles for long title and description" do
+      long_title = "T" * Item::TITLE_MAX_LENGTH
+      long_description = "D" * Item::DESCRIPTION_MAX_LENGTH
+      long_item = Item.create!(
+        title: long_title,
+        description: long_description,
+        price: 120,
+        state: "Good",
+        user: seller,
+        college: college,
+        status: "Available"
+      )
+
+      get item_path(long_item)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include('id="item-title"')
+      expect(response.body).to include('class="text-2xl font-bold text-gray-900 leading-tight break-words"')
+      expect(response.body).to include('id="item-description"')
+      expect(response.body).to include('class="text-gray-600 text-sm leading-relaxed mt-3 mb-4 whitespace-pre-wrap break-words"')
+    end
+
     it "POST /items creates an item and assigns ownership" do
       expect do
         post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming", state: "Good" } }

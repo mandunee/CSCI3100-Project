@@ -66,13 +66,13 @@
         </span>
       <% end %>
     </div>
-    <h1 class="text-2xl font-bold text-gray-900 leading-tight"><%= @item.title %></h1>
+    <h1 id="item-title" class="text-2xl font-bold text-gray-900 leading-tight break-words"><%= @item.title %></h1>
     <p class="text-3xl font-extrabold text-gray-900 mt-1">HK$<%= number_with_precision(@item.price, precision: 2) %></p>
   </div>
 
   <!-- Description -->
   <% if @item.description.present? %>
-    <p class="text-gray-600 text-sm leading-relaxed mt-3 mb-4"><%= @item.description %></p>
+    <p id="item-description" class="text-gray-600 text-sm leading-relaxed mt-3 mb-4 whitespace-pre-wrap break-words"><%= @item.description %></p>
   <% end %>
 
 
