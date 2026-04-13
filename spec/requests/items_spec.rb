@@ -42,6 +42,7 @@ RSpec.describe "Items", type: :request do
       expect(response).to be_redirect
       expect(Item.last.user).to eq(seller)
       expect(Item.last.college).to eq(college)
+      expect(Item.last.status).to eq("Available")
     end
 
     it "POST /items rejects title longer than the configured maximum" do
@@ -165,6 +166,16 @@ RSpec.describe "Items", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
       expect(item.reload.price).to eq(100)
+    end
+
+    it "PATCH /items/:id rejects an invalid status value" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "pending" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Status is not included in the list")
+      expect(item.reload.status).to be_nil
     end
   end
 end

@@ -29,7 +29,7 @@ class ItemsController < ApplicationController
   def create
     @item = current_user.items.build(item_params)
     @item.college = current_user.college
-    @item.status = "available"
+    @item.status = "Available"
 
     LocationGeocoder.set_coordinates(@item)
 
@@ -52,9 +52,9 @@ class ItemsController < ApplicationController
     end
 
     attrs = item_params
-    if attrs[:status] == "reserved" && @item.status != "reserved"
+    if attrs[:status] == "Reserved" && @item.status != "Reserved"
       attrs = attrs.merge(reserved_at: Time.current)
-    elsif attrs[:status].present? && attrs[:status] != "reserved"
+    elsif attrs[:status].present? && attrs[:status] != "Reserved"
       attrs = attrs.merge(reserved_at: nil)
     end
 

@@ -62,6 +62,21 @@ RSpec.describe Item, type: :model do
     expect(valid_price_item).to be_valid
   end
 
+  it "allows only known item statuses when provided" do
+    college = College.create!(name: "Status Validation College")
+    seller = User.create!(email: "status-validator@test.com", password: "password", first_name: "Status", last_name: "User", college: college)
+
+    invalid_status_item = Item.new(title: "Desk", description: "wooden desk", price: 100, state: "Good", status: "Pending", user: seller, college: college)
+    available_status_item = Item.new(title: "Chair", description: "office chair", price: 80, state: "Good", status: "Available", user: seller, college: college)
+    nil_status_item = Item.new(title: "Lamp", description: "LED", price: 20, state: "Good", status: nil, user: seller, college: college)
+
+    expect(invalid_status_item).not_to be_valid
+    expect(invalid_status_item.errors[:status]).to include("is not included in the list")
+
+    expect(available_status_item).to be_valid
+    expect(nil_status_item).to be_valid
+  end
+
   it "filters items with public locations" do
     college = College.create!(name: "Location Scope College")
     seller = User.create!(email: "location@test.com", password: "password", first_name: "Location", last_name: "User", college: college)

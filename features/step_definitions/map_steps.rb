@@ -30,10 +30,10 @@ Given('an item {string} exists with coordinates {float}, {float}') do |title, la
     price: 100,
     latitude: lat,
     longitude: lng,
-    status: 'available',
-    state: 'Brand New', # Matches the validation we fixed in RSpec
+    status: 'Available',
+    state: 'Brand New',
     user: user,
-    college: college    # This fixes the validation error
+    college: college
   )
 end
 

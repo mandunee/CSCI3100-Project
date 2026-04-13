@@ -4,6 +4,7 @@ class Item < ApplicationRecord
   DESCRIPTION_MAX_LENGTH = 1000
   PRICE_MAX = 10_000
   VALID_STATES = ["Brand New", "Like New", "Good", "Fair"].freeze
+  VALID_STATUSES = ["Available", "Reserved", "Sold"].freeze
 
   include PgSearch::Model
   pg_search_scope :search_by_keyword, against: [:title, :description], using: {
@@ -22,6 +23,7 @@ class Item < ApplicationRecord
   validates :description, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :state, presence: true, inclusion: { in: VALID_STATES }
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: PRICE_MAX }
+  validates :status, inclusion: { in: VALID_STATUSES }, allow_nil: true
   validate :acceptable_images
   scope :with_public_location, -> { where(location_is_public: true) }
  
