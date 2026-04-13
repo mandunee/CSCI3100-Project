@@ -16,6 +16,7 @@ services:
 
   web:
     build: .
+    image: ${IMAGE_NAME:-my-rails-app:latest}
     command: bash -c "rm -f tmp/pids/server.pid && bundle exec rails s -b '0.0.0.0'"
     volumes:
       - .:/app
@@ -34,6 +35,7 @@ services:
 
   worker:
     build: .
+    image: ${IMAGE_NAME:-my-rails-app:latest}
     command: bundle exec sidekiq -C config/sidekiq.yml
     volumes:
       - .:/app
