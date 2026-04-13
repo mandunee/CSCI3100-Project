@@ -11,6 +11,10 @@ Sidekiq.configure_server do |config|
       "expire_reservations" => {
         "cron"  => "0 * * * *",
         "class" => "ExpireReservationsJob"
+      },
+      "weekly_digest" => {
+        "cron"  => "0 0 * * 0",
+        "class" => "WeeklyDigestJob"
       }
     }
     Sidekiq::Cron::Job.load_from_hash!(schedule)

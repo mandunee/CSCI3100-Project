@@ -62,6 +62,21 @@ Rails.application.configure do
 
 
   # Enable DNS rebinding protection and other `Host` header attacks.
+  config.action_mailer.delivery_method = :smtp
+  config.action_mailer.perform_deliveries = true
+  config.action_mailer.smtp_settings = {
+    address: "smtp.sendgrid.net",
+    port: 587,
+    authentication: :plain,
+    user_name: "apikey",
+    password: ENV["SENDGRID_API_KEY"],
+    enable_starttls_auto: true
+  }
+  config.action_mailer.default_url_options = {
+    host: "csci3100-cuhk-marketplace-f299b3e99644.herokuapp.com",
+    protocol: "https"
+  }
+
   config.hosts << "csci3100-cuhk-marketplace-f299b3e99644.herokuapp.com"
   config.hosts << "localhost"
   #   "example.com",     # Allow requests from example.com

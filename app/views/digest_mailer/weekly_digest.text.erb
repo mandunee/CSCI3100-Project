@@ -1,0 +1,37 @@
+Your Weekly Marketplace Digest
+==============================
+
+Hi <%= @user.first_name %>,
+
+Here's your weekly update from CUHK Marketplace.
+
+<% if @unread_buyer_rooms.any? || @unread_seller_rooms.any? %>
+MESSAGES WAITING FOR YOU
+------------------------
+<% @unread_buyer_rooms.each do |room| %>
+- <%= room.item.title %>: <%= pluralize(room.unread_count_buyer, "unread message") %> from <%= room.seller.first_name %>
+<% end %>
+<% @unread_seller_rooms.each do |room| %>
+- <%= room.item.title %>: <%= pluralize(room.unread_count_seller, "unread message") %> from <%= room.buyer.first_name %>
+<% end %>
+
+<% end %>
+<% if @listings.any? %>
+YOUR LISTINGS
+-------------
+<% @listings.each do |item| %>
+<% buyer_count = item.chat_rooms.size %>
+- <%= item.title %> — <%= item.status %><%= buyer_count > 0 ? " · #{buyer_count == 1 ? "1 buyer has" : "#{buyer_count} buyers have"} messaged you" : "" %><% if item.status == "Reserved" && item.reserved_at %><% seconds_left = [item.reserved_at + 24.hours - Time.current, 0].max; hours_left = (seconds_left / 1.hour).floor %> · Reservation expires in <%= hours_left > 0 ? "#{hours_left}h" : "less than 1h" %><% end %><% if item.status == "Available" && item.created_at < 7.days.ago && buyer_count == 0 %> · Listed <%= (Date.current - item.created_at.to_date).to_i %> days ago with no inquiries — consider updating the price<% end %>
+<% end %>
+
+<% end %>
+<% if @new_college_items.any? %>
+NEW LISTINGS IN <%= @user.college.name.upcase %>
+<%= "-" * (@user.college.name.length + 16) %>
+<% @new_college_items.each do |item| %>
+- <%= item.title %> — HK$<%= item.price.to_i %> · <%= item.state %> · posted by <%= item.user.first_name %>
+<% end %>
+
+<% end %>
+---
+© <%= Date.current.year %> CUHK Second-hand Marketplace
