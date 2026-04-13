@@ -15,6 +15,16 @@ class HomeController < ApplicationController
   def autocomplete
     query = normalized_query(params[:query])
     @items = query.present? ? Item.search_by_keyword(query).where.not(status: 'Sold').includes(:user) : []
+
+    render turbo_stream: turbo_stream.update(
+      "search-results", 
+      partial: "home/search_results", 
+      formats: [:html],
+      locals: { 
+        items: @items, 
+        query: query
+      }
+    )
   end
 
   private

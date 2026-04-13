@@ -4,7 +4,7 @@
       Suggestions
     </div>
     <% items.first(5).each do |item| %>
-      <%= link_to item_path(item), class: "flex items-center gap-3 px-4 py-3 hover:bg-primary-50 transition border-b border-gray-50 last:border-0" do %>
+      <%= link_to item_path(item), data: { turbo: false }, class: "flex items-center gap-3 px-4 py-3 hover:bg-primary-50 transition border-b border-gray-50 last:border-0" do %>
         
         <% if item.images.attached? %>
           <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 border border-gray-100">
@@ -22,7 +22,7 @@
         </div>
       <% end %>
     <% end %>
-  <% elsif params[:query].present? %>
+  <% elsif query.present? %>
     <div class="px-4 py-6 text-center">
       <p class="text-sm text-gray-400">No results found for "<%= params[:query] %>"</p>
     </div>
