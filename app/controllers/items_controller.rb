@@ -52,14 +52,7 @@ class ItemsController < ApplicationController
       end
     end
 
-    attrs = item_params
-    if attrs[:status] == "Reserved" && @item.status != "Reserved"
-      attrs = attrs.merge(reserved_at: Time.current)
-    elsif attrs[:status].present? && attrs[:status] != "Reserved"
-      attrs = attrs.merge(reserved_at: nil)
-    end
-
-    if @item.update(attrs)
+    if @item.update(item_params)
       redirect_back fallback_location: @item, notice: "Item was successfully updated."
     else
       render :edit, status: :unprocessable_content
@@ -93,7 +86,7 @@ class ItemsController < ApplicationController
 
   def item_params
     params.require(:item).permit(
-      :title, :description, :price, :state, :status,
+      :title, :description, :price, :state,
       :college_id, :pickup_location, :hostel_name,
       :location_is_public,
       images: []

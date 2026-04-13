@@ -33,5 +33,7 @@ RSpec.describe "chat_rooms/show.html.erb", type: :view do
     expect(rendered).to include("data-chat-room-id=\"#{chat_room.id}\"")
     expect(rendered).to include("data-current-user-id=\"#{buyer.id}\"")
     expect(rendered).to include(chat_room_path(other_chat_room))
+    expect(rendered).to include("id=\"chat-item-title\"")
+    expect(rendered).to include("Available")
   end
 end

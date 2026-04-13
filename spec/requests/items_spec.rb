@@ -210,33 +210,21 @@ RSpec.describe "Items", type: :request do
       expect(item.reload.price).to eq(100)
     end
 
-    it "PATCH /items/:id rejects an invalid status value" do
-      item
+    it "PATCH /items/:id ignores status params outside chat-room flow" do
+      item.update!(status: "Available", reserved_at: nil)
 
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "pending" } }
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Status is not included in the list")
-      expect(item.reload.status).to be_nil
-    end
-
-    it "PATCH /items/:id sets reserved_at when status changes to Reserved" do
-      item
-
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Reserved" } }
+      patch item_path(item), params: {
+        item: {
+          title: item.title,
+          description: item.description,
+          price: item.price,
+          state: item.state,
+          status: "Sold"
+        }
+      }
 
       expect(response).to be_redirect
-      expect(item.reload.status).to eq("Reserved")
-      expect(item.reserved_at).to be_present
-    end
-
-    it "PATCH /items/:id clears reserved_at when status changes away from Reserved" do
-      item.update!(status: "Reserved", reserved_at: 1.hour.ago)
-
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Sold" } }
-
-      expect(response).to be_redirect
-      expect(item.reload.status).to eq("Sold")
+      expect(item.reload.status).to eq("Available")
       expect(item.reserved_at).to be_nil
     end
 
