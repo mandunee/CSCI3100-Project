@@ -5,11 +5,16 @@ class HomeController < ApplicationController
     query = normalized_query(params[:query])
 
     if query.present?
-      @items = Item.search_by_keyword(query).includes(:user)
+      @items = Item.not_sold.search_by_keyword(query).where.not(status: 'Sold').includes(:user)
       @suggestion = Item.suggest_keyword(query)
     else
-      @items = Item.all.includes(:user)
+      @items = Item.not_sold.includes(:user)
     end
+  end
+
+  def autocomplete
+    query = normalized_query(params[:query])
+    @items = query.present? ? Item.search_by_keyword(query).where.not(status: 'Sold').includes(:user) : []
   end
 
   private

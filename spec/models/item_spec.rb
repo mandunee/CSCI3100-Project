@@ -88,6 +88,17 @@ RSpec.describe Item, type: :model do
     expect(Item.with_public_location).not_to include(private_item)
   end
 
+  it "excludes sold items from the not_sold scope" do
+    college = College.create!(name: "Not Sold Scope College")
+    seller = User.create!(email: "notsold@test.com", password: "password", first_name: "Scope", last_name: "User", college: college)
+
+    available_item = Item.create!(title: "Available Desk", description: "Good", price: 100, state: "Good", status: "Available", user: seller, college: college)
+    sold_item = Item.create!(title: "Sold Desk", description: "Sold", price: 100, state: "Good", status: "Sold", user: seller, college: college)
+
+    expect(Item.not_sold).to include(available_item)
+    expect(Item.not_sold).not_to include(sold_item)
+  end
+
   describe '.search_by_keyword' do
     let!(:college) { College.create!(name: "Search Test College") }
     let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
@@ -181,6 +192,7 @@ RSpec.describe "Items Search Request", type: :request do
   let!(:item1) { Item.create!(title: "Apple MacBook Pro", price: 1000, state: "Like New", description: "Laptop", user: user, college: college) }
   let!(:item2) { Item.create!(title: "Apple iPad Air", price: 500, state: "Good", description: "Tablet", user: user, college: college) }
   let!(:item3) { Item.create!(title: "Samsung Galaxy", price: 300, state: "Fair", description: "Phone", user: user, college: college) }
+  let!(:sold_item) { Item.create!(title: "Apple Sold Device", price: 450, state: "Good", status: "Sold", description: "Sold already", user: user, college: college) }
 
   before do
     sign_in user
@@ -199,11 +211,14 @@ RSpec.describe "Items Search Request", type: :request do
       expect(response).to be_successful
       expect(response.body).to include("Apple MacBook Pro")
       expect(response.body).to include("Apple iPad Air")
+      expect(response.body).not_to include("Apple Sold Device")
       expect(response.body).not_to include("Samsung Galaxy")
     end
+  end
 
+  describe "Autocomplete Search" do
     it "returns a Turbo Stream response for autocomplete suggestions" do
-      get items_path(query: "MacBook"), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      get "/autocomplete", params: { query: "MacBook" }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
       
       expect(response).to be_successful
       expect(response.media_type).to eq "text/vnd.turbo-stream.html"

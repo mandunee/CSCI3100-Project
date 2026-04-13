@@ -47,6 +47,17 @@ Feature: Item Management
     Then I should see "Item was successfully destroyed"
     And I should not see "To Be Deleted"
 
+  @javascript
+  Scenario: Deleting an item updates the page without reload
+    Given I have an item titled "Turbo Delete" with price "12.0"
+    When I am on the items page
+    Then I should see "Turbo Delete"
+    And I execute javascript to set a test variable
+    When I confirm and press "Destroy"
+    Then I should not see "Turbo Delete"
+    And I should see "No listings yet"
+    And the test variable should still be set
+
   Scenario: Creating a new item with negative price is rejected
     When I visit the new item page
     And I fill in "Title" with "Bad Price Item"

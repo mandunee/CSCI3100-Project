@@ -16,7 +16,9 @@ class Item < ApplicationRecord
   belongs_to :college
   has_many :chat_rooms, dependent: :destroy
   has_many_attached :images
+  before_validation :set_default_status, on: :create
   after_commit :clear_search_dictionary_cache
+  after_update_commit :broadcast_chat_room_status_banner, if: :saved_change_to_status?
 
   validates :title, presence: true
   validates :title, length: { maximum: TITLE_MAX_LENGTH }
@@ -26,6 +28,7 @@ class Item < ApplicationRecord
   validates :status, inclusion: { in: VALID_STATUSES }, allow_nil: true
   validate :acceptable_images
   scope :with_public_location, -> { where(location_is_public: true) }
+  scope :not_sold, -> { where.not(status: "Sold") }
  
   def self.suggest_keyword(query)
     normalized_query = query.to_s.downcase.strip
@@ -66,5 +69,18 @@ class Item < ApplicationRecord
 
   def clear_search_dictionary_cache
     Rails.cache.delete(SEARCH_DICTIONARY_CACHE_KEY)
+  end
+
+  def set_default_status
+    self.status ||= "Available"
+  end
+
+  def broadcast_chat_room_status_banner
+    Turbo::StreamsChannel.broadcast_replace_to(
+      "item_#{id}_status",
+      target: "item-status-badge",
+      partial: "chat_rooms/item_status_banner",
+      locals: { item: self }
+    )
   end
 end

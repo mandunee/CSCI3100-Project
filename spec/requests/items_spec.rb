@@ -129,6 +129,20 @@ RSpec.describe "Items", type: :request do
       end.to change(Item, :count).by(-1)
     end
 
+    it "DELETE /items/:id returns turbo stream with updated my-items list" do
+      item
+
+      expect do
+        delete item_path(item), headers: { "ACCEPT" => "text/vnd.turbo-stream.html" }
+      end.to change(Item, :count).by(-1)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("target=\"items-list\"")
+      expect(response.body).to include("No listings yet")
+      expect(response.body).not_to include("Test Item")
+    end
+
     it "prevents deleting another user's item" do
       other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
       
@@ -196,33 +210,21 @@ RSpec.describe "Items", type: :request do
       expect(item.reload.price).to eq(100)
     end
 
-    it "PATCH /items/:id rejects an invalid status value" do
-      item
+    it "PATCH /items/:id ignores status params outside chat-room flow" do
+      item.update!(status: "Available", reserved_at: nil)
 
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "pending" } }
-
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("Status is not included in the list")
-      expect(item.reload.status).to be_nil
-    end
-
-    it "PATCH /items/:id sets reserved_at when status changes to Reserved" do
-      item
-
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Reserved" } }
+      patch item_path(item), params: {
+        item: {
+          title: item.title,
+          description: item.description,
+          price: item.price,
+          state: item.state,
+          status: "Sold"
+        }
+      }
 
       expect(response).to be_redirect
-      expect(item.reload.status).to eq("Reserved")
-      expect(item.reserved_at).to be_present
-    end
-
-    it "PATCH /items/:id clears reserved_at when status changes away from Reserved" do
-      item.update!(status: "Reserved", reserved_at: 1.hour.ago)
-
-      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Sold" } }
-
-      expect(response).to be_redirect
-      expect(item.reload.status).to eq("Sold")
+      expect(item.reload.status).to eq("Available")
       expect(item.reserved_at).to be_nil
     end
 

@@ -1,14 +1,11 @@
-Feature: Homepage Listing Visibility
+@javascript
+Feature: Google Map On Item Detail
   As a student buyer
-  I want to browse listings on the homepage
-  So I can quickly find items to view
+  I want to see the exact pickup location of an item on a map
+  So that I can assess logistics before messaging the seller
 
-  Scenario: Viewing listing summary on the homepage
-    Given I am on the home page
-    Then I should see "listings"
-
-  Scenario: Searching from the homepage
-    Given I am on the home page
-    When I fill in "query" with "chair"
-    And I press "Search"
-    Then I should see "listings"
+  Scenario: Viewing an item's specific pickup location
+    Given an item "CUHK Hoodie" exists with coordinates 22.4192, 114.2068
+    When I am on the details page for "CUHK Hoodie"
+    Then I should see an element with id "single-item-map"
+    And I should see either "Detecting your location" or "Map unavailable"

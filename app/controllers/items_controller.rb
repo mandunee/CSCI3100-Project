@@ -5,11 +5,12 @@ class ItemsController < ApplicationController
   before_action :set_item, only: [:edit, :update, :destroy, :delete_image]
 
   def index
-    @items = current_user.items.order(created_at: :desc)
     query = normalized_query(params[:query])
 
     if query.present?
-      @items = @items.search_by_keyword(query)
+      @items = Item.not_sold.search_by_keyword(query).order(created_at: :desc)
+    else
+      @items = current_user.items.order(created_at: :desc)
     end
 
     respond_to do |format|
@@ -51,14 +52,7 @@ class ItemsController < ApplicationController
       end
     end
 
-    attrs = item_params
-    if attrs[:status] == "Reserved" && @item.status != "Reserved"
-      attrs = attrs.merge(reserved_at: Time.current)
-    elsif attrs[:status].present? && attrs[:status] != "Reserved"
-      attrs = attrs.merge(reserved_at: nil)
-    end
-
-    if @item.update(attrs)
+    if @item.update(item_params)
       redirect_back fallback_location: @item, notice: "Item was successfully updated."
     else
       render :edit, status: :unprocessable_content
@@ -67,7 +61,13 @@ class ItemsController < ApplicationController
 
   def destroy
     @item.destroy
-    redirect_to items_url, notice: "Item was successfully destroyed."
+
+    respond_to do |format|
+      format.turbo_stream do
+        @items = current_user.items.order(created_at: :desc)
+      end
+      format.html { redirect_to items_url, notice: "Item was successfully destroyed." }
+    end
   end
 
   def delete_image
@@ -86,7 +86,7 @@ class ItemsController < ApplicationController
 
   def item_params
     params.require(:item).permit(
-      :title, :description, :price, :state, :status,
+      :title, :description, :price, :state,
       :college_id, :pickup_location, :hostel_name,
       :location_is_public,
       images: []

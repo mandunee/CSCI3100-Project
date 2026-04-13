@@ -17,22 +17,32 @@ export default class extends Controller {
     }
 
     this.timeout = setTimeout(() => {
-      fetch(`/items?query=${query}`, {
+      fetch(`/autocomplete?query=${encodeURIComponent(query)}`, {
         headers: { "Accept": "text/vnd.turbo-stream.html" }
       })
-      .then(response => response.text())
-      .then(html => {
-        Turbo.renderStreamMessage(html)
-        setTimeout(() => {
-          this.resultsTarget.classList.remove("hidden")
-        }, 100)
+      .then(response => {
+        if (response.ok) return response.text();
+        throw new Error("Network response failed.");
       })
+      .then(html => {
+        if (typeof window.Turbo !== "undefined") {
+          window.Turbo.renderStreamMessage(html);
+        } else if (typeof Turbo !== "undefined") {
+          Turbo.renderStreamMessage(html);
+        }
+        setTimeout(() => {
+          this.resultsTarget.classList.remove("hidden");
+        }, 50);
+      })
+      .catch(error => console.error("Search Error:", error));
     }, 300)
   }
 
   hide(event) {
-    if (!this.element.contains(event.relatedTarget)) {
-      this.resultsTarget.classList.add("hidden")
-    }
+    setTimeout(() => {
+      if (!this.element.contains(document.activeElement)) {
+        this.resultsTarget.classList.add("hidden");
+      }
+    }, 150)
   }
 }

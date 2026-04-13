@@ -11,7 +11,16 @@ Given('an item {string} exists sold by {string}') do |item_title, seller_name|
   @item = Item.create!(title: item_title, description: "Good condition", price: 50.0, state: "Good", user: @seller, college: @seller.college)
 end
 
+Given('an item with {int} character title exists sold by {string}') do |length, _seller_name|
+  long_title = "T" * length
+  @item = Item.create!(title: long_title, description: "Good condition", price: 50.0, state: "Good", user: @seller, college: @seller.college)
+end
+
 Given('a chat room exists between {string} and {string} for {string}') do |buyer_name, seller_name, item_title|
+  @chat_room = ChatRoom.create!(item: @item, buyer: @buyer, seller: @seller)
+end
+
+Given('a chat room exists between {string} and {string} for the long title item') do |_buyer_name, _seller_name|
   @chat_room = ChatRoom.create!(item: @item, buyer: @buyer, seller: @seller)
 end
 
@@ -176,6 +185,40 @@ When('{string} starts a new chat room for {string}') do |first_name, item_title|
   end
 end
 
+Given('{string} opens the chat room for {string} as buyer') do |first_name, item_title|
+  Capybara.using_session(first_name) do
+    log_in_as(first_name)
+    user = User.find_by!(first_name: first_name)
+    item = Item.find_by!(title: item_title)
+    room = ChatRoom.find_by!(item: item, buyer: user)
+    visit chat_room_path(room)
+    expect(page).to have_css('#messages')
+  end
+end
+
+Given('{string} opens the chat room for {string} with buyer {string}') do |seller_name, item_title, buyer_name|
+  Capybara.using_session(seller_name) do
+    log_in_as(seller_name)
+    item = Item.find_by!(title: item_title)
+    buyer = User.find_by!(first_name: buyer_name)
+    room = ChatRoom.find_by!(item: item, buyer: buyer)
+    visit chat_room_path(room)
+    expect(page).to have_css('#messages')
+  end
+end
+
+When('{string} confirms and presses {string}') do |first_name, button|
+  Capybara.using_session(first_name) do
+    unless page.has_button?(button, wait: 0.5)
+      find('summary[data-status-menu-trigger="true"]', wait: 5).click
+    end
+
+    accept_confirm do
+      click_button(button)
+    end
+  end
+end
+
 When('I submit a chat room create request for {string}') do |item_title|
   item = Item.find_by!(title: item_title)
   page.driver.submit(:post, chat_rooms_path, { item_id: item.id })
@@ -234,6 +277,16 @@ Then('{string} should not see {string}') do |first_name, text|
   Capybara.using_session(first_name) do
     expect(page).to have_no_content(text, wait: 5)
   end
+end
+
+Then('the status actions trigger should be non-wrapping') do
+  trigger = find('summary[data-status-menu-trigger="true"]', wait: 5)
+  expect(trigger[:class]).to include('whitespace-nowrap')
+end
+
+Then('the chat item title should be truncated') do
+  title = find('#chat-item-title', wait: 5)
+  expect(title[:class]).to include('truncate')
 end
 
 Then('{string} should have {int} unread in this chat room') do |first_name, count|

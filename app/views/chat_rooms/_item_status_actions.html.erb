@@ -1,0 +1,42 @@
+<% item = chat_room.item %>
+<% if current_user.id == chat_room.seller_id %>
+  <% if ["Available", "Reserved"].include?(item.status) %>
+    <details class="relative">
+      <summary data-status-menu-trigger="true" class="list-none cursor-pointer text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-200 px-1.5 py-1 rounded-lg transition whitespace-nowrap inline-flex items-center gap-1">
+        <%= render partial: "chat_rooms/item_status_banner", locals: { item: item } %>
+        <svg class="w-3.5 h-3.5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </summary>
+
+      <div class="absolute right-0 mt-1 w-52 bg-white border border-gray-200 rounded-lg shadow-lg p-2 z-10 space-y-1">
+        <% if item.status == "Available" %>
+          <%= button_to "Reserve for this buyer", reserve_item_chat_room_path(chat_room), method: :patch,
+              data: {
+                confirm: "Reserve this item for this buyer? This will notify other open chats.",
+                turbo_confirm: "Reserve this item for this buyer? This will notify other open chats."
+              },
+              class: "w-full text-left text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 px-3 py-2 rounded-md transition" %>
+        <% elsif item.status == "Reserved" %>
+          <%= button_to "Release reservation", release_item_chat_room_path(chat_room), method: :patch,
+              data: {
+                confirm: "Release this reservation and make the item available again?",
+                turbo_confirm: "Release this reservation and make the item available again?"
+              },
+              class: "w-full text-left text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 px-3 py-2 rounded-md transition" %>
+
+          <%= button_to "Mark as sold", mark_sold_chat_room_path(chat_room), method: :patch,
+              data: {
+                confirm: "Mark this item as sold? This cannot be undone.",
+                turbo_confirm: "Mark this item as sold? This cannot be undone."
+              },
+              class: "w-full text-left text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 px-3 py-2 rounded-md transition" %>
+        <% end %>
+      </div>
+    </details>
+  <% else %>
+    <%= render partial: "chat_rooms/item_status_banner", locals: { item: item } %>
+  <% end %>
+<% else %>
+  <%= render partial: "chat_rooms/item_status_banner", locals: { item: item } %>
+<% end %>
