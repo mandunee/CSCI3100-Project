@@ -13,6 +13,9 @@ Rails.application.routes.draw do
 
     member do
       patch :mark_read
+      patch :reserve_item
+      patch :release_item
+      patch :mark_sold
     end
 
     resources :messages, only: [:create]

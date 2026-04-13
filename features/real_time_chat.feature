@@ -92,3 +92,34 @@ Feature: Real Time Chat
     When "Bob" starts a new chat room for "Textbook"
     And "Bob" starts a new chat room for "Textbook"
     Then "Bob" should have exactly 1 chat room for "Textbook"
+
+  @javascript
+  Scenario: Reserving in one chat updates status in other open chats
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And a user "Alice" exists
+    And "Alice" starts a new chat room for "Textbook"
+    And "Alice" opens the chat room for "Textbook" as buyer
+    And "Sam" opens the chat room for "Textbook" with buyer "Bob"
+    When "Sam" confirms and presses "Reserve for this buyer"
+    Then "Alice" should see "Reserved" in the current page
+
+  Scenario: Long item titles stay safe in the header
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item with 100 character title exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for the long title item
+    And I am logged in as "Sam"
+    And I am on the chat room page
+    Then the chat item title should be truncated
+
+  Scenario: Status badge trigger stays on one line
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And I am logged in as "Sam"
+    And I am on the chat room page
+    Then the status actions trigger should be non-wrapping

@@ -1,6 +1,6 @@
 class ChatRoomsController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_chat_room, only: [:show, :destroy, :mark_read]
+  before_action :set_chat_room, only: [:show, :destroy, :mark_read, :reserve_item, :release_item, :mark_sold]
 
   def index
     @chat_rooms = current_user.inbox_chat_rooms
@@ -83,6 +83,39 @@ class ChatRoomsController < ApplicationController
     head :ok
   end
 
+  def reserve_item
+    return unless require_seller!
+
+    transition_item_status(
+      expected_status: "Available",
+      attrs: { status: "Reserved", reserved_at: Time.current },
+      success_notice: "Item reserved for this buyer.",
+      failure_alert: ->(item) { "Item is currently #{item.status.to_s.downcase}." }
+    )
+  end
+
+  def release_item
+    return unless require_seller!
+
+    transition_item_status(
+      expected_status: "Reserved",
+      attrs: { status: "Available", reserved_at: nil },
+      success_notice: "Reservation released. Item is available again.",
+      failure_alert: "Only reserved items can be released."
+    )
+  end
+
+  def mark_sold
+    return unless require_seller!
+
+    transition_item_status(
+      expected_status: "Reserved",
+      attrs: { status: "Sold", reserved_at: nil },
+      success_notice: "Item marked as sold. This cannot be undone.",
+      failure_alert: "Only reserved items can be marked sold."
+    )
+  end
+
   private
 
   def set_chat_room
@@ -95,5 +128,25 @@ class ChatRoomsController < ApplicationController
     [ request.headers["Purpose"], request.headers["Sec-Purpose"], request.headers["X-Moz"] ].compact.any? do |value|
       value.to_s.include?("prefetch")
     end
+  end
+
+  def require_seller!
+    return true if @chat_room.seller_id == current_user.id
+
+    redirect_to @chat_room, alert: "Only the seller can update item status."
+    false
+  end
+
+  def transition_item_status(expected_status:, attrs:, success_notice:, failure_alert:)
+    item = @chat_room.item
+
+    if item.status == expected_status
+      item.update!(attrs)
+      redirect_to @chat_room, notice: success_notice
+      return
+    end
+
+    alert_message = failure_alert.respond_to?(:call) ? failure_alert.call(item) : failure_alert
+    redirect_to @chat_room, alert: alert_message
   end
 end

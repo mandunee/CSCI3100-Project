@@ -27,6 +27,25 @@ RSpec.describe "Home", type: :request do
     Item.create!(title: "Desk Lamp", description: "Warm light", price: 80, state: "Good", user: seller, college: college)
   end
 
+  it "hides sold items from the main marketplace listing" do
+    Item.create!(title: "Sold Laptop", description: "Already sold", price: 300, state: "Good", status: "Sold", user: seller, college: college)
+
+    get root_path
+
+    expect(response).to have_http_status(:success)
+    expect(response.body).to include("Laptop")
+    expect(response.body).not_to include("Sold Laptop")
+  end
+
+  it "hides sold items from marketplace search results" do
+    Item.create!(title: "Sold Macbook", description: "Already sold", price: 300, state: "Good", status: "Sold", user: seller, college: college)
+
+    get root_path, params: { query: "Macbook" }
+
+    expect(response).to have_http_status(:success)
+    expect(response.body).not_to include("Sold Macbook")
+  end
+
   it "shows search results for matching query" do
     get root_path, params: { query: "Laptop" }
 

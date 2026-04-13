@@ -259,4 +259,63 @@ RSpec.describe "ChatRooms", type: :request do
       expect(response).to have_http_status(:forbidden)
     end
   end
+
+  describe "PATCH /chat_rooms/:id item status transitions" do
+    it "allows seller to reserve an available item from the chat room" do
+      sign_out buyer
+      sign_in seller
+
+      patch reserve_item_chat_room_path(chat_room)
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(flash[:notice]).to eq("Item reserved for this buyer.")
+      expect(item.reload.status).to eq("Reserved")
+      expect(item.reserved_at).to be_present
+    end
+
+    it "blocks buyer from changing item status" do
+      patch reserve_item_chat_room_path(chat_room)
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(flash[:alert]).to eq("Only the seller can update item status.")
+      expect(item.reload.status).to eq("Available")
+    end
+
+    it "allows seller to release a reserved item" do
+      item.update!(status: "Reserved", reserved_at: 1.hour.ago)
+      sign_out buyer
+      sign_in seller
+
+      patch release_item_chat_room_path(chat_room)
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(flash[:notice]).to eq("Reservation released. Item is available again.")
+      expect(item.reload.status).to eq("Available")
+      expect(item.reserved_at).to be_nil
+    end
+
+    it "allows seller to mark a reserved item as sold" do
+      item.update!(status: "Reserved", reserved_at: 30.minutes.ago)
+      sign_out buyer
+      sign_in seller
+
+      patch mark_sold_chat_room_path(chat_room)
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(flash[:notice]).to eq("Item marked as sold. This cannot be undone.")
+      expect(item.reload.status).to eq("Sold")
+      expect(item.reserved_at).to be_nil
+    end
+
+    it "does not allow marking sold directly from available" do
+      sign_out buyer
+      sign_in seller
+
+      patch mark_sold_chat_room_path(chat_room)
+
+      expect(response).to redirect_to(chat_room_path(chat_room))
+      expect(flash[:alert]).to eq("Only reserved items can be marked sold.")
+      expect(item.reload.status).to eq("Available")
+    end
+  end
 end
