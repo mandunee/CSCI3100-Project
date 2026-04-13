@@ -42,3 +42,9 @@ When('I press {string}') do |button|
     click_button(button)
   end
 end
+
+When('I confirm and press {string}') do |button|
+  accept_confirm do
+    click_button(button)
+  end
+end

@@ -129,6 +129,20 @@ RSpec.describe "Items", type: :request do
       end.to change(Item, :count).by(-1)
     end
 
+    it "DELETE /items/:id returns turbo stream with updated my-items list" do
+      item
+
+      expect do
+        delete item_path(item), headers: { "ACCEPT" => "text/vnd.turbo-stream.html" }
+      end.to change(Item, :count).by(-1)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.media_type).to eq("text/vnd.turbo-stream.html")
+      expect(response.body).to include("target=\"items-list\"")
+      expect(response.body).to include("No listings yet")
+      expect(response.body).not_to include("Test Item")
+    end
+
     it "prevents deleting another user's item" do
       other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
       

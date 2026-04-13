@@ -68,7 +68,13 @@ class ItemsController < ApplicationController
 
   def destroy
     @item.destroy
-    redirect_to items_url, notice: "Item was successfully destroyed."
+
+    respond_to do |format|
+      format.turbo_stream do
+        @items = current_user.items.order(created_at: :desc)
+      end
+      format.html { redirect_to items_url, notice: "Item was successfully destroyed." }
+    end
   end
 
   def delete_image
