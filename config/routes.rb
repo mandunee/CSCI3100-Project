@@ -20,6 +20,6 @@ Rails.application.routes.draw do
 
     resources :messages, only: [:create]
   end
-
+  get "autocomplete", to: "home#autocomplete"
   root "home#index"
 end

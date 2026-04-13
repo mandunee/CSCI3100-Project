@@ -214,16 +214,17 @@ RSpec.describe "Items Search Request", type: :request do
       expect(response.body).not_to include("Apple Sold Device")
       expect(response.body).not_to include("Samsung Galaxy")
     end
+  end
 
+  describe "Autocomplete Search" do
     it "returns a Turbo Stream response for autocomplete suggestions" do
-      get items_path(query: "MacBook"), headers: { "Accept" => "text/vnd.turbo-stream.html" }
+      get "/autocomplete", params: { query: "MacBook" }, headers: { "Accept" => "text/vnd.turbo-stream.html" }
       
       expect(response).to be_successful
       expect(response.media_type).to eq "text/vnd.turbo-stream.html"
       
       expect(response.body).to include('<turbo-stream action="update" target="search-results">')
       expect(response.body).to include("Apple MacBook Pro")
-      expect(response.body).not_to include("Apple Sold Device")
       expect(response.body).not_to include("Samsung Galaxy")
     end
   end

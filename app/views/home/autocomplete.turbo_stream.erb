@@ -1,0 +1,15 @@
+<turbo-stream action="update" target="search-results">
+  <template>
+    <% if @items.any? %>
+      <ul class="divide-y divide-gray-100">
+        <% @items.limit(5).each do |item| %>
+          <li>
+            <%= link_to item.title, item_path(item), class: "block px-4 py-2 hover:bg-gray-50", data: { turbo: false } %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <div class="px-4 py-2 text-gray-500 text-sm">No results found.</div>
+    <% end %>
+  </template>
+</turbo-stream>
