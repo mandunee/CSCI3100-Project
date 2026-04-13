@@ -87,3 +87,33 @@ end
 Then('an item titled {string} should not exist') do |title|
   expect(Item.exists?(title: title)).to be(false)
 end
+
+When('I type {string} into the search box') do |query|
+  search_input = find('input[data-search-target="input"]')
+  search_input.set(query)
+  page.execute_script("arguments[0].dispatchEvent(new Event('input', { bubbles: true }));", search_input)
+end
+
+Then('I should see a search dropdown containing {string}') do |content|
+  expect(page).to have_css('#search-results:not(.hidden)', wait: 10)
+  
+  within('#search-results') do
+    expect(page).to have_content(content)
+  end
+end
+
+Then('I should see {string} in the search dropdown') do |content|
+  within('#search-results') do
+    expect(page).to have_content(content)
+  end
+end
+
+Then('I should not see {string} in the search dropdown') do |content|
+  within('#search-results') do
+    expect(page).not_to have_content(content)
+  end
+end
+
+Then('the search dropdown should be hidden') do
+  expect(page).to have_css('#search-results.hidden', visible: :all, wait: 5)
+end

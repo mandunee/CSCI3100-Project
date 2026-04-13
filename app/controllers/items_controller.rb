@@ -13,6 +13,10 @@ class ItemsController < ApplicationController
       @items = @items.search_by_keyword(query)
     end
 
+    respond_to do |format|
+      format.html
+      format.turbo_stream
+    end
   end
 
   def show
