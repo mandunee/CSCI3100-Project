@@ -46,3 +46,30 @@ Feature: Item Management
     When I press "Destroy"
     Then I should see "Item was successfully destroyed"
     And I should not see "To Be Deleted"
+
+  Scenario: Creating a new item with negative price is rejected
+    When I visit the new item page
+    And I fill in "Title" with "Bad Price Item"
+    And I choose "Good" for "Condition"
+    And I fill in "Description" with "Should fail"
+    And I fill in "Price" with "-1"
+    And I press "Create Listing"
+    Then I should see "Price must be greater than or equal to 0"
+
+  Scenario: Non-owner cannot see edit action on item details
+    Given I have an item titled "Owner Secret Item" with price "300.0"
+    And a user "Alice" exists
+    And I am logged in as "Alice"
+    When I am on the item page for "Owner Secret Item"
+    Then I should not see "Edit Item"
+
+  Scenario: Item title is rendered safely when containing script-like content
+    When I visit the new item page
+    And I fill in "Title" with "<script>alert('xss')</script>"
+    And I choose "Good" for "Condition"
+    And I fill in "Description" with "Safe render check"
+    And I fill in "Price" with "88"
+    And I press "Create Listing"
+    Then I should see "<script>alert('xss')</script>"
+    And the raw HTML should not include "<script>alert('xss')</script>"
+    And the raw HTML should include "&lt;script&gt;alert(&#39;xss&#39;)&lt;/script&gt;"

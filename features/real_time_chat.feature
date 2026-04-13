@@ -3,6 +3,14 @@ Feature: Real Time Chat
   I want to send messages instantly in a chat room
   So that I can negotiate a deal quickly
 
+  Scenario: Seller cannot start a chat with their own item
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And I am logged in as "Sam"
+    When I submit a chat room create request for "Textbook"
+    Then I should see "You cannot message yourself."
+
   Scenario: Sending a message updates the chat room immediately
     Given the following college exists: "Shaw College"
     And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
@@ -14,6 +22,16 @@ Feature: Real Time Chat
     And I press "Send"
     Then I should see "Is this still available?" in the chat window
     And I should see "Is this still available?" exactly 1 time in the chat window
+
+  Scenario: Sending an empty message is rejected
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And a chat room exists between "Bob" and "Sam" for "Textbook"
+    And I am logged in as "Bob"
+    When I submit a message create request with content "" for the current chat room
+    Then the response status should be 422
+    And the current chat room should have 0 messages
 
   Scenario: Graceful handling when an item is deleted during an active chat
     Given the following college exists: "Shaw College"
@@ -65,3 +83,12 @@ Feature: Real Time Chat
     When I record the chat input height
     And I type multiline content in the chat input
     Then the chat input height should increase
+
+  Scenario: Starting chat twice does not create duplicate chat rooms
+    Given the following college exists: "Shaw College"
+    And a buyer "Buyer" "Bob" and a seller "Seller" "Sam" exist
+    And an item "Textbook" exists sold by "Sam"
+    And I am logged in as "Bob"
+    When "Bob" starts a new chat room for "Textbook"
+    And "Bob" starts a new chat room for "Textbook"
+    Then "Bob" should have exactly 1 chat room for "Textbook"

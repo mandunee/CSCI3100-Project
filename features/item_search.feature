@@ -24,6 +24,13 @@ Feature: Item Search using pg_search
     Then I should see "Calculus Textbook"
     And I should not see "Physics Textbook"
 
+  Scenario: Searching ignores leading and trailing whitespace
+    When I am on the home page
+    And I fill in "query" with "   Calculus   "
+    And I press "Search"
+    Then I should see "Calculus Textbook"
+    And I should not see "Physics Textbook"
+
   Scenario: Searching by description
     When I am on the home page
     And I fill in "query" with "physics"

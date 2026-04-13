@@ -1,4 +1,5 @@
 require "timeout"
+require "json"
 
 Given('a buyer {string} {string} and a seller {string} {string} exist') do |first_name1, last_name1, first_name2, last_name2|
   college = College.find_or_create_by!(name: "Shaw College")
@@ -161,6 +162,12 @@ When('{string} sends {string} in the chat room') do |first_name, message|
   Message.create!(chat_room: @chat_room, user: user, content: message)
 end
 
+When('I submit a message create request with content {string} for the current chat room') do |content|
+  page.driver.submit(:post, chat_room_messages_path(@chat_room), {
+    message: { content: content }
+  })
+end
+
 When('{string} starts a new chat room for {string}') do |first_name, item_title|
   Capybara.using_session(first_name) do
     log_in_as(first_name)
@@ -169,10 +176,52 @@ When('{string} starts a new chat room for {string}') do |first_name, item_title|
   end
 end
 
+When('I submit a chat room create request for {string}') do |item_title|
+  item = Item.find_by!(title: item_title)
+  page.driver.submit(:post, chat_rooms_path, { item_id: item.id })
+end
+
+When('I directly visit the current chat room URL') do
+  visit chat_room_path(@chat_room)
+end
+
+When('I request unread snapshot JSON') do
+  page.driver.get(unread_snapshot_chat_rooms_path(format: :json))
+end
+
+When('I mark the current chat room as read via endpoint') do
+  page.driver.submit(:patch, mark_read_chat_room_path(@chat_room), {})
+end
+
+Then('the response status should be {int}') do |status_code|
+  expect(page.status_code).to eq(status_code)
+end
+
+Then('the response JSON should contain key {string}') do |key|
+  json = JSON.parse(page.body)
+  expect(json).to have_key(key)
+end
+
+Then('{string} should have exactly {int} chat room for {string}') do |first_name, expected_count, item_title|
+  user = User.find_by!(first_name: first_name)
+  item = Item.find_by!(title: item_title)
+
+  count = ChatRoom.where(item: item, buyer: user, seller: item.user).count
+  expect(count).to eq(expected_count)
+end
+
 Then('{string} should see {string} in the current page') do |first_name, text|
   Capybara.using_session(first_name) do
     expect(page).to have_content(text, wait: 5)
   end
+end
+
+Then('the raw HTML should include {string}') do |text|
+  expect(page.html).to include(text)
+end
+
+Then('the raw HTML should not include {string}') do |text|
+  expect(page.html).not_to include(text)
 end
 
 Then('{string} should see {string}') do |first_name, text|
@@ -200,6 +249,10 @@ Then('{string} should have {int} unread in this chat room') do |first_name, coun
                  end
 
   expect(unread_count).to eq(count)
+end
+
+Then('the current chat room should have {int} messages') do |count|
+  expect(@chat_room.messages.reload.count).to eq(count)
 end
 
 Then('the latest chat message should be sent by {string}') do |first_name|
