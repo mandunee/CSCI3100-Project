@@ -5,11 +5,12 @@ class ItemsController < ApplicationController
   before_action :set_item, only: [:edit, :update, :destroy, :delete_image]
 
   def index
-    @items = current_user.items.order(created_at: :desc)
     query = normalized_query(params[:query])
 
     if query.present?
-      @items = @items.search_by_keyword(query)
+      @items = Item.search_by_keyword(query).order(created_at: :desc)
+    else
+      @items = current_user.items.order(created_at: :desc)
     end
 
     respond_to do |format|
