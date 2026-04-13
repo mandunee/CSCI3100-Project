@@ -62,6 +62,17 @@ RSpec.describe Item, type: :model do
     expect(valid_price_item).to be_valid
   end
 
+  it "filters items with public locations" do
+    college = College.create!(name: "Location Scope College")
+    seller = User.create!(email: "location@test.com", password: "password", first_name: "Location", last_name: "User", college: college)
+
+    public_item = Item.create!(title: "Public Desk", description: "Visible on map", price: 50, state: "Good", location_is_public: true, user: seller, college: college)
+    private_item = Item.create!(title: "Private Chair", description: "Hidden from map", price: 30, state: "Good", location_is_public: false, user: seller, college: college)
+
+    expect(Item.with_public_location).to include(public_item)
+    expect(Item.with_public_location).not_to include(private_item)
+  end
+
   describe '.search_by_keyword' do
     let!(:college) { College.create!(name: "Search Test College") }
     let!(:user) { User.create!(email: "searcher@test.com", password: "password", first_name: "Test", last_name: "User", college: college) }
@@ -186,21 +197,5 @@ RSpec.describe "Items Search Request", type: :request do
       expect(response.body).to include("Apple MacBook Pro")
       expect(response.body).not_to include("Samsung Galaxy")
     end
-  end
-end
-
-# app/services/location_geocoder.rb
-def self.set_coordinates(item)
-  return unless item.college.present?
-  
-  coords = COLLEGE_DATA[item.college.name]
-  if coords
-    item.latitude = coords[:lat]
-    item.longitude = coords[:lng]
-  else
-    # FALLBACK: If college isn't in our list (like in some tests), 
-    # give it default CUHK coordinates so it doesn't crash.
-    item.latitude ||= 22.4192
-    item.longitude ||= 114.2068
   end
 end

@@ -1,5 +1,4 @@
 class Item < ApplicationRecord
-
   SEARCH_DICTIONARY_CACHE_KEY = "items:title_dictionary:v1".freeze
   TITLE_MAX_LENGTH = 100
   DESCRIPTION_MAX_LENGTH = 1000
@@ -23,8 +22,8 @@ class Item < ApplicationRecord
   validates :description, length: { maximum: DESCRIPTION_MAX_LENGTH }
   validates :state, presence: true, inclusion: { in: VALID_STATES }
   validates :price, presence: true, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: PRICE_MAX }
-  validates :price, presence: true, numericality: { greater_than_or_equal_to: 0 }
   validate :acceptable_images
+  scope :with_public_location, -> { where(location_is_public: true) }
  
   def self.suggest_keyword(query)
     normalized_query = query.to_s.downcase.strip
@@ -66,5 +65,4 @@ class Item < ApplicationRecord
   def clear_search_dictionary_cache
     Rails.cache.delete(SEARCH_DICTIONARY_CACHE_KEY)
   end
-scope :with_public_location, -> { where(location_is_public: true) }
 end

@@ -9,7 +9,7 @@ RSpec.describe LocationGeocoder, type: :service do
     it "assigns correct coordinates for a supported college" do
       item.college = morningside
       LocationGeocoder.set_coordinates(item)
-      
+
       expect(item.latitude).to eq(22.4213)
       expect(item.longitude).to eq(114.2078)
     end
@@ -17,7 +17,7 @@ RSpec.describe LocationGeocoder, type: :service do
     it "does not crash and assigns nothing if college is nil" do
       item.college = nil
       LocationGeocoder.set_coordinates(item)
-      
+
       expect(item.latitude).to be_nil
       expect(item.longitude).to be_nil
     end
@@ -31,15 +31,13 @@ RSpec.describe LocationGeocoder, type: :service do
     end
 
     it "updates coordinates when a college is changed" do
-      # Start with Morningside
       item.college = morningside
       LocationGeocoder.set_coordinates(item)
-      
-      # Change to Shaw
+
       shaw = College.find_or_create_by!(name: "Shaw College")
       item.college = shaw
       LocationGeocoder.set_coordinates(item)
-      
+
       expect(item.latitude).to eq(22.4261)
       expect(item.longitude).to eq(114.2065)
     end

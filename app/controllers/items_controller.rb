@@ -1,7 +1,6 @@
 class ItemsController < ApplicationController
   SEARCH_QUERY_MAX_LENGTH = 100
 
-  # Users can only see items (i.e. can't interact) before logging in
   before_action :authenticate_user!, except: [:show]
   before_action :set_item, only: [:edit, :update, :destroy, :delete_image]
 
@@ -27,19 +26,19 @@ class ItemsController < ApplicationController
     @item = current_user.items.build
   end
 
-def create
-  @item = current_user.items.build(item_params)
-  @item.college = current_user.college
-  @item.status = "available"
+  def create
+    @item = current_user.items.build(item_params)
+    @item.college = current_user.college
+    @item.status = "available"
 
-  LocationGeocoder.set_coordinates(@item)
+    LocationGeocoder.set_coordinates(@item)
 
-  if @item.save
-    redirect_to @item, notice: "Item was successfully created."
-  else
-    render :new, status: :unprocessable_content
+    if @item.save
+      redirect_to @item, notice: "Item was successfully created."
+    else
+      render :new, status: :unprocessable_content
+    end
   end
-end
 
   def edit
   end
@@ -86,13 +85,13 @@ end
   end
 
   def item_params
-  params.require(:item).permit(
-    :title, :description, :price, :state, :status,
-    :college_id, :pickup_location, :hostel_name,
-    :location_is_public,   # <-- add this
-    images: []
-  )
-end
+    params.require(:item).permit(
+      :title, :description, :price, :state, :status,
+      :college_id, :pickup_location, :hostel_name,
+      :location_is_public,
+      images: []
+    )
+  end
 
   def normalized_query(raw_query)
     raw_query.to_s.strip.first(SEARCH_QUERY_MAX_LENGTH)

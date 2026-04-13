@@ -1,7 +1,7 @@
 class AppearanceChannel < ApplicationCable::Channel
   def subscribed
-    count = redis_connection.incr(online_key)
-    current_user.update!(online: true) if count == 1
+    current_user.update!(online: true)
+    redis_connection.incr(online_key)
   rescue Redis::CannotConnectError
     current_user.update!(online: true)
   end
