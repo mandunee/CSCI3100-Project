@@ -82,6 +82,7 @@
   <div class="mt-6">
     <h3 class="text-lg font-bold text-gray-900 mb-3">Pickup Location</h3>
     <div id="single-item-map" 
+         data-turbo-cache="false" 
          style="height: 300px; width: 100%;" 
          class="rounded-2xl border border-gray-100 shadow-sm bg-gray-50"
          data-lat="<%= @item.latitude %>"
@@ -163,7 +164,8 @@
     let itemMarker = null;
     let isMapInitializing = false;
 
-    function initSingleMap() {
+    // Expose globally for Google Maps callback
+    window.initSingleMap = function() {
       const el = document.getElementById('single-item-map');
       if (!el || !el.dataset.lat || !el.dataset.lng) return;
       if (typeof google === 'undefined' || !google.maps) return;
@@ -271,7 +273,7 @@
           isMapInitializing = false;
         }
       }
-    }
+    };
 
     document.addEventListener('turbo:before-cache', () => {
       if (mapInstance) {
@@ -297,10 +299,16 @@
     });
 
     document.addEventListener('turbo:load', () => {
-      if (typeof google !== 'undefined') initSingleMap();
-    });
+    setTimeout(() => {
+       if (typeof google !== 'undefined' && window.initSingleMap) {
+      window.initSingleMap();
+       }
+     }, 300);
+   });
 
-    if (typeof google !== 'undefined') initSingleMap();
+    if (typeof google !== 'undefined' && window.initSingleMap) {
+      window.initSingleMap();
+    }
   })();
 </script>
 
