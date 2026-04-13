@@ -98,6 +98,13 @@
       <p id="walking-time">📍 Detecting your location to calculate walking time...</p>
     </div>
 
+   <div class="mt-2 text-right">
+    <button onclick="if(window.initSingleMap) window.initSingleMap()" 
+            class="text-xs text-primary-600 underline">
+      ⟲ Retry Map
+    </button>
+   </div>
+
     <!-- Step-by-Step Directions Panel -->
     <div class="mt-3">
       <button onclick="document.getElementById('directions-steps').classList.toggle('hidden')" 
