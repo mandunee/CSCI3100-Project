@@ -1,0 +1,102 @@
+<div style="max-width: 600px; margin: 0 auto;">
+
+  <!-- Header -->
+  <div style="background-color: #c026d3; padding: 28px 32px; border-radius: 12px 12px 0 0;">
+    <h1 style="color: white; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.3px;">CUHK Marketplace</h1>
+    <p style="color: #f5d0fe; margin: 6px 0 0; font-size: 14px;">Your Weekly Digest</p>
+  </div>
+
+  <!-- Body -->
+  <div style="background: white; padding: 32px; border-radius: 0 0 12px 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+
+    <p style="color: #374151; font-size: 16px; margin: 0 0 8px; font-weight: 500;">Hi <%= @user.first_name %>,</p>
+    <p style="color: #6b7280; font-size: 14px; margin: 0 0 32px; line-height: 1.6;">Here's your weekly update from CUHK Marketplace.</p>
+
+    <!-- Section 1: Unread Messages -->
+    <% if @unread_buyer_rooms.any? || @unread_seller_rooms.any? %>
+      <div style="margin-bottom: 32px;">
+        <h2 style="color: #111827; font-size: 15px; font-weight: 600; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #f3e8ff;">Messages waiting for you</h2>
+
+        <% @unread_buyer_rooms.each do |room| %>
+          <div style="display: flex; align-items: center; padding: 12px 14px; background-color: #fdf4ff; border-radius: 8px; margin-bottom: 8px;">
+            <div style="width: 8px; height: 8px; background-color: #c026d3; border-radius: 50%; margin-right: 12px; flex-shrink: 0;"></div>
+            <div>
+              <span style="color: #111827; font-weight: 600; font-size: 14px;"><%= room.item.title %></span>
+              <span style="color: #6b7280; font-size: 14px;"> &mdash; <%= pluralize(room.unread_count_buyer, "unread message") %> from <%= room.seller.first_name %></span>
+            </div>
+          </div>
+        <% end %>
+
+        <% @unread_seller_rooms.each do |room| %>
+          <div style="display: flex; align-items: center; padding: 12px 14px; background-color: #fdf4ff; border-radius: 8px; margin-bottom: 8px;">
+            <div style="width: 8px; height: 8px; background-color: #c026d3; border-radius: 50%; margin-right: 12px; flex-shrink: 0;"></div>
+            <div>
+              <span style="color: #111827; font-weight: 600; font-size: 14px;"><%= room.item.title %></span>
+              <span style="color: #6b7280; font-size: 14px;"> &mdash; <%= pluralize(room.unread_count_seller, "unread message") %> from <%= room.buyer.first_name %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Section 2: Your Listings -->
+    <% if @listings.any? %>
+      <div style="margin-bottom: 32px;">
+        <h2 style="color: #111827; font-size: 15px; font-weight: 600; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid #f3e8ff;">Your listings this week</h2>
+
+        <% @listings.each do |item| %>
+          <%
+            buyer_count  = item.chat_rooms.size
+            is_reserved  = item.status == "Reserved"
+            is_available = item.status == "Available"
+            is_old_unseen = is_available && item.created_at < 7.days.ago && buyer_count == 0
+
+            if is_reserved && item.reserved_at
+              seconds_left = [item.reserved_at + 24.hours - Time.current, 0].max
+              hours_left   = (seconds_left / 1.hour).floor
+              minutes_left = ((seconds_left % 1.hour) / 1.minute).floor
+            end
+          %>
+          <div style="padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px;">
+            <div style="font-weight: 600; color: #111827; font-size: 14px; margin-bottom: 4px;"><%= item.title %></div>
+            <div style="color: #6b7280; font-size: 13px; line-height: 1.6;">
+              <%= item.status %>
+              <% if buyer_count > 0 %>
+                &middot; <%= buyer_count == 1 ? "1 buyer has" : "#{buyer_count} buyers have" %> messaged you
+              <% end %>
+              <% if is_reserved && item.reserved_at %>
+                &middot; Reservation expires in <%= hours_left > 0 ? "#{hours_left}h #{minutes_left}m" : "#{minutes_left} minutes" %>
+              <% end %>
+              <% if is_old_unseen %>
+                &middot; Listed <%= (Date.current - item.created_at.to_date).to_i %> days ago with no inquiries &mdash; consider updating the price
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Section 3: New Listings in College -->
+    <% if @new_college_items.any? %>
+      <div style="margin-bottom: 32px;">
+        <h2 style="color: #111827; font-size: 15px; font-weight: 600; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 2px solid #f3e8ff;">New listings in <%= @user.college.name %></h2>
+        <p style="color: #6b7280; font-size: 13px; margin: 0 0 14px;"><%= @new_college_items.size == 1 ? "1 new item was" : "#{@new_college_items.size} new items were" %> posted in your college this week:</p>
+
+        <% @new_college_items.each do |item| %>
+          <div style="padding: 12px 14px; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px;">
+            <div style="font-weight: 600; color: #111827; font-size: 14px;"><%= item.title %></div>
+            <div style="color: #6b7280; font-size: 13px; margin-top: 3px;">
+              HK$<%= item.price.to_i %> &middot; <%= item.state %> &middot; posted by <%= item.user.first_name %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <!-- Footer -->
+    <div style="margin-top: 32px; padding-top: 20px; border-top: 1px solid #f3f4f6; text-align: center;">
+      <p style="color: #9ca3af; font-size: 12px; margin: 0;">&copy; <%= Date.current.year %> CUHK Second-hand Marketplace &mdash; CSCI3100 Project</p>
+    </div>
+
+  </div>
+</div>
