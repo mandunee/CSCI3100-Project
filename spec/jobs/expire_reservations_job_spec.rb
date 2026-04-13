@@ -12,22 +12,23 @@ RSpec.describe ExpireReservationsJob, type: :job do
     )
   end
 
-  it "expires old reservations and normalizes legacy reserved state" do
+  it "expires old reservations and restores reserved status to available" do
     item = Item.create!(
       title: "Reserved Item",
       description: "Old reservation",
       price: 10,
       state: "Good",
+      status: "Reserved",
       reserved_at: 25.hours.ago,
       user: seller,
       college: college
     )
-    item.update_column(:state, "reserved")
 
     described_class.perform_now
 
     item.reload
     expect(item.reserved_at).to be_nil
+    expect(item.status).to eq("Available")
     expect(item.state).to eq("Good")
   end
 

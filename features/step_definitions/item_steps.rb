@@ -25,9 +25,9 @@ Given('the following items exist:') do |table|
       description: item_hash['description'] || "Standard description",
       price: item_hash['price'].to_f,
       state: item_hash['state'] || "Good",
-      status: item_hash['status'] || "available", # Common required field
+      status: item_hash['status'] || "Available",
       user: @user,
-      college: @user.college # Crucial: Fixes the 'College must exist' error
+      college: @user.college
     )
   end
 end
@@ -40,10 +40,6 @@ end
 
 When('I am on the items page') do
   visit items_path
-end
-
-When('I fill in {string} with {int} characters') do |field_name, character_count|
-  fill_in field_name, with: "X" * character_count
 end
 
 Then('{string} should have a max length of {string}') do |field_name, expected_max_length|

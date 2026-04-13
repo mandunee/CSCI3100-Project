@@ -2,15 +2,6 @@ Then('I should see an element with id {string}') do |element_id|
   expect(page).to have_css("##{element_id}", visible: :all)
 end
 
-When('I wait for the map to move') do
-  sleep 2 
-end
-
-Then('the map should be centered near {string}') do |location_name|
-  expect(page).to have_selector('#map')
-  expect(page).not_to have_content('Loading map...')
-end
-
 Given('an item {string} exists with coordinates {float}, {float}') do |title, lat, lng|
   # 1. Ensure a college exists for the user/item
   college = College.find_by(name: "Shaw College") || College.create!(name: "Shaw College")
@@ -30,10 +21,10 @@ Given('an item {string} exists with coordinates {float}, {float}') do |title, la
     price: 100,
     latitude: lat,
     longitude: lng,
-    status: 'available',
-    state: 'Brand New', # Matches the validation we fixed in RSpec
+    status: 'Available',
+    state: 'Brand New',
     user: user,
-    college: college    # This fixes the validation error
+    college: college
   )
 end
 

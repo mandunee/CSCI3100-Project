@@ -17,6 +17,12 @@ RSpec.describe "Items", type: :request do
   context "with authentication" do
     before { sign_in seller }
 
+    it "GET /items/new returns success" do
+      get new_item_path
+
+      expect(response).to have_http_status(:success)
+    end
+
     it "GET /items returns success and lists user's items" do
       item
       get items_path
@@ -34,6 +40,28 @@ RSpec.describe "Items", type: :request do
       expect(response.body).not_to include("Physics Textbook")
     end
 
+    it "GET /items/:id renders wrapping styles for long title and description" do
+      long_title = "T" * Item::TITLE_MAX_LENGTH
+      long_description = "D" * Item::DESCRIPTION_MAX_LENGTH
+      long_item = Item.create!(
+        title: long_title,
+        description: long_description,
+        price: 120,
+        state: "Good",
+        user: seller,
+        college: college,
+        status: "Available"
+      )
+
+      get item_path(long_item)
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to include('id="item-title"')
+      expect(response.body).to include('class="text-2xl font-bold text-gray-900 leading-tight break-words"')
+      expect(response.body).to include('id="item-description"')
+      expect(response.body).to include('class="text-gray-600 text-sm leading-relaxed mt-3 mb-4 whitespace-pre-wrap break-words"')
+    end
+
     it "POST /items creates an item and assigns ownership" do
       expect do
         post items_path, params: { item: { title: "New Laptop", price: 500, description: "Gaming", state: "Good" } }
@@ -42,6 +70,7 @@ RSpec.describe "Items", type: :request do
       expect(response).to be_redirect
       expect(Item.last.user).to eq(seller)
       expect(Item.last.college).to eq(college)
+      expect(Item.last.status).to eq("Available")
     end
 
     it "POST /items rejects title longer than the configured maximum" do
@@ -165,6 +194,72 @@ RSpec.describe "Items", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Price must be less than or equal to #{Item::PRICE_MAX}")
       expect(item.reload.price).to eq(100)
+    end
+
+    it "PATCH /items/:id rejects an invalid status value" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "pending" } }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Status is not included in the list")
+      expect(item.reload.status).to be_nil
+    end
+
+    it "PATCH /items/:id sets reserved_at when status changes to Reserved" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Reserved" } }
+
+      expect(response).to be_redirect
+      expect(item.reload.status).to eq("Reserved")
+      expect(item.reserved_at).to be_present
+    end
+
+    it "PATCH /items/:id clears reserved_at when status changes away from Reserved" do
+      item.update!(status: "Reserved", reserved_at: 1.hour.ago)
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Sold" } }
+
+      expect(response).to be_redirect
+      expect(item.reload.status).to eq("Sold")
+      expect(item.reserved_at).to be_nil
+    end
+
+    it "DELETE /items/:id/delete_image/:image_id purges the selected image" do
+      image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
+      item.images.attach(image_file)
+      attachment_id = item.images.first.id
+
+      expect do
+        delete delete_image_item_path(item, image_id: attachment_id)
+      end.to change(ActiveStorage::Attachment, :count).by(-1)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(edit_item_path(item))
+    end
+
+    it "prevents deleting an image from another user's item (IDOR protection)" do
+      image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
+      other_item.images.attach(image_file)
+      attachment_id = other_item.images.first.id
+
+      expect do
+        delete delete_image_item_path(other_item, image_id: attachment_id)
+      end.not_to change(ActiveStorage::Attachment, :count)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(items_path)
+    end
+
+    it "redirects when trying to edit another user's item" do
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
+
+      get edit_item_path(other_item)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(items_path)
     end
   end
 end

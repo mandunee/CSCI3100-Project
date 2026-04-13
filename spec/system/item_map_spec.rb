@@ -22,7 +22,7 @@ RSpec.describe "Item Show Page Map", type: :system do
       price: 200,
       latitude: 22.4192,
       longitude: 114.2068,
-      status: "available",
+      status: "Available",
       state: "Brand New", # Check your Item model for the exact allowed string
       user: user,
       college: college    # Add this to satisfy 'College must exist' on the Item

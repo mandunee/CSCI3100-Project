@@ -2,6 +2,13 @@ class ChatChannel < ApplicationCable::Channel
   def subscribed
     @chat_room_id = params[:chat_room_id].to_s
 
+    # Verify user is a participant in the chat room
+    chat_room = ChatRoom.find_by(id: @chat_room_id)
+    unless chat_room&.participant?(current_user)
+      reject
+      return
+    end
+
     # Stream from a specific room based on the params passed from Javascript
     stream_from "chat_room_#{@chat_room_id}"
     if respond_to?(:current_user) && current_user

@@ -7,23 +7,6 @@
     <% end %>
   </div>
 
-  <!-- Map for My Items -->
-  <div class="mb-5">
-    <h3 class="text-lg font-bold text-gray-900 mb-3">📍 Pickup Locations</h3>
-    <div id="my-items-map" style="height: 300px; width: 100%;" class="rounded-2xl border border-gray-100 shadow-sm bg-gray-100">
-      <div class="flex items-center justify-center h-full text-gray-400">
-        <p>Loading map...</p>
-      </div>
-    </div>
-  </div>
-
-  <%# Pass item coordinates to JavaScript %>
-  <%= content_tag :div, id: "my-items-locations", data: {
-    items: @items.select { |i| i.latitude.present? && i.longitude.present? }.map { |i|
-      { id: i.id, title: i.title, lat: i.latitude.to_f, lng: i.longitude.to_f, price: i.price }
-    }
-  } %>
-
   <% if @items.any? %>
     <div class="space-y-3">
       <% @items.each do |item| %>
@@ -66,8 +49,8 @@
                 data: { confirm: "Are you sure you want to delete this item?", turbo_confirm: "Are you sure you want to delete this item?" },
                 class: "w-full text-xs font-medium text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-xl transition cursor-pointer text-center" %>
             <%= form_with model: item, method: :patch, data: { turbo: false } do |f| %>
-              <%= f.select :status,
-                  [["Available", "available"], ["Reserved", "reserved"], ["Sold", "sold"]],
+                <%= f.select :status,
+                  [["Available", "Available"], ["Reserved", "Reserved"], ["Sold", "Sold"]],
                   { selected: item.status },
                   { onchange: "this.form.submit()",
                     class: "text-xs font-medium border border-gray-200 rounded-xl px-2 py-1.5 bg-white text-gray-600 cursor-pointer focus:outline-none" } %>
@@ -87,69 +70,3 @@
     </div>
   <% end %>
 </div>
-
-<script>
-  function initMyItemsMap() {
-    const mapEl = document.getElementById('my-items-map');
-    const dataEl = document.getElementById('my-items-locations');
-    if (!mapEl) return;
-
-    const defaultCenter = { lat: 22.4192, lng: 114.2068 }; // CUHK
-    const map = new google.maps.Map(mapEl, {
-      zoom: 14,
-      center: defaultCenter,
-      mapTypeControl: false,
-      streetViewControl: false,
-      fullscreenControl: true,
-      zoomControl: true
-    });
-
-    if (dataEl && dataEl.dataset.items) {
-      const items = JSON.parse(dataEl.dataset.items);
-      const bounds = new google.maps.LatLngBounds();
-
-      items.forEach(item => {
-        const position = { lat: item.lat, lng: item.lng };
-        bounds.extend(position);
-
-        const marker = new google.maps.Marker({
-          position: position,
-          map: map,
-          title: item.title
-        });
-
-        const infoWindow = new google.maps.InfoWindow({
-          content: `
-            <div style="padding:8px; max-width:180px">
-              <strong>${item.title}</strong><br>
-              HK$${item.price}<br>
-              <a href="/items/${item.id}">View</a>
-            </div>
-          `
-        });
-        marker.addListener('click', () => infoWindow.open(map, marker));
-      });
-
-      if (items.length > 0) {
-        map.fitBounds(bounds);
-      } else {
-        new google.maps.Marker({
-          position: defaultCenter,
-          map: map,
-          title: "CUHK"
-        });
-      }
-    } else {
-      new google.maps.Marker({
-        position: defaultCenter,
-        map: map,
-        title: "CUHK"
-      });
-    }
-  }
-
-  document.addEventListener("turbo:load", initMyItemsMap);
-  if (typeof google !== 'undefined' && google.maps) {
-    initMyItemsMap();
-  }
-</script>

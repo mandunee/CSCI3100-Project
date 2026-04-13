@@ -72,7 +72,6 @@
           <span class="font-bold text-gray-900 text-sm sm:text-base">CUHK Marketplace</span>
         <% end %>
 
-        <!-- Search bar (cosmetic, placeholder for future search feature) -->
         <div class="order-last basis-full sm:order-none sm:basis-auto flex-1 min-w-0 sm:max-w-3xl relative" data-controller="search" data-action="focusout->search#hide">
           <%= form_with url: items_path, method: :get, local: true, class: "relative" do |f| %>
             <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
@@ -89,9 +88,9 @@
         </div>
 
         <!-- Right Nav -->
-        <div class="flex items-center gap-1 ml-auto">
+        <div class="flex items-center gap-1 ml-auto shrink-0">
           <% if user_signed_in? %>
-            <%= link_to chat_rooms_path, class: "relative p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
+            <%= link_to chat_rooms_path, class: "relative p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition flex items-center shrink-0" do %>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
               <span
                 id="user_<%= current_user.id %>_unread_indicator"
@@ -99,19 +98,19 @@
                 aria-hidden="true"
               ></span>
             <% end %>
-            <%= link_to items_path, class: "p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition hidden sm:flex items-center" do %>
+            <%= link_to items_path, class: "p-2 text-gray-500 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition flex items-center shrink-0" do %>
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
             <% end %>
-            <div class="flex items-center gap-2 ml-1 pl-2 border-l border-gray-200">
-              <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs hidden sm:flex">
+            <div class="flex items-center gap-2 ml-1 pl-2 border-l border-gray-200 shrink-0">
+              <div class="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-700 font-bold text-xs flex shrink-0">
                 <%= current_user.first_name[0].upcase %>
               </div>
               <%= button_to "Log Out", destroy_user_session_path, method: :delete,
-                  class: "text-sm text-gray-500 hover:text-red-600 font-medium transition cursor-pointer px-2 py-1" %>
+                  class: "text-sm text-gray-500 hover:text-red-600 font-medium transition cursor-pointer px-2 py-1 whitespace-nowrap" %>
             </div>
           <% else %>
-            <%= link_to "Sign In", new_user_session_path, class: "text-sm text-gray-600 hover:text-primary-700 font-medium px-3 py-1.5 transition" %>
-            <%= link_to "Sign Up", new_user_registration_path, class: "text-sm bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-1.5 rounded-full transition shadow-sm" %>
+            <%= link_to "Sign In", new_user_session_path, class: "text-sm text-gray-600 hover:text-primary-700 font-medium px-3 py-1.5 transition whitespace-nowrap shrink-0" %>
+            <%= link_to "Sign Up", new_user_registration_path, class: "text-sm bg-primary-600 hover:bg-primary-700 text-white font-semibold px-4 py-1.5 rounded-full transition shadow-sm whitespace-nowrap shrink-0" %>
           <% end %>
         </div>
       </nav>

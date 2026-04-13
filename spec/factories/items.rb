@@ -3,7 +3,7 @@ FactoryBot.define do
     title { "Sample Marketplace Item" }
     price { 50 }
     state { "Brand New" }
-    status { "available" }
+    status { "Available" }
     association :user
     association :college # This ensures the 'College must exist' validation passes
     
