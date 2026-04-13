@@ -171,16 +171,8 @@
     let itemMarker = null;
     let isMapInitializing = false;
 
-    // Expose globally for Google Maps callback
-    window.initSingleMap = function() {
-      const el = document.getElementById('single-item-map');
-      if (!el || !el.dataset.lat || !el.dataset.lng) return;
-      if (typeof google === 'undefined' || !google.maps) return;
-      
-      if (isMapInitializing) return;
-      isMapInitializing = true;
-
-      // Clean up previous map instance
+    // Cleanup helper
+    function cleanupMap() {
       if (mapInstance) {
         google.maps.event.clearInstanceListeners(mapInstance);
         mapInstance = null;
@@ -193,7 +185,19 @@
         itemMarker.setMap(null);
         itemMarker = null;
       }
+    }
 
+    // Expose globally for Google Maps callback
+    window.initSingleMap = function() {
+      const el = document.getElementById('single-item-map');
+      if (!el || !el.dataset.lat || !el.dataset.lng) return;
+      if (typeof google === 'undefined' || !google.maps) return;
+      
+      if (isMapInitializing) return;
+      isMapInitializing = true;
+
+      // Clean up previous map instance
+      cleanupMap();
       el.innerHTML = '';
 
       const itemPos = { 
@@ -280,21 +284,14 @@
           isMapInitializing = false;
         }
       }
+
+      // Store cleanup reference
+      window._mapCleanup = cleanupMap;
     };
 
+    // Turbo: clean up before page is cached
     document.addEventListener('turbo:before-cache', () => {
-      if (mapInstance) {
-        google.maps.event.clearInstanceListeners(mapInstance);
-        mapInstance = null;
-      }
-      if (directionsRenderer) {
-        directionsRenderer.setMap(null);
-        directionsRenderer = null;
-      }
-      if (itemMarker) {
-        itemMarker.setMap(null);
-        itemMarker = null;
-      }
+      if (window._mapCleanup) window._mapCleanup();
       const el = document.getElementById('single-item-map');
       if (el) {
         el.innerHTML = '<div class="flex items-center justify-center h-full text-gray-400 text-sm">Loading map...</div>';
@@ -305,24 +302,46 @@
       }
     });
 
-    document.addEventListener('turbo:load', () => {
-    setTimeout(() => {
-       if (typeof google !== 'undefined' && window.initSingleMap) {
-      window.initSingleMap();
-       }
-     }, 300);
-   });
+    // Turbo: before rendering the cached page, wipe google object
+    document.addEventListener('turbo:before-render', () => {
+      if (window.google && window.google.maps) {
+        if (window._mapCleanup) window._mapCleanup();
+        delete window.google;
+      }
+    });
 
+    // Retry loop for turbo:load
+    document.addEventListener('turbo:load', () => {
+      let attempts = 0;
+      function tryInit() {
+        if (typeof google !== 'undefined' && window.initSingleMap) {
+          window.initSingleMap();
+        } else if (attempts < 30) {
+          attempts++;
+          setTimeout(tryInit, 100);
+        }
+      }
+      tryInit();
+    });
+
+    // Initial call
     if (typeof google !== 'undefined' && window.initSingleMap) {
       window.initSingleMap();
     }
   })();
 </script>
 
+<!-- Manual retry button (add near walking-time) -->
+<div class="mt-2 text-right">
+  <button onclick="if(window.initSingleMap) window.initSingleMap()" 
+          class="text-xs text-primary-600 underline">
+    ⟲ Retry Map
+  </button>
+</div>
 <%# Single Google Maps API script with required libraries %>
 <% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
 <% if api_key.present? %>
-  <script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap&libraries=places"></script>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap&libraries=places" data-turbo-track="reload"></script>
 <% else %>
   <script>
     document.addEventListener("turbo:load", () => {
