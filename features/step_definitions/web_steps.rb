@@ -6,6 +6,13 @@ Then('I should see {string}') do |content|
   expect(page).to have_content(content, wait: 10)
 end
 
+Then('I should see either {string} or {string}') do |first, second|
+  has_first = page.has_content?(first, wait: 10)
+  has_second = has_first ? false : page.has_content?(second, wait: 10)
+
+  expect(has_first || has_second).to be(true), "expected to see either '#{first}' or '#{second}', but saw neither"
+end
+
 Then('I should see a navigation link to {string}') do |link_text|
   expect(page).to have_link(link_text)
 end

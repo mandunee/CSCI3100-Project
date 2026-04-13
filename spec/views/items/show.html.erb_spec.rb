@@ -33,4 +33,27 @@ RSpec.describe "items/show.html.erb", type: :view do
     expect(rendered).to include('Edit Item')
     expect(rendered).not_to include('Message Seller')
   end
+
+  it 'embeds current user college fallback coordinates for map routing when available' do
+    fallback_college = College.create!(name: 'Shaw College')
+    viewer = User.create!(email: 'map-fallback@test.com', password: 'password', first_name: 'Faye', last_name: 'Viewer', college: fallback_college)
+
+    allow(view).to receive(:user_signed_in?).and_return(true)
+    allow(view).to receive(:current_user).and_return(viewer)
+
+    render
+
+    expect(rendered).to include('data-user-college-lat="22.4261"')
+    expect(rendered).to include('data-user-college-lng="114.2065"')
+  end
+
+  it 'leaves college fallback coordinates empty when no signed-in user is available' do
+    allow(view).to receive(:user_signed_in?).and_return(false)
+    allow(view).to receive(:current_user).and_return(nil)
+
+    render
+
+    expect(rendered).to include('data-user-college-lat=""')
+    expect(rendered).to include('data-user-college-lng=""')
+  end
 end

@@ -169,19 +169,6 @@ When('{string} starts a new chat room for {string}') do |first_name, item_title|
   end
 end
 
-Then('{string} should see {string} exactly {int} time in the chat window') do |first_name, message, count|
-  Capybara.using_session(first_name) do
-    expect(page).to have_css('#messages .message p', text: message, count: count, wait: 5)
-  end
-end
-
-Then('{string} should see {string} in the inbox') do |first_name, text|
-  Capybara.using_session(first_name) do
-    visit chat_rooms_path
-    expect(page).to have_content(text, wait: 5)
-  end
-end
-
 Then('{string} should see {string} in the current page') do |first_name, text|
   Capybara.using_session(first_name) do
     expect(page).to have_content(text, wait: 5)

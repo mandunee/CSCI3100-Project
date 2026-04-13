@@ -17,6 +17,12 @@ RSpec.describe "Items", type: :request do
   context "with authentication" do
     before { sign_in seller }
 
+    it "GET /items/new returns success" do
+      get new_item_path
+
+      expect(response).to have_http_status(:success)
+    end
+
     it "GET /items returns success and lists user's items" do
       item
       get items_path
@@ -176,6 +182,48 @@ RSpec.describe "Items", type: :request do
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Status is not included in the list")
       expect(item.reload.status).to be_nil
+    end
+
+    it "PATCH /items/:id sets reserved_at when status changes to Reserved" do
+      item
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Reserved" } }
+
+      expect(response).to be_redirect
+      expect(item.reload.status).to eq("Reserved")
+      expect(item.reserved_at).to be_present
+    end
+
+    it "PATCH /items/:id clears reserved_at when status changes away from Reserved" do
+      item.update!(status: "Reserved", reserved_at: 1.hour.ago)
+
+      patch item_path(item), params: { item: { title: item.title, description: item.description, price: item.price, state: item.state, status: "Sold" } }
+
+      expect(response).to be_redirect
+      expect(item.reload.status).to eq("Sold")
+      expect(item.reserved_at).to be_nil
+    end
+
+    it "DELETE /items/:id/delete_image/:image_id purges the selected image" do
+      image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
+      item.images.attach(image_file)
+      attachment_id = item.images.first.id
+
+      expect do
+        delete delete_image_item_path(item, image_id: attachment_id)
+      end.to change(ActiveStorage::Attachment, :count).by(-1)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(edit_item_path(item))
+    end
+
+    it "redirects when trying to edit another user's item" do
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
+
+      get edit_item_path(other_item)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(items_path)
     end
   end
 end

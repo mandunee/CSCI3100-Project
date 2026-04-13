@@ -8,3 +8,4 @@ Feature: Item Details Page
     Given an item "CUHK Hoodie" exists with coordinates 22.4192, 114.2068
     When I am on the details page for "CUHK Hoodie"
     Then I should see an element with id "single-item-map"
+    And I should see either "Detecting your location" or "Map unavailable"
