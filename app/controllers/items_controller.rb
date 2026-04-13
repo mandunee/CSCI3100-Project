@@ -86,8 +86,13 @@ end
   end
 
   def item_params
-    params.require(:item).permit(:title, :description, :price, :state, :status, :latitude, :longitude, images: [])
-  end
+  params.require(:item).permit(
+    :title, :description, :price, :state, :status,
+    :college_id, :pickup_location, :hostel_name,
+    :location_is_public,   # <-- add this
+    images: []
+  )
+end
 
   def normalized_query(raw_query)
     raw_query.to_s.strip.first(SEARCH_QUERY_MAX_LENGTH)

@@ -66,4 +66,5 @@ class Item < ApplicationRecord
   def clear_search_dictionary_cache
     Rails.cache.delete(SEARCH_DICTIONARY_CACHE_KEY)
   end
+scope :with_public_location, -> { where(location_is_public: true) }
 end

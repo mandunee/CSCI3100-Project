@@ -41,4 +41,18 @@ RSpec.describe "Item Show Page Map", type: :system do
     expect(map_div['data-lng']).to eq("114.2068")
     expect(map_div['data-title']).to eq("CUHK Hoodie")
   end
+
+
+  it "prepares the map for pathfinding with directions markers" do
+    visit item_path(@item)
+
+   # Verify the map div has the necessary data for the Directions API
+   map_div = find('#single-item-map')
+   expect(map_div['data-lat']).to eq(@item.latitude.to_s)
+   expect(map_div['data-lng']).to eq(@item.longitude.to_s)
+
+   # Verify the walking time placeholder exists for the JS to fill
+   expect(page).to have_css('#walking-time', text: /Detecting your location/)
+  end
+
 end

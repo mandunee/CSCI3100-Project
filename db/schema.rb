@@ -78,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_12_095530) do
     t.bigint "user_id", null: false
     t.index ["college_id"], name: "index_items_on_college_id"
     t.index ["user_id"], name: "index_items_on_user_id"
+    t.boolean "location_is_public", default: true
   end
 
   create_table "messages", force: :cascade do |t|
