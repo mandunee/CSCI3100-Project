@@ -1,4 +1,3 @@
-<%# app/views/home/autocomplete.turbo_stream.erb %>
 <turbo-stream action="update" target="search-results">
   <template>
     <%= render partial: "home/search_results", locals: { items: @items } %>
