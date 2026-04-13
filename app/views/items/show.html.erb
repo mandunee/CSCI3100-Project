@@ -163,7 +163,8 @@
     let itemMarker = null;
     let isMapInitializing = false;
 
-    function initSingleMap() {
+    // Expose globally for Google Maps callback
+    window.initSingleMap = function() {
       const el = document.getElementById('single-item-map');
       if (!el || !el.dataset.lat || !el.dataset.lng) return;
       if (typeof google === 'undefined' || !google.maps) return;
@@ -271,7 +272,7 @@
           isMapInitializing = false;
         }
       }
-    }
+    };
 
     document.addEventListener('turbo:before-cache', () => {
       if (mapInstance) {
@@ -297,10 +298,14 @@
     });
 
     document.addEventListener('turbo:load', () => {
-      if (typeof google !== 'undefined') initSingleMap();
+      if (typeof google !== 'undefined' && window.initSingleMap) {
+        window.initSingleMap();
+      }
     });
 
-    if (typeof google !== 'undefined') initSingleMap();
+    if (typeof google !== 'undefined' && window.initSingleMap) {
+      window.initSingleMap();
+    }
   })();
 </script>
 
