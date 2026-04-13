@@ -28,6 +28,7 @@ class Item < ApplicationRecord
   validates :status, inclusion: { in: VALID_STATUSES }, allow_nil: true
   validate :acceptable_images
   scope :with_public_location, -> { where(location_is_public: true) }
+  scope :not_sold, -> { where.not(status: "Sold") }
  
   def self.suggest_keyword(query)
     normalized_query = query.to_s.downcase.strip

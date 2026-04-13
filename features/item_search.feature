@@ -71,3 +71,34 @@ Feature: Item Search using pg_search
     When I am on the items page
     And I type "Sony PlayStation" into the search box
     Then I should see "No results found" in the search dropdown
+
+  Scenario: Sold items do not appear in marketplace listing
+    Given the following items exist:
+      | title          | description    | price  | state | status |
+      | Used Textbook  | Old book       | 50.0   | Good  | Sold   |
+    When I am on the home page
+    Then I should see "Calculus Textbook"
+    And I should see "Physics Textbook"
+    And I should not see "Used Textbook"
+
+  Scenario: Sold items do not appear in search results
+    Given the following items exist:
+      | title          | description    | price  | state | status |
+      | Used Textbook  | Old book       | 50.0   | Good  | Sold   |
+    When I am on the home page
+    And I fill in "query" with "Textbook"
+    And I press "Search"
+    Then I should see "Calculus Textbook"
+    Then I should see "Physics Textbook"
+    And I should not see "Used Textbook"
+
+  @javascript
+  Scenario: Sold items do not appear in search dropdown suggestions
+    Given the following items exist:
+      | title          | description    | price  | state | status |
+      | Used Textbook  | Old book       | 50.0   | Good  | Sold   |
+    When I am on the items page
+    And I type "Textbook" into the search box
+    Then I should see a search dropdown containing "Calculus Textbook"
+    And I should see "Physics Textbook" in the search dropdown
+    And I should not see "Used Textbook" in the search dropdown
