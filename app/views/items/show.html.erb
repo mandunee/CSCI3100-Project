@@ -77,6 +77,9 @@
 
 
   <!-- Pickup Location Map with Walking Directions -->
+<% fallback_college_coords = if user_signed_in? && current_user.college.present?
+  LocationGeocoder::COLLEGE_DATA[current_user.college.name]
+end %>
 <div class="mt-6">
   <h3 class="text-lg font-bold text-gray-900 mb-3">Pickup Location</h3>
   <div id="single-item-map" 
@@ -84,6 +87,8 @@
        class="rounded-2xl border border-gray-100 shadow-sm bg-gray-50"
        data-lat="<%= @item.latitude %>"
        data-lng="<%= @item.longitude %>"
+       data-user-college-lat="<%= fallback_college_coords&.dig(:lat) %>"
+       data-user-college-lng="<%= fallback_college_coords&.dig(:lng) %>"
        data-title="<%= @item.title %>">
     <div class="flex items-center justify-center h-full text-gray-400 text-sm">
       Loading map...
@@ -156,12 +161,21 @@
   // --- Unified Map with Walking Directions ---
   window.initSingleMap = function() {
     const el = document.getElementById('single-item-map');
-    if (!el || !el.dataset.lat || !el.dataset.lng) return;
+    if (!el || !el.dataset.lat || !el.dataset.lng || typeof google === 'undefined' || !google.maps) return;
+    if (el.dataset.mapInitialized === 'true') return;
+    el.dataset.mapInitialized = 'true';
+    el.innerHTML = '';
 
     const itemPos = { 
       lat: parseFloat(el.dataset.lat), 
       lng: parseFloat(el.dataset.lng) 
     };
+    const fallbackCollegePos = (el.dataset.userCollegeLat && el.dataset.userCollegeLng)
+      ? {
+          lat: parseFloat(el.dataset.userCollegeLat),
+          lng: parseFloat(el.dataset.userCollegeLng)
+        }
+      : null;
     const itemTitle = el.dataset.title;
 
     // Initialize map
@@ -184,16 +198,34 @@
     // Directions service
     const directionsService = new google.maps.DirectionsService();
     const directionsRenderer = new google.maps.DirectionsRenderer({
-    map: map,
-    panel: document.getElementById('directions-steps'), 
-    suppressMarkers: true,
-    polylineOptions: {
-      strokeColor: "#2563eb",
-      strokeWeight: 5
-  }
-});
+      map: map,
+      panel: document.getElementById('directions-steps'),
+      suppressMarkers: true,
+      polylineOptions: {
+        strokeColor: "#2563eb",
+        strokeWeight: 5
+      }
+    });
 
     const infoEl = document.getElementById('walking-time');
+    if (!infoEl) return;
+
+    const renderWalkingRoute = (originPos, originLabel) => {
+      directionsService.route({
+        origin: originPos,
+        destination: itemPos,
+        travelMode: google.maps.TravelMode.WALKING,
+      }, (response, status) => {
+        if (status === 'OK') {
+          directionsRenderer.setDirections(response);
+          const route = response.routes[0].legs[0];
+          infoEl.innerHTML = `🚶 <strong>${route.duration.text}</strong> walk from ${originLabel} (${route.distance.text})`;
+        } else {
+          infoEl.innerHTML = `📍 Walking directions unavailable.`;
+          console.error('Directions request failed: ' + status);
+        }
+      });
+    };
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition((position) => {
@@ -201,26 +233,20 @@
           lat: position.coords.latitude,
           lng: position.coords.longitude
         };
-
-        directionsService.route({
-          origin: userPos,
-          destination: itemPos,
-          travelMode: google.maps.TravelMode.WALKING,
-        }, (response, status) => {
-          if (status === 'OK') {
-            directionsRenderer.setDirections(response);
-            const route = response.routes[0].legs[0];
-            infoEl.innerHTML = `🚶 <strong>${route.duration.text}</strong> walk from your location (${route.distance.text})`;
-          } else {
-            infoEl.innerHTML = `📍 Walking directions unavailable.`;
-            console.error('Directions request failed: ' + status);
-          }
-        });
+        renderWalkingRoute(userPos, 'your location');
       }, () => {
-        infoEl.innerHTML = `📍 Location access denied.`;
+        if (fallbackCollegePos) {
+          renderWalkingRoute(fallbackCollegePos, 'your college');
+        } else {
+          infoEl.innerHTML = `📍 Location access denied.`;
+        }
       });
     } else {
-      infoEl.innerHTML = `📍 Geolocation not supported.`;
+      if (fallbackCollegePos) {
+        renderWalkingRoute(fallbackCollegePos, 'your college');
+      } else {
+        infoEl.innerHTML = `📍 Geolocation not supported.`;
+      }
     }
   };
 
@@ -232,4 +258,19 @@
 
 <%# Single Google Maps API script with required libraries %>
 <% api_key = ENV['GOOGLE_MAPS_API_KEY'].presence || Rails.application.credentials.google_maps_api_key %>
-<script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap&libraries=places"></script>
+<% if api_key.present? %>
+  <script async defer src="https://maps.googleapis.com/maps/api/js?key=<%= api_key %>&callback=initSingleMap&libraries=places"></script>
+<% else %>
+  <script>
+    document.addEventListener("turbo:load", () => {
+      const mapEl = document.getElementById("single-item-map");
+      const walkingEl = document.getElementById("walking-time");
+      if (mapEl) {
+        mapEl.innerHTML = '<div class="flex items-center justify-center h-full text-gray-500 text-sm px-4">Map unavailable: missing Google Maps API key.</div>';
+      }
+      if (walkingEl) {
+        walkingEl.innerHTML = 'Map unavailable.';
+      }
+    });
+  </script>
+<% end %>
