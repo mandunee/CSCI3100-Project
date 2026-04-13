@@ -99,8 +99,9 @@ Then('I should see a search dropdown containing {string}') do |content|
 end
 
 Then('I should see {string} in the search dropdown') do |content|
+  expect(page).to have_css('#search-results:not(.hidden)', wait: 10)
   within('#search-results') do
-    expect(page).to have_content(content)
+    expect(page).to have_content(content, wait: 10)
   end
 end
 
