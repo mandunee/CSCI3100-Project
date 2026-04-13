@@ -217,6 +217,20 @@ RSpec.describe "Items", type: :request do
       expect(response.location).to include(edit_item_path(item))
     end
 
+    it "prevents deleting an image from another user's item (IDOR protection)" do
+      image_file = fixture_file_upload('spec/fixtures/files/macbook.jpg', 'image/jpeg')
+      other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
+      other_item.images.attach(image_file)
+      attachment_id = other_item.images.first.id
+
+      expect do
+        delete delete_image_item_path(other_item, image_id: attachment_id)
+      end.not_to change(ActiveStorage::Attachment, :count)
+
+      expect(response).to be_redirect
+      expect(response.location).to include(items_path)
+    end
+
     it "redirects when trying to edit another user's item" do
       other_item = Item.create!(title: "Other Item", description: "Not mine", price: 50, state: "Good", user: other_user, college: college)
 

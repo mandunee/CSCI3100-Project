@@ -2,33 +2,55 @@ require 'rails_helper'
 
 RSpec.describe ChatChannel, type: :channel do
   let(:college) { College.create!(name: 'Chat Channel College') }
-  let(:user) { User.create!(first_name: 'Bob', last_name: 'Buyer', email: 'chat-channel-bob@example.com', password: 'password', college: college) }
+  let(:buyer) { User.create!(first_name: 'Bob', last_name: 'Buyer', email: 'chat-channel-bob@example.com', password: 'password', college: college) }
+  let(:seller) { User.create!(first_name: 'Sally', last_name: 'Seller', email: 'chat-channel-sally@example.com', password: 'password', college: college) }
+  let(:outsider) { User.create!(first_name: 'Olivia', last_name: 'Outsider', email: 'chat-channel-olivia@example.com', password: 'password', college: college) }
+  let(:item) { Item.create!(title: 'Test Item', description: 'A test item', price: 10.0, state: 'Like New', user: seller, college: college) }
+  let(:chat_room) { ChatRoom.create!(item: item, buyer: buyer, seller: seller) }
 
   before do
-    stub_connection current_user: user
+    stub_connection current_user: buyer
   end
 
-  it 'subscribes and marks viewing state for current user' do
-    expect(described_class).to receive(:mark_viewing!).with('42', user.id)
+  it 'subscribes and marks viewing state for current user when participant' do
+    expect(described_class).to receive(:mark_viewing!).with(chat_room.id.to_s, buyer.id)
 
-    subscribe(chat_room_id: 42)
+    subscribe(chat_room_id: chat_room.id)
 
     expect(subscription).to be_confirmed
-    expect(subscription).to have_stream_from('chat_room_42')
+    expect(subscription).to have_stream_from("chat_room_#{chat_room.id}")
+  end
+
+  it 'rejects subscription when user is not a participant' do
+    stub_connection current_user: outsider
+
+    expect(described_class).not_to receive(:mark_viewing!)
+
+    subscribe(chat_room_id: chat_room.id)
+
+    expect(subscription).to be_rejected
+  end
+
+  it 'rejects subscription when chat room does not exist' do
+    expect(described_class).not_to receive(:mark_viewing!)
+
+    subscribe(chat_room_id: 99999)
+
+    expect(subscription).to be_rejected
   end
 
   it 'clears viewing state on unsubscribe' do
-    subscribe(chat_room_id: 42)
+    subscribe(chat_room_id: chat_room.id)
 
-    expect(described_class).to receive(:unmark_viewing!).with('42', user.id)
+    expect(described_class).to receive(:unmark_viewing!).with(chat_room.id.to_s, buyer.id)
 
     unsubscribe
   end
 
   it 'clears viewing state when leave_room is performed' do
-    subscribe(chat_room_id: 42)
+    subscribe(chat_room_id: chat_room.id)
 
-    expect(described_class).to receive(:unmark_viewing!).with('42', user.id)
+    expect(described_class).to receive(:unmark_viewing!).with(chat_room.id.to_s, buyer.id)
 
     perform :leave_room
   end
@@ -45,7 +67,7 @@ RSpec.describe ChatChannel, type: :channel do
       allow(described_class).to receive(:redis).and_return(redis)
       allow(redis).to receive(:get).and_return('1')
 
-      expect(described_class.user_viewing_room?('42', user.id)).to be(true)
+      expect(described_class.user_viewing_room?('42', 7)).to be(true)
     end
 
     it 'returns false when redis is unavailable' do
@@ -53,7 +75,7 @@ RSpec.describe ChatChannel, type: :channel do
       allow(described_class).to receive(:redis).and_return(redis)
       allow(redis).to receive(:get).and_raise(Redis::CannotConnectError)
 
-      expect(described_class.user_viewing_room?('42', user.id)).to be(false)
+      expect(described_class.user_viewing_room?('42', 7)).to be(false)
     end
   end
 
