@@ -64,7 +64,7 @@ RSpec.describe 'ProfileManagement', type: :request do
         }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Current password")
 
       user.reload
@@ -97,7 +97,7 @@ RSpec.describe 'ProfileManagement', type: :request do
         }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('First name is too long')
 
       user.reload
@@ -114,7 +114,7 @@ RSpec.describe 'ProfileManagement', type: :request do
         }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include('Email is too long')
 
       user.reload
@@ -130,7 +130,7 @@ RSpec.describe 'ProfileManagement', type: :request do
         }
       }
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to match(/Password confirmation doesn(?:'|&#39;)t match Password/)
 
       user.reload

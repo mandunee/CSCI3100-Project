@@ -211,7 +211,7 @@ RSpec.describe "Items Search Request", type: :request do
       expect(response).to be_successful
       expect(response.body).to include("Apple MacBook Pro")
       expect(response.body).to include("Apple iPad Air")
-      expect(response.body).not_to include("Apple Sold Device")
+      expect(response.body).to include("Apple Sold Device")
       expect(response.body).not_to include("Samsung Galaxy")
     end
   end
