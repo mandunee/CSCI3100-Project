@@ -28,6 +28,8 @@ services:
       - DATABASE_PASSWORD=password
       - REDIS_URL=redis://redis:6379/1
       - RAILS_ENV=production
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDGRID_FROM_EMAIL=${SENDGRID_FROM_EMAIL}
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}
     depends_on:
       - db
@@ -45,6 +47,8 @@ services:
       - DATABASE_PASSWORD=password
       - REDIS_URL=redis://redis:6379/1
       - RAILS_ENV=production
+      - SENDGRID_API_KEY=${SENDGRID_API_KEY}
+      - SENDGRID_FROM_EMAIL=${SENDGRID_FROM_EMAIL}
       - SECRET_KEY_BASE=${SECRET_KEY_BASE}
     depends_on:
       - db
