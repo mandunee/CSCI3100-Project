@@ -2,6 +2,7 @@ require 'rails_helper'
 
 RSpec.describe "Items", type: :request do
   let(:college) { College.create!(name: "Test College") }
+  let(:hostel) { Hostel.create!(name: "Profile Hostel", college: college, latitude: 22.4234, longitude: 114.2018) }
   let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
   let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
   let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, state: "Good", user: seller, college: college) }
@@ -16,6 +17,24 @@ RSpec.describe "Items", type: :request do
 
   context "with authentication" do
     before { sign_in seller }
+
+    it "POST /items defaults hostel from user profile when hostel is not provided" do
+      seller.update!(hostel: hostel)
+
+      post items_path, params: {
+        item: {
+          title: "Hostel Default Item",
+          price: 380,
+          description: "Defaults profile hostel",
+          state: "Good"
+        }
+      }
+
+      expect(response).to be_redirect
+      created_item = Item.last
+      expect(created_item.latitude).to eq(22.4234)
+      expect(created_item.longitude).to eq(114.2018)
+    end
 
     it "GET /items/new returns success" do
       get new_item_path

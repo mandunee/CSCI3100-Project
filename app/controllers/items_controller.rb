@@ -52,7 +52,13 @@ class ItemsController < ApplicationController
       end
     end
 
-    if @item.update(item_params)
+    @item.assign_attributes(item_params)
+
+    if @item.latitude.blank? || @item.longitude.blank?
+      LocationGeocoder.set_coordinates(@item)
+    end
+
+    if @item.save
       redirect_back fallback_location: @item, notice: "Item was successfully updated."
     else
       render :edit, status: :unprocessable_content
@@ -87,7 +93,7 @@ class ItemsController < ApplicationController
   def item_params
     params.require(:item).permit(
       :title, :description, :price, :state,
-      :college_id, :pickup_location, :hostel_name,
+      :college_id, :pickup_location,
       :location_is_public,
       images: []
     )

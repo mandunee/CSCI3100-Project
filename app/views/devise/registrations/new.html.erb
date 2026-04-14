@@ -34,6 +34,21 @@
         </div>
 
         <div>
+          <%= f.label :hostel_id, "Hostel / Accommodation", class: "block text-sm font-medium text-gray-700 mb-1.5" %>
+          <% hostel_options = Hostel.grouped_options_for_select(college_id: f.object.college_id) %>
+          <% hostel_options_by_college = Hostel.includes(:college).ordered.group_by(&:college_id).transform_values { |hostels| hostels.map { |h| [h.name, h.id] } } %>
+          <%= f.select :hostel_id,
+              grouped_options_for_select(hostel_options, f.object.hostel_id),
+              { include_blank: "Prefer not to say" },
+              {
+                class: "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition bg-white",
+                data: {
+                  hostel_options_by_college: hostel_options_by_college.transform_keys { |k| k.nil? ? "university" : k.to_s }.to_json
+                }
+              } %>
+        </div>
+
+        <div>
           <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1.5" %>
           <%= f.email_field :email, autocomplete: "email", placeholder: "you@link.cuhk.edu.hk", maxlength: User::EMAIL_MAX_LENGTH,
               class: "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition" %>
@@ -66,3 +81,50 @@
     </div>
   </div>
 </div>
+
+<script>
+  document.addEventListener("turbo:load", function() {
+    const collegeSelect = document.getElementById("user_college_id")
+    const hostelSelect = document.getElementById("user_hostel_id")
+
+    if (!collegeSelect || !hostelSelect || hostelSelect.dataset.dynamicHostelBound === "true") return
+    hostelSelect.dataset.dynamicHostelBound = "true"
+
+    const optionsByCollege = JSON.parse(hostelSelect.dataset.hostelOptionsByCollege || "{}")
+
+    const renderHostelOptions = () => {
+      const selectedCollegeId = collegeSelect.value
+      const previousValue = hostelSelect.value
+      const fragment = document.createDocumentFragment()
+
+      fragment.appendChild(new Option("Prefer not to say", ""))
+
+      if (selectedCollegeId && optionsByCollege[selectedCollegeId]) {
+        const collegeLabel = collegeSelect.options[collegeSelect.selectedIndex]?.text || "Selected College"
+        const collegeGroup = document.createElement("optgroup")
+        collegeGroup.label = collegeLabel
+        optionsByCollege[selectedCollegeId].forEach(([name, id]) => {
+          collegeGroup.appendChild(new Option(name, id))
+        })
+        fragment.appendChild(collegeGroup)
+      }
+
+      if (optionsByCollege.university && optionsByCollege.university.length > 0) {
+        const universityGroup = document.createElement("optgroup")
+        universityGroup.label = "University Accommodations"
+        optionsByCollege.university.forEach(([name, id]) => {
+          universityGroup.appendChild(new Option(name, id))
+        })
+        fragment.appendChild(universityGroup)
+      }
+
+      hostelSelect.replaceChildren(fragment)
+      if ([...hostelSelect.options].some((option) => option.value === previousValue)) {
+        hostelSelect.value = previousValue
+      }
+    }
+
+    collegeSelect.addEventListener("change", renderHostelOptions)
+    renderHostelOptions()
+  })
+</script>

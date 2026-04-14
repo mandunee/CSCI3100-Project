@@ -36,7 +36,21 @@ RSpec.describe "items/show.html.erb", type: :view do
 
   it 'embeds current user college fallback coordinates for map routing when available' do
     fallback_college = College.create!(name: 'Shaw College')
-    viewer = User.create!(email: 'map-fallback@test.com', password: 'password', first_name: 'Faye', last_name: 'Viewer', college: fallback_college)
+    fallback_hostel = Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: fallback_college, latitude: 22.4234, longitude: 114.2018)
+    viewer = User.create!(email: 'map-fallback@test.com', password: 'password', first_name: 'Faye', last_name: 'Viewer', college: fallback_college, hostel: fallback_hostel)
+
+    allow(view).to receive(:user_signed_in?).and_return(true)
+    allow(view).to receive(:current_user).and_return(viewer)
+
+    render
+
+    expect(rendered).to include('data-user-college-lat="22.4234"')
+    expect(rendered).to include('data-user-college-lng="114.2018"')
+  end
+
+  it 'falls back to current user college coordinates when no hostel is set' do
+    fallback_college = College.create!(name: 'Shaw College')
+    viewer = User.create!(email: 'map-college-only@test.com', password: 'password', first_name: 'Cole', last_name: 'Viewer', college: fallback_college)
 
     allow(view).to receive(:user_signed_in?).and_return(true)
     allow(view).to receive(:current_user).and_return(viewer)
