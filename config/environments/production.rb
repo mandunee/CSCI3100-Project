@@ -60,6 +60,7 @@ Rails.application.configure do
   # Only use :id for inspections in production.
   config.active_record.attributes_for_inspect = [ :id ]
 
+  config.active_storage.service = :cloudinary
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   if ENV["SENDGRID_API_KEY"].present?
