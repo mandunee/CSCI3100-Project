@@ -17,6 +17,23 @@ RSpec.describe 'ProfileManagement', type: :request do
   end
 
   describe 'PUT /users' do
+    it 'updates college with current password confirmation' do
+      new_college = College.create!(name: 'New Asia College')
+
+      put user_registration_path, params: {
+        user: {
+          college_id: new_college.id,
+          current_password: 'password123'
+        }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq('Your account has been updated successfully.')
+
+      user.reload
+      expect(user.college_id).to eq(new_college.id)
+    end
+
     it 'updates first name, last name, and email with current password confirmation' do
       put user_registration_path, params: {
         user: {
