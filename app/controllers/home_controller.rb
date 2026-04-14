@@ -5,7 +5,7 @@ class HomeController < ApplicationController
     query = normalized_query(params[:query])
 
     if query.present?
-      @items = Item.not_sold.search_by_keyword(query).where.not(status: 'Sold').includes(:user)
+      @items = Item.not_sold.search_by_keyword(query).includes(:user)
       @suggestion = Item.suggest_keyword(query)
     else
       @items = Item.not_sold.includes(:user)
@@ -14,7 +14,7 @@ class HomeController < ApplicationController
 
   def autocomplete
     query = normalized_query(params[:query])
-    @items = query.present? ? Item.search_by_keyword(query).where.not(status: 'Sold').includes(:user) : []
+    @items = query.present? ? Item.not_sold.search_by_keyword(query).includes(:user) : []
 
     render turbo_stream: turbo_stream.update(
       "search-results", 
