@@ -53,6 +53,53 @@ RSpec.describe 'ProfileManagement', type: :request do
       expect(user.email).to eq('johnny.request@link.cuhk.edu.hk')
     end
 
+    it 'updates hostel with current password confirmation' do
+      kuo_mou_coords = hostel_coordinates('Kuo Mou Hall (High Block)')
+      hostel = Hostel.create!(
+        name: 'Kuo Mou Hall (High Block)',
+        college: college,
+        latitude: kuo_mou_coords[:lat],
+        longitude: kuo_mou_coords[:lng]
+      )
+
+      put user_registration_path, params: {
+        user: {
+          hostel_id: hostel.id,
+          current_password: 'password123'
+        }
+      }
+
+      expect(response).to redirect_to(root_path)
+      expect(flash[:notice]).to eq('Your account has been updated successfully.')
+
+      user.reload
+      expect(user.hostel_id).to eq(hostel.id)
+    end
+
+    it 'rejects hostel from a different college' do
+      other_college = College.create!(name: 'New Asia College')
+      xuesi_coords = hostel_coordinates('Xuesi Hall')
+      other_hostel = Hostel.create!(
+        name: 'Xuesi Hall',
+        college: other_college,
+        latitude: xuesi_coords[:lat],
+        longitude: xuesi_coords[:lng]
+      )
+
+      put user_registration_path, params: {
+        user: {
+          hostel_id: other_hostel.id,
+          current_password: 'password123'
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include('Hostel must belong to your college or be a university accommodation')
+
+      user.reload
+      expect(user.hostel_id).to be_nil
+    end
+
     it 'rejects changes when current password is missing' do
       original_email = user.email
 

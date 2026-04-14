@@ -1,40 +1,42 @@
-colleges = [
-  "Chung Chi College", "New Asia College", "United College", "Shaw College",
-  "Morningside College", "S. H. Ho College", "CW Chu College",
-  "Wu Yee Sun College", "Lee Woo Sing College"
-]
+# Seed colleges and hostels from centralized constants
+load File.expand_path('../app/constants/hostel_coordinates.rb', __dir__)
 
-colleges.each do |college_name|
+# Create colleges
+HostelCoordinates::COLLEGES.each_key do |college_name|
   College.find_or_create_by!(name: college_name)
 end
 
 puts "Seeded #{College.count} colleges!"
 
-if Rails.env.development?
-  dummy_user = User.find_or_create_by!(email: "test@link.cuhk.edu.hk") do |u|
-    u.password = "password"
-    u.first_name = "test"
-    u.last_name = "user"
-    u.college = College.first
-  end
+# Create college hostels
+HostelCoordinates::HOSTELS.each do |college_name, hostels_list|
+  college = College.find_by(name: college_name)
 
-  sample_college = College.first
-
-  item_list = [
-    { title: "laptop", price: 3000, description: "macbook" },
-    { title: "textbook", price: 100, description: "ugfn textbook" }
-  ]
-
-  item_list.each do |item_data|
-    Item.find_or_create_by!(title: item_data[:title]) do |item|
-      item.price = item_data[:price]
-      item.description = item_data[:description]
-      item.college = sample_college
-      item.user = dummy_user
-      item.status = "Available"
-      item.state = "Good"
+  hostels_list.each do |hostel_data|
+    Hostel.find_or_create_by!(name: hostel_data[:name]) do |hostel|
+      hostel.college = college
+      hostel.latitude = hostel_data[:lat]
+      hostel.longitude = hostel_data[:lng]
     end
   end
-
-  puts "Seeded #{Item.count} items!"
 end
+
+# Create postgraduate halls
+HostelCoordinates::POSTGRADUATE_HALLS.each do |hostel_data|
+  Hostel.find_or_create_by!(name: hostel_data[:name]) do |hostel|
+    hostel.college = nil
+    hostel.latitude = hostel_data[:lat]
+    hostel.longitude = hostel_data[:lng]
+  end
+end
+
+# Create international houses
+HostelCoordinates::INTERNATIONAL_HOUSES.each do |hostel_data|
+  Hostel.find_or_create_by!(name: hostel_data[:name]) do |hostel|
+    hostel.college = nil
+    hostel.latitude = hostel_data[:lat]
+    hostel.longitude = hostel_data[:lng]
+  end
+end
+
+puts "Seeded #{Hostel.count} hostels!"

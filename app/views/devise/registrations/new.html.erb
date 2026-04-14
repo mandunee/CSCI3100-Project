@@ -33,6 +33,12 @@
               { class: "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition bg-white" } %>
         </div>
 
+        <%= render "hostel_select",
+            f: f,
+            label_class: "block text-sm font-medium text-gray-700 mb-1.5",
+            field_class: "w-full border border-gray-300 rounded-lg px-4 py-2.5 text-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition bg-white",
+            include_blank_text: "Prefer not to say" %>
+
         <div>
           <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1.5" %>
           <%= f.email_field :email, autocomplete: "email", placeholder: "you@link.cuhk.edu.hk", maxlength: User::EMAIL_MAX_LENGTH,

@@ -1,0 +1,13 @@
+<div>
+  <%= f.label :hostel_id, "Hostel / Accommodation", class: label_class %>
+  <%= f.select :hostel_id,
+      grouped_options_for_select(hostel_options_for_user_form(college_id: f.object.college_id), f.object.hostel_id),
+      { include_blank: include_blank_text },
+      {
+        class: field_class,
+        data: {
+          hostel_options_by_college: hostel_options_by_college_json,
+          dynamic_hostel_placeholder: include_blank_text
+        }
+      } %>
+</div>

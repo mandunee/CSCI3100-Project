@@ -76,8 +76,8 @@
   <% end %>
 
   <!-- Pickup Location Map with Walking Directions -->
-  <% fallback_college_coords = if user_signed_in? && current_user.college.present?
-    LocationGeocoder::COLLEGE_DATA[current_user.college.name]
+  <% fallback_coords = if user_signed_in?
+    LocationGeocoder.fallback_coordinates_for_user(current_user)
   end %>
   <div class="mt-6" data-controller="item-map">
     <h3 class="text-lg font-bold text-gray-900 mb-3">Pickup Location</h3>
@@ -87,8 +87,8 @@
          class="rounded-2xl border border-gray-100 shadow-sm bg-gray-50"
          data-lat="<%= @item.latitude %>"
          data-lng="<%= @item.longitude %>"
-         data-user-college-lat="<%= fallback_college_coords&.dig(:lat) %>"
-         data-user-college-lng="<%= fallback_college_coords&.dig(:lng) %>"
+         data-user-college-lat="<%= fallback_coords&.dig(:lat) %>"
+         data-user-college-lng="<%= fallback_coords&.dig(:lng) %>"
          data-title="<%= @item.title %>">
       <div class="flex items-center justify-center h-full text-gray-400 text-sm">
         Loading map...

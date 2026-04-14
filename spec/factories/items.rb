@@ -8,7 +8,8 @@ FactoryBot.define do
     association :college # This ensures the 'College must exist' validation passes
     
     # Optional: Default coordinates so the map doesn't crash in other tests
-    latitude { 22.4192 }
-    longitude { 114.2068 }
+    coordinates = HostelCoordinates::COLLEGES.fetch("Morningside College")
+    latitude { coordinates[:lat] }
+    longitude { coordinates[:lng] }
   end
 end

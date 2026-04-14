@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_13_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_14_121500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -62,11 +62,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_000000) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "hostels", force: :cascade do |t|
+    t.bigint "college_id"
+    t.datetime "created_at", null: false
+    t.decimal "latitude", precision: 10, scale: 6, null: false
+    t.decimal "longitude", precision: 10, scale: 6, null: false
+    t.string "name", null: false
+    t.datetime "updated_at", null: false
+    t.index ["college_id"], name: "index_hostels_on_college_id"
+    t.index ["name"], name: "index_hostels_on_name", unique: true
+  end
+
   create_table "items", force: :cascade do |t|
     t.bigint "college_id", null: false
     t.datetime "created_at", null: false
     t.text "description"
-    t.string "hostel_name"
     t.float "latitude"
     t.boolean "location_is_public", default: true
     t.float "longitude"
@@ -97,6 +107,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_000000) do
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
     t.string "first_name"
+    t.bigint "hostel_id"
     t.string "last_name"
     t.boolean "online", default: false, null: false
     t.datetime "remember_created_at"
@@ -105,6 +116,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_000000) do
     t.datetime "updated_at", null: false
     t.index ["college_id"], name: "index_users_on_college_id"
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.index ["hostel_id"], name: "index_users_on_hostel_id"
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
@@ -113,8 +125,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_13_000000) do
   add_foreign_key "chat_rooms", "items"
   add_foreign_key "chat_rooms", "users", column: "buyer_id"
   add_foreign_key "chat_rooms", "users", column: "seller_id"
+  add_foreign_key "hostels", "colleges"
   add_foreign_key "items", "colleges"
   add_foreign_key "items", "users"
   add_foreign_key "messages", "chat_rooms"
   add_foreign_key "messages", "users"
+  add_foreign_key "users", "hostels"
 end

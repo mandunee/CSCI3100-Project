@@ -5,6 +5,7 @@ require 'rails_helper'
 RSpec.describe "Item Show Page Map", type: :system do
   before do
     driven_by(:rack_test)
+    map_coords = college_coordinates("Morningside College")
     
     # 1. Ensure college and user exist
     college = College.find_by(name: "Shaw College") || College.create!(name: "Shaw College")
@@ -20,8 +21,8 @@ RSpec.describe "Item Show Page Map", type: :system do
     @item = Item.create!(
       title: "CUHK Hoodie",
       price: 200,
-      latitude: 22.4192,
-      longitude: 114.2068,
+      latitude: map_coords[:lat],
+      longitude: map_coords[:lng],
       status: "Available",
       state: "Brand New", # Check your Item model for the exact allowed string
       user: user,
@@ -37,8 +38,8 @@ RSpec.describe "Item Show Page Map", type: :system do
 
     # Verify the data attributes are set correctly
     map_div = find('[data-item-map-target="map"]')
-    expect(map_div['data-lat']).to eq("22.4192")
-    expect(map_div['data-lng']).to eq("114.2068")
+    expect(map_div['data-lat']).to eq(@item.latitude.to_s)
+    expect(map_div['data-lng']).to eq(@item.longitude.to_s)
     expect(map_div['data-title']).to eq("CUHK Hoodie")
   end
 
