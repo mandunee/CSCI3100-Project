@@ -137,4 +137,47 @@ RSpec.describe 'ProfileManagement', type: :request do
       expect(user.valid_password?('password123')).to be(true)
     end
   end
+
+  describe 'DELETE /users' do
+    it 'deletes account without crashing when associated records exist' do
+      buyer = User.create!(
+        first_name: 'Buyer',
+        last_name: 'User',
+        email: 'buyer.request@link.cuhk.edu.hk',
+        password: 'password123',
+        college: college
+      )
+
+      item = Item.create!(
+        title: 'Desk lamp',
+        description: 'Warm light desk lamp',
+        state: 'Good',
+        price: 120,
+        user: user,
+        college: college
+      )
+
+      chat_room = ChatRoom.create!(
+        item: item,
+        buyer: buyer,
+        seller: user
+      )
+
+      message = Message.create!(
+        content: 'Interested in this item',
+        user: user,
+        chat_room: chat_room
+      )
+
+      expect do
+        delete user_registration_path
+      end.to change(User, :count).by(-1)
+
+      expect(response).to redirect_to(root_path)
+      expect(User.exists?(user.id)).to be(false)
+      expect(Item.exists?(item.id)).to be(false)
+      expect(ChatRoom.exists?(chat_room.id)).to be(false)
+      expect(Message.exists?(message.id)).to be(false)
+    end
+  end
 end
