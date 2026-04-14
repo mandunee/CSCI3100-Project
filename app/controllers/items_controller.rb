@@ -8,7 +8,7 @@ class ItemsController < ApplicationController
     query = normalized_query(params[:query])
 
     if query.present?
-      @items = Item.not_sold.search_by_keyword(query).order(created_at: :desc)
+      @items = current_user.items.search_by_keyword(query).order(created_at: :desc)
     else
       @items = current_user.items.order(created_at: :desc)
     end
