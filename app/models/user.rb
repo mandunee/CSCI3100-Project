@@ -9,11 +9,11 @@ class User < ApplicationRecord
   validates :first_name, :last_name, presence: true, length: { maximum: NAME_MAX_LENGTH }
   validates :email, length: { maximum: EMAIL_MAX_LENGTH }
 
-  has_many :items
-  has_many :messages
+  has_many :items, dependent: :destroy
+  has_many :messages, dependent: :destroy
 
-  has_many :buyer_chat_rooms, class_name: 'ChatRoom', foreign_key: 'buyer_id'
-  has_many :seller_chat_rooms, class_name: 'ChatRoom', foreign_key: 'seller_id'
+  has_many :buyer_chat_rooms, class_name: 'ChatRoom', foreign_key: 'buyer_id', dependent: :destroy
+  has_many :seller_chat_rooms, class_name: 'ChatRoom', foreign_key: 'seller_id', dependent: :destroy
 
   after_update_commit :broadcast_status_change, if: :saved_change_to_online?
 
