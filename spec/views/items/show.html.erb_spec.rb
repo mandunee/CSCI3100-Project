@@ -35,8 +35,9 @@ RSpec.describe "items/show.html.erb", type: :view do
   end
 
   it 'embeds current user college fallback coordinates for map routing when available' do
+    hostel_coords = hostel_coordinates('Kuo Mou Hall (High Block)')
     fallback_college = College.create!(name: 'Shaw College')
-    fallback_hostel = Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: fallback_college, latitude: 22.4234, longitude: 114.2018)
+    fallback_hostel = Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: fallback_college, latitude: hostel_coords[:lat], longitude: hostel_coords[:lng])
     viewer = User.create!(email: 'map-fallback@test.com', password: 'password', first_name: 'Faye', last_name: 'Viewer', college: fallback_college, hostel: fallback_hostel)
 
     allow(view).to receive(:user_signed_in?).and_return(true)
@@ -44,11 +45,12 @@ RSpec.describe "items/show.html.erb", type: :view do
 
     render
 
-    expect(rendered).to include('data-user-college-lat="22.4234"')
-    expect(rendered).to include('data-user-college-lng="114.2018"')
+    expect(rendered).to include("data-user-college-lat=\"#{hostel_coords[:lat]}\"")
+    expect(rendered).to include("data-user-college-lng=\"#{hostel_coords[:lng]}\"")
   end
 
   it 'falls back to current user college coordinates when no hostel is set' do
+    shaw_coords = college_coordinates('Shaw College')
     fallback_college = College.create!(name: 'Shaw College')
     viewer = User.create!(email: 'map-college-only@test.com', password: 'password', first_name: 'Cole', last_name: 'Viewer', college: fallback_college)
 
@@ -57,8 +59,8 @@ RSpec.describe "items/show.html.erb", type: :view do
 
     render
 
-    expect(rendered).to include('data-user-college-lat="22.4261"')
-    expect(rendered).to include('data-user-college-lng="114.2065"')
+    expect(rendered).to include("data-user-college-lat=\"#{shaw_coords[:lat]}\"")
+    expect(rendered).to include("data-user-college-lng=\"#{shaw_coords[:lng]}\"")
   end
 
   it 'leaves college fallback coordinates empty when no signed-in user is available' do

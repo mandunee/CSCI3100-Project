@@ -3,13 +3,15 @@ require 'rails_helper'
 RSpec.describe LocationGeocoder, type: :service do
   describe '.set_coordinates' do
     let(:morningside) { College.find_or_create_by!(name: "Morningside College") }
+    let(:morningside_coords) { college_coordinates("Morningside College") }
+    let(:shaw_coords) { college_coordinates("Shaw College") }
     let(:unsupported) { College.find_or_create_by!(name: "Mars College") }
     let(:hostel) do
       Hostel.create!(
         name: "Sample Hostel",
         college: morningside,
-        latitude: 22.419,
-        longitude: 114.2103
+        latitude: morningside_coords[:lat],
+        longitude: morningside_coords[:lng]
       )
     end
     let(:item) { Item.new }
@@ -18,8 +20,8 @@ RSpec.describe LocationGeocoder, type: :service do
       item.college = morningside
       LocationGeocoder.set_coordinates(item)
 
-      expect(item.latitude).to eq(22.4213)
-      expect(item.longitude).to eq(114.2078)
+      expect(item.latitude).to eq(morningside_coords[:lat])
+      expect(item.longitude).to eq(morningside_coords[:lng])
     end
 
     it "does not crash and assigns nothing if college is nil" do
@@ -46,8 +48,8 @@ RSpec.describe LocationGeocoder, type: :service do
       item.college = shaw
       LocationGeocoder.set_coordinates(item)
 
-      expect(item.latitude).to eq(22.4261)
-      expect(item.longitude).to eq(114.2065)
+      expect(item.latitude).to eq(shaw_coords[:lat])
+      expect(item.longitude).to eq(shaw_coords[:lng])
     end
 
     it "uses seller profile hostel coordinates when available" do
@@ -64,20 +66,22 @@ RSpec.describe LocationGeocoder, type: :service do
 
       LocationGeocoder.set_coordinates(item)
 
-      expect(item.latitude).to eq(22.419)
-      expect(item.longitude).to eq(114.2103)
+      expect(item.latitude).to eq(morningside_coords[:lat])
+      expect(item.longitude).to eq(morningside_coords[:lng])
     end
   end
 
   describe '.fallback_coordinates_for_user' do
     let(:college) { College.find_or_create_by!(name: "Shaw College") }
+    let(:shaw_coords) { college_coordinates("Shaw College") }
+    let(:kuo_mou_coords) { hostel_coordinates("Kuo Mou Hall (High Block)") }
 
     it "returns hostel coordinates when user has hostel" do
       hostel = Hostel.create!(
         name: "Kuo Mou Hall (High Block)",
         college: college,
-        latitude: 22.4234,
-        longitude: 114.2018
+        latitude: kuo_mou_coords[:lat],
+        longitude: kuo_mou_coords[:lng]
       )
       user = User.create!(
         email: "hostel-fallback@example.com",
@@ -90,7 +94,7 @@ RSpec.describe LocationGeocoder, type: :service do
 
       coords = LocationGeocoder.fallback_coordinates_for_user(user)
 
-      expect(coords).to eq({ lat: 22.4234, lng: 114.2018 })
+      expect(coords).to eq(kuo_mou_coords)
     end
 
     it "falls back to college coordinates when hostel is missing" do
@@ -104,7 +108,7 @@ RSpec.describe LocationGeocoder, type: :service do
 
       coords = LocationGeocoder.fallback_coordinates_for_user(user)
 
-      expect(coords).to eq({ lat: 22.4261, lng: 114.2065 })
+      expect(coords).to eq(shaw_coords)
     end
   end
 end

@@ -54,11 +54,12 @@ RSpec.describe 'ProfileManagement', type: :request do
     end
 
     it 'updates hostel with current password confirmation' do
+      kuo_mou_coords = hostel_coordinates('Kuo Mou Hall (High Block)')
       hostel = Hostel.create!(
         name: 'Kuo Mou Hall (High Block)',
         college: college,
-        latitude: 22.4234,
-        longitude: 114.2018
+        latitude: kuo_mou_coords[:lat],
+        longitude: kuo_mou_coords[:lng]
       )
 
       put user_registration_path, params: {
@@ -77,11 +78,12 @@ RSpec.describe 'ProfileManagement', type: :request do
 
     it 'rejects hostel from a different college' do
       other_college = College.create!(name: 'New Asia College')
+      xuesi_coords = hostel_coordinates('Xuesi Hall')
       other_hostel = Hostel.create!(
         name: 'Xuesi Hall',
         college: other_college,
-        latitude: 22.4211,
-        longitude: 114.2091
+        latitude: xuesi_coords[:lat],
+        longitude: xuesi_coords[:lng]
       )
 
       put user_registration_path, params: {

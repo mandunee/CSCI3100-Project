@@ -2,7 +2,8 @@ require 'rails_helper'
 
 RSpec.describe "Items", type: :request do
   let(:college) { College.create!(name: "Test College") }
-  let(:hostel) { Hostel.create!(name: "Profile Hostel", college: college, latitude: 22.4234, longitude: 114.2018) }
+  let(:profile_hostel_coords) { hostel_coordinates("Kuo Mou Hall (High Block)") }
+  let(:hostel) { Hostel.create!(name: "Profile Hostel", college: college, latitude: profile_hostel_coords[:lat], longitude: profile_hostel_coords[:lng]) }
   let(:seller) { User.create!(email: "seller@test.com", password: "password", first_name: "Seller", last_name: "User", college: college) }
   let(:other_user) { User.create!(email: "other@test.com", password: "password", first_name: "Other", last_name: "User", college: college) }
   let(:item) { Item.create!(title: "Test Item", description: "Test", price: 100, state: "Good", user: seller, college: college) }
@@ -32,8 +33,8 @@ RSpec.describe "Items", type: :request do
 
       expect(response).to be_redirect
       created_item = Item.last
-      expect(created_item.latitude).to eq(22.4234)
-      expect(created_item.longitude).to eq(114.2018)
+      expect(created_item.latitude).to eq(profile_hostel_coords[:lat])
+      expect(created_item.longitude).to eq(profile_hostel_coords[:lng])
     end
 
     it "GET /items/new returns success" do

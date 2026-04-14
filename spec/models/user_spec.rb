@@ -2,7 +2,9 @@ require 'rails_helper'
 
 RSpec.describe User, type: :model do
   let(:college) { College.create!(name: "New Asia College") }
-  let(:hostel) { Hostel.create!(name: "Xuesi Hall", college: college, latitude: 22.4211, longitude: 114.2091) }
+  let(:xuesi_coords) { hostel_coordinates("Xuesi Hall") }
+  let(:kuo_mou_coords) { hostel_coordinates("Kuo Mou Hall (High Block)") }
+  let(:hostel) { Hostel.create!(name: "Xuesi Hall", college: college, latitude: xuesi_coords[:lat], longitude: xuesi_coords[:lng]) }
 
   it "is valid with valid attributes" do
     user = User.new(
@@ -43,8 +45,8 @@ RSpec.describe User, type: :model do
     other_hostel = Hostel.create!(
       name: "Kuo Mou Hall (High Block)",
       college: other_college,
-      latitude: 22.4234,
-      longitude: 114.2018
+      latitude: kuo_mou_coords[:lat],
+      longitude: kuo_mou_coords[:lng]
     )
 
     user = User.new(

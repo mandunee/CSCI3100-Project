@@ -4,10 +4,13 @@ RSpec.describe 'RegistrationHostelFiltering', type: :request do
   it 'shows only selected college hostels plus university accommodations on sign up page after validation rerender' do
     shaw = College.create!(name: 'Shaw College')
     new_asia = College.create!(name: 'New Asia College')
+    kuo_mou_coords = hostel_coordinates('Kuo Mou Hall (High Block)')
+    xuesi_coords = hostel_coordinates('Xuesi Hall')
+    i_house_coords = hostel_coordinates('International House Block 1')
 
-    Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: shaw, latitude: 22.4234, longitude: 114.2018)
-    Hostel.create!(name: 'Xuesi Hall', college: new_asia, latitude: 22.4211, longitude: 114.2091)
-    Hostel.create!(name: 'International House Block 1', college: nil, latitude: 22.4232, longitude: 114.2044)
+    Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: shaw, latitude: kuo_mou_coords[:lat], longitude: kuo_mou_coords[:lng])
+    Hostel.create!(name: 'Xuesi Hall', college: new_asia, latitude: xuesi_coords[:lat], longitude: xuesi_coords[:lng])
+    Hostel.create!(name: 'International House Block 1', college: nil, latitude: i_house_coords[:lat], longitude: i_house_coords[:lng])
 
     post user_registration_path, params: {
       user: {
@@ -34,10 +37,13 @@ RSpec.describe 'RegistrationHostelFiltering', type: :request do
   it 'shows only user college hostels plus university accommodations on profile page' do
     shaw = College.create!(name: 'Shaw College')
     new_asia = College.create!(name: 'New Asia College')
+    kuo_mou_coords = hostel_coordinates('Kuo Mou Hall (High Block)')
+    xuesi_coords = hostel_coordinates('Xuesi Hall')
+    i_house_coords = hostel_coordinates('International House Block 1')
 
-    Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: shaw, latitude: 22.4234, longitude: 114.2018)
-    Hostel.create!(name: 'Xuesi Hall', college: new_asia, latitude: 22.4211, longitude: 114.2091)
-    Hostel.create!(name: 'International House Block 1', college: nil, latitude: 22.4232, longitude: 114.2044)
+    Hostel.create!(name: 'Kuo Mou Hall (High Block)', college: shaw, latitude: kuo_mou_coords[:lat], longitude: kuo_mou_coords[:lng])
+    Hostel.create!(name: 'Xuesi Hall', college: new_asia, latitude: xuesi_coords[:lat], longitude: xuesi_coords[:lng])
+    Hostel.create!(name: 'International House Block 1', college: nil, latitude: i_house_coords[:lat], longitude: i_house_coords[:lng])
 
     user = User.create!(
       first_name: 'Filter',
