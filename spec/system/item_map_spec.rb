@@ -33,10 +33,10 @@ RSpec.describe "Item Show Page Map", type: :system do
     visit item_path(@item)
 
     # Verify the map container exists
-    expect(page).to have_selector('#single-item-map')
+    expect(page).to have_selector('[data-item-map-target="map"]')
 
     # Verify the data attributes are set correctly
-    map_div = find('#single-item-map')
+    map_div = find('[data-item-map-target="map"]')
     expect(map_div['data-lat']).to eq("22.4192")
     expect(map_div['data-lng']).to eq("114.2068")
     expect(map_div['data-title']).to eq("CUHK Hoodie")
@@ -47,12 +47,12 @@ RSpec.describe "Item Show Page Map", type: :system do
     visit item_path(@item)
 
    # Verify the map div has the necessary data for the Directions API
-   map_div = find('#single-item-map')
+   map_div = find('[data-item-map-target="map"]')
    expect(map_div['data-lat']).to eq(@item.latitude.to_s)
    expect(map_div['data-lng']).to eq(@item.longitude.to_s)
 
    # Verify the walking time placeholder exists for the JS to fill
-   expect(page).to have_css('#walking-time', text: /Detecting your location/)
+   expect(page).to have_css('[data-item-map-target="walkingTime"]', text: /Detecting your location/)
   end
 
 end
