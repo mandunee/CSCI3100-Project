@@ -23,6 +23,8 @@ gem 'pg_search'
 gem "image_processing", "~> 1.2"
 gem "cloudinary"
 
+gem "dotenv-rails", groups: [:development, :test]
+
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "rspec-rails", "~> 6.1.0"
