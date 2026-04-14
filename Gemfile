@@ -21,6 +21,7 @@ gem "turbo-rails", "~> 2.0"
 gem "stimulus-rails", "~> 1.3"
 gem 'pg_search'
 gem "image_processing", "~> 1.2"
+gem "cloudinary"
 
 group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
