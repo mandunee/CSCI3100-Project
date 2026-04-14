@@ -99,28 +99,27 @@
 
     const dataTransfer = new DataTransfer(); 
     const maxSize = 5 * 1024 * 1024;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     function updateImagePreviews() {
       previewContainer.innerHTML = ''; 
       
       Array.from(dataTransfer.files).forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const imgHtml = `
-            <div class="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-gray-200 shadow-sm group">
-              <img src="${e.target.result}" class="w-full h-full object-cover">
-              <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span class="bg-primary-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">NEW</span>
-              </div>
-              <button type="button" data-remove-index="${index}"
-                      class="absolute top-1 right-1 w-6 h-6 bg-white/90 hover:bg-red-50 text-gray-500 hover:text-red-500 rounded-full flex items-center justify-center shadow-sm backdrop-blur-sm transition cursor-pointer opacity-0 group-hover:opacity-100 z-10">
-                <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
-              </button>
+        const objectUrl = URL.createObjectURL(file);
+        
+        const imgHtml = `
+          <div class="relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border border-gray-200 shadow-sm group">
+            <img src="${objectUrl}" class="w-full h-full object-cover">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="bg-primary-600/90 text-white text-[9px] font-bold px-1.5 py-0.5 rounded shadow-sm">NEW</span>
             </div>
-          `;
-          previewContainer.insertAdjacentHTML('beforeend', imgHtml);
-        }
-        reader.readAsDataURL(file);
+            <button type="button" data-remove-index="${index}"
+                    class="absolute top-1 right-1 w-6 h-6 bg-white/90 hover:bg-red-50 text-gray-500 hover:text-red-500 rounded-full flex items-center justify-center shadow-sm backdrop-blur-sm transition cursor-pointer opacity-0 group-hover:opacity-100 z-10">
+              <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        `;
+        previewContainer.insertAdjacentHTML('beforeend', imgHtml);
       });
       
       fileInput.files = dataTransfer.files;
@@ -138,15 +137,19 @@
 
     fileInput.addEventListener('change', function(event) {
       const newFiles = event.target.files;
+      let filesAdded = false;
       
       for (let i = 0; i < newFiles.length; i++) {
         const file = newFiles[i];
-        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'. 'image/gif'];
+        
         if (file.size > maxSize) {
-          alert(`The photo "${file.name}" is too large. Maximum size is 5MB.`); continue; 
+          alert(`The photo "${file.name}" is too large. Maximum size is 5MB.`); 
+          continue; 
         }
-        if (!allowedTypes.includes(file.type))) {
-          alert(`"${file.name}" is not a supported format. Please upload JPEG, PNG, WEBP, or GIF.`); continue; 
+
+        if (!allowedTypes.includes(file.type)) {
+          alert(`"${file.name}" is not a supported format. Please upload JPEG, PNG, WEBP, or GIF.`); 
+          continue; 
         }
 
         let isDuplicate = false;
@@ -159,10 +162,15 @@
 
         if (!isDuplicate) {
           dataTransfer.items.add(file);
+          filesAdded = true;
         }
       }
       
-      updateImagePreviews(); 
+      fileInput.files = dataTransfer.files;
+
+      if (filesAdded) {
+        updateImagePreviews(); 
+      }
     });
   });
 
