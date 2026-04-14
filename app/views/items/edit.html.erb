@@ -1,8 +1,8 @@
 <div class="max-w-lg mx-auto px-4 py-6">
   <div class="flex items-center gap-3 mb-6">
-    <%= link_to item_path(@item), class: "p-2 -ml-2 text-gray-500 hover:text-primary-600 transition" do %>
+    <a href="javascript:history.back()" class="p-2 -ml-2 text-gray-500 hover:text-primary-600 transition cursor-pointer">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-    <% end %>
+    </a>
     <h1 class="text-xl font-bold text-gray-900">Edit Listing</h1>
   </div>
 
@@ -105,8 +105,9 @@
       <div class="px-4 py-4 flex gap-3">
         <%= form.submit "Update Listing",
             class: "flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-3.5 rounded-2xl text-base transition cursor-pointer" %>
-        <%= link_to "Cancel", item_path(@item),
-            class: "flex-1 text-center bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-3.5 rounded-2xl text-base transition" %>
+        <a href="javascript:history.back()" class="flex-1 text-center block bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold py-3.5 rounded-2xl text-base transition cursor-pointer">
+          Cancel
+        </a>  
       </div>
     <% end %>
   </div>
