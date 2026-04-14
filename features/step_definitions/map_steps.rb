@@ -1,12 +1,12 @@
-Then('I should see an element with id {string}') do |element_id|
-  expect(page).to have_css("##{element_id}", visible: :all)
+Then('I should see the map') do
+  expect(page).to have_css('[data-item-map-target="map"]', visible: :all)
 end
 
 Given('an item {string} exists with coordinates {float}, {float}') do |title, lat, lng|
-  # 1. Ensure a college exists for the user/item
+  # Ensure a college exists for the user/item
   college = College.find_by(name: "Shaw College") || College.create!(name: "Shaw College")
   
-  # 2. Ensure a user exists to own the item
+  # Ensure a user exists to own the item
   user = User.find_by(email: "tester@cuhk.edu.hk") || User.create!(
     email: "tester@cuhk.edu.hk",
     password: "password",
@@ -15,7 +15,7 @@ Given('an item {string} exists with coordinates {float}, {float}') do |title, la
     college: college
   )
 
-  # 3. Create the item with BOTH user and college
+  # Create the item with BOTH user and college
   @item = Item.create!(
     title: title,
     price: 100,
