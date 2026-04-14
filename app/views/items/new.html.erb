@@ -65,7 +65,7 @@
               <svg class="w-6 h-6 mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
               <p class="text-xs text-gray-500 font-medium">Click to upload photos</p>
             </div>
-            <%= form.file_field :images, multiple: true, id: "dropzone-file", class: "hidden", accept: "image/*" %>
+            <%= form.file_field :images, multiple: true, id: "dropzone-file", class: "hidden", accept: "image/jpeg, image/png, image/webp, image/gif" %>
           </label>
         </div>
       </div>
@@ -141,12 +141,12 @@
       
       for (let i = 0; i < newFiles.length; i++) {
         const file = newFiles[i];
-        
+        const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'. 'image/gif'];
         if (file.size > maxSize) {
           alert(`The photo "${file.name}" is too large. Maximum size is 5MB.`); continue; 
         }
-        if (!file.type.startsWith('image/')) {
-          alert(`"${file.name}" is not a valid image file.`); continue; 
+        if (!allowedTypes.includes(file.type))) {
+          alert(`"${file.name}" is not a supported format. Please upload JPEG, PNG, WEBP, or GIF.`); continue; 
         }
 
         let isDuplicate = false;
