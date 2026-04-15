@@ -2,6 +2,8 @@
 
 A Ruby on Rails SaaS marketplace for CUHK students to buy and sell second-hand items (textbooks, electronics, furniture, etc.) with tenant-aware community data (College/Hostel), real-time negotiation chat, fuzzy search, map-based logistics, and background automation.
 
+- Deployed SaaS URL: https://csci3100-cuhk-marketplace-f299b3e99644.herokuapp.com/
+
 ## Team
 
 - LIM Do-hyun (1155163389, mandunee)
@@ -21,14 +23,6 @@ A Ruby on Rails SaaS marketplace for CUHK students to buy and sell second-hand i
 - Image hosting: ActiveStorage (local/test) + Cloudinary (production)
 - Testing: RSpec + Cucumber + SimpleCov
 - CI: GitHub Actions + Docker Compose
-
-## Development Process
-
-This project was built iteratively from initial setup through feature implementation, hardening, integration, and final bug-fix passes on main.
-
-- Timeline covered: 2026-02-23 to 2026-04-14
-- Workflow style: feature branches + pull requests + merge-based integration
-- Focus: stable behavior, tested features, and production-ready deployment configuration
 
 ## Core Features Implemented
 
@@ -98,14 +92,6 @@ The Cucumber suite covers:
 - Google map visibility
 
 Feature files are in features/.
-
-## Architecture Notes
-
-- Multi-tenant angle: college/hostel-backed community context across user and listing data
-- Data store: PostgreSQL (pg_trgm extension enabled)
-- Real-time bus/cache: Redis (ActionCable + Sidekiq + optional cache store)
-- Frontend: Rails views + Turbo + Stimulus + importmap
-- Time zone: Hong Kong
 
 ## Local Development Setup
 
@@ -193,32 +179,8 @@ After running RSpec, open:
 
 - `coverage/index.html`
 
-For submission, include a screenshot from this report in your deliverable package.
-
-## Deployment Notes
-
-- Containerized deployment is configured via Dockerfile and heroku.yml
-- Heroku add-ons expected:
-	- Heroku Postgres
-	- Heroku Redis
-- Production uses:
-	- Redis for ActionCable/Sidekiq/cache
-	- Cloudinary for ActiveStorage
-	- SendGrid SMTP when SENDGRID_API_KEY is present
-	- Google Maps uses GOOGLE_MAPS_API_KEY (or credentials fallback)
-
-## Routes Overview
-
-- root -> marketplace home (home#index)
-- GET /autocomplete -> live search results
-- resources :items
-- resources :chat_rooms with:
-	- GET /chat_rooms/unread_snapshot
-	- PATCH /chat_rooms/:id/mark_read
-	- PATCH /chat_rooms/:id/reserve_item
-	- PATCH /chat_rooms/:id/release_item
-	- PATCH /chat_rooms/:id/mark_sold
-	- nested resources :messages, only: :create
+Line Coverage: 97.49% (504 / 517)
+![coverage screenshot](coverage_screenshot.png)
 
 ## Feature Ownership
 
